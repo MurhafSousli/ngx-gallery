@@ -3,9 +3,11 @@
 ## 13.0.0-next.3
 
 - Upgrade to Angular 22.3.0
+- Upgrade storybook to v11
 - fix(gallery): Refine navigation origin for consistent multi-item scrolling.
 - fix(gallery): Clean up wrongful `console.log` on index change.
 - regret(storybook): Bring back `@compodoc` instead of the default option in storybook.
+- fix(storybook): Fix `GallerySlot` demo.
 - feat(autoplay): Wait until all visible items are loaded before starting autoplay.
 - feat(autoplay): Add `autoplaySteps` input to control the number of steps for autoplay navigation.
 - refactor(autoplay): Rename 'autoplayChange' output to 'autoplayStateChange' for better clarity.

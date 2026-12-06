@@ -155,6 +155,12 @@ export const galleryArgTypes: ArgTypes<Partial<Gallery>> = {
       defaultValue: null,
     }
   },
+  visibleItems: {
+    type: 'function',
+    table: {
+      defaultValue: null,
+    }
+  },
   isOneItemPerView: {
     type: 'function',
     table: {

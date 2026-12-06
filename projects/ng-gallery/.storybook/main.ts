@@ -7,9 +7,6 @@ export default defineMain({
     '../src/**/*.mdx',
     '../src/**/*.stories.@(ts|tsx)'
   ],
-  features: {
-    experimentalDocgenServer: false
-  },
   addons: [
     '@storybook/addon-a11y',
     {
@@ -25,19 +22,7 @@ export default defineMain({
   ],
   framework: {
     name: '@storybook/angular-vite',
-    options: {
-      compodoc: true,
-      compodocArgs: [
-        '-e',
-        'json',
-        '-d',
-        'projects/ng-gallery',
-        '--disablePrivate',
-        '--disableProtected',
-        '--disableInternal',
-        '--minimal'
-      ]
-    }
+    options: {}
   },
   viteFinal: async (config) => {
     // Extend server.fs.allow to include the workspace root node_modules
@@ -68,4 +53,5 @@ export default defineMain({
     '../src',
     './public', // 👈 serves mock versions.json for local testing
   ],
+  storySorts: [{ order: ['Documentations', ['Introduction', 'Getting Started', 'Defining Template', 'Layout', 'Alignment', 'Item Templates', 'Using Images', 'Styling', 'a11y', 'i18n'], 'Addons', ['Autoplay', 'Autoheight'], '*'] }],
 });

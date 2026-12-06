@@ -66,22 +66,27 @@ export class GalleryNav {
 
   private readonly defaultConfig: GalleryOptions = inject(GALLERY_OPTIONS);
 
+  /** @internal */
   protected readonly dir: Directionality = inject(Directionality);
 
+  /** @internal */
   protected readonly galleryRef: GalleryRef = inject(GalleryRef);
 
   /* v8 ignore start */
+  /** @internal */
   protected readonly navButtons: Signal<readonly GalleryNavButton[]> = contentChildren(GalleryNavButton);
 
+  /** @internal */
   protected readonly nextNavButton: Signal<GalleryNavButton> = computed(() =>
     this.navButtons().find((btn: GalleryNavButton) => btn.type() === 'next')
   );
 
+  /** @internal */
   protected readonly prevNavButton: Signal<GalleryNavButton> = computed(() =>
     this.navButtons().find((btn: GalleryNavButton) => btn.type() === 'prev')
   );
 
-  /** @ignore */
+  /** @internal */
   readonly buttons: Signal<readonly GallerySlot[]> = viewChildren(GallerySlot);
   /* v8 ignore stop */
 
@@ -99,34 +104,42 @@ export class GalleryNav {
     transform: booleanAttribute
   });
 
+  /** @internal */
   protected readonly prevVisible: Signal<'visible' | 'hidden'> = computed(() => {
     return (this.showDisabledButtons() || this.galleryRef.loop() || this.galleryRef.hasPrev()) ? 'visible' : 'hidden';
   });
 
+  /** @internal */
   protected readonly nextVisible: Signal<'visible' | 'hidden'> = computed(() => {
     return (this.showDisabledButtons() || this.galleryRef.loop() || this.galleryRef.hasNext()) ? 'visible' : 'hidden';
   });
 
+  /** @internal */
   protected readonly prevSlot: Signal<GalleryPosition> = computed(() => {
     return prevSlotRules[this.galleryRef.orientation()][this.outside() ? 'outside' : 'inside'].area;
   });
 
+  /** @internal */
   protected readonly prevAlignSlot: Signal<GalleryAlign> = computed(() => {
     return prevSlotRules[this.galleryRef.orientation()][this.outside() ? 'outside' : 'inside'].align;
   });
 
+  /** @internal */
   protected readonly prevJustifySlot: Signal<GalleryAlign> = computed(() => {
     return prevSlotRules[this.galleryRef.orientation()][this.outside() ? 'outside' : 'inside'].justify;
   });
 
+  /** @internal */
   protected readonly nextSlot: Signal<GalleryPosition> = computed(() => {
     return nextSlotRules[this.galleryRef.orientation()][this.outside() ? 'outside' : 'inside'].area;
   });
 
+  /** @internal */
   protected readonly nextAlignSlot: Signal<GalleryAlign> = computed(() => {
     return nextSlotRules[this.galleryRef.orientation()][this.outside() ? 'outside' : 'inside'].align;
   });
 
+  /** @internal */
   protected readonly nextJustifySlot: Signal<GalleryAlign> = computed(() => {
     return nextSlotRules[this.galleryRef.orientation()][this.outside() ? 'outside' : 'inside'].justify;
   });

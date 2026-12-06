@@ -26,6 +26,8 @@ import { NavigationTarget, NavigationShift } from './models/slider.model';
 import { GallerySnapAlign, GalleryOrientation } from './models/config.model';
 import { GalleryItemDef, GalleryItemErrorDef, GalleryItemLoaderDef } from './directives/gallery-item-def';
 import { gapTransform, itemSizeTransform, itemsPerViewTransform, stepsTransform } from './utils/utils';
+import { GALLERY_A11Y_OPTIONS } from './a11y/a11y.token';
+import { GalleryA11yOptions } from './a11y/a11y.model';
 
 export interface BaseSliderOptions {
   itemsPerView: number;
@@ -53,18 +55,24 @@ export abstract class GalleryRef {
 
   private readonly defaultOptions: BaseSliderOptions = inject(BASE_SLIDER_OPTIONS);
 
+  /** @internal A11y options */
+  protected readonly a11y: GalleryA11yOptions = inject(GALLERY_A11Y_OPTIONS);
+
   /* v8 ignore start */
+  /** @internal */
   protected readonly slider: Signal<SliderContext> = viewChild.required(SliderContext);
 
+  /** @internal */
   protected readonly resizeSensor: Signal<ResizeSensorContext> = viewChild.required(ResizeSensorContext);
 
+  /** @internal */
   protected readonly intersectionSensor: Signal<IntersectionSensorContext> = viewChild.required(IntersectionSensorContext);
 
-  /** @ignore */
+  /** @internal */
   readonly itemDef: Signal<GalleryItemDef> = contentChild.required(GalleryItemDef);
-  /** @ignore */
+  /** @internal */
   readonly itemLoaderDef: Signal<GalleryItemLoaderDef> = contentChild(GalleryItemLoaderDef);
-  /** @ignore */
+  /** @internal */
   readonly itemErrorDef: Signal<GalleryItemErrorDef> = contentChild(GalleryItemErrorDef);
 
   /**
@@ -209,6 +217,7 @@ export abstract class GalleryRef {
   readonly isOneItemPerView: Signal<boolean> = computed(() => this.itemsPerView() === 1 && !this.itemSize());
 
   /**
+   * @internal
    * Shared sizing logic that performs the math based on current inputs.
    * Returns the value for the main axis (scroll direction).
    */
@@ -225,7 +234,7 @@ export abstract class GalleryRef {
 
   private readonly injectedInitialIndex: Signal<number> = inject(GALLERY_INITIAL_INDEX, { optional: true });
 
-  /** @ignore */
+  /** @internal */
   readonly resolvedInitialIndex: Signal<number> = computed(() =>
     this.initialIndex() ?? this.injectedInitialIndex?.() ?? 0
   );
@@ -239,6 +248,7 @@ export abstract class GalleryRef {
 
   protected abstract navigationSource: WritableSignal<NavigationTarget>;
 
+  /** @internal */
   get navigationState(): Signal<NavigationTarget> {
     return this.navigationSource.asReadonly();
   }

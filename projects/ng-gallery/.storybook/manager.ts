@@ -4,8 +4,10 @@ import { ThemeSwitcher } from './addons/theme-addon/theme-addon-manager';
 import { darkTheme } from './addons/theme-addon/themes';
 
 addons.setConfig({
-  initialActive: 'Stories/Introduction',
-  panelPosition: 'right',
+  layout: {
+    initialActive: 'Stories/Introduction',
+    panelPosition: 'right',
+  },
   theme: darkTheme,
 });
 

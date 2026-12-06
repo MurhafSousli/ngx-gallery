@@ -10,17 +10,7 @@ const meta = preview.meta({
     moduleMetadata({
       imports: [GalleryModule],
     }),
-  ],
-  args: {
-  },
-  argTypes: {
-    type: {
-      name: 'galleryNavButton',
-      table: {
-        defaultValue: { summary: null },
-      }
-    }
-  },
+  ]
 });
 
 export const CustomNavTemplateExample = meta.story({

@@ -278,7 +278,7 @@ export const ThumbNavFloatingExample = meta.story({
           <button *galleryItemDef="let item" galleryThumbClick>
             <img galleryImage [ngSrc]="item.thumb" [placeholder]="item.placeholder"  fill [alt]="item.alt + '_thumb'"/>
           </button>
-          <gallery-nav/>
+          <gallery-nav outside/>
         </gallery-thumbs>
       </gallery>
     `,

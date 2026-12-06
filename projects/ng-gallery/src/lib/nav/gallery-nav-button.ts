@@ -17,8 +17,10 @@ import { GALLERY_A11Y_OPTIONS } from '../a11y/a11y.token';
 })
 export class GalleryNavButton {
 
+  /** @internal */
   protected readonly galleryRef: GalleryRef = inject(GalleryRef);
 
+  /** @internal */
   protected readonly a11y: GalleryA11yOptions = inject(GALLERY_A11Y_OPTIONS);
 
   /**
@@ -26,9 +28,10 @@ export class GalleryNavButton {
    */
   readonly type: InputSignal<string | null> = input.required<'next' | 'prev'>({ alias: 'galleryNavButton' });
 
-  /** @ignore */
+  /** @internal */
   readonly userDisabled: InputSignal<boolean> = input<boolean>(false, { alias: 'disabled' });
 
+  /** @internal */
   protected readonly ariaLabel: Signal<string> = computed(() => {
     if (!this.a11y) return null;
     if (this.type() === 'next') {
@@ -54,6 +57,7 @@ export class GalleryNavButton {
     }
   });
 
+  /** @internal */
   protected readonly isDisabled: Signal<boolean> = computed(() => {
     if (this.userDisabled()) return true;
     if (this.galleryRef.loop()) return false;

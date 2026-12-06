@@ -1,5 +1,4 @@
 import { definePreview } from '@storybook/angular-vite';
-import { setCompodocJson } from '@storybook/addon-docs/angular';
 import addonDocs from '@storybook/addon-docs';
 import addonA11y from '@storybook/addon-a11y';
 
@@ -18,10 +17,6 @@ import {
   withGlobalTheme,
 } from '#.storybook/addons/theme-addon/theme-addon-preview';
 
-import docJson from '../documentation.json';
-
-setCompodocJson(docJson);
-
 const currentPath = window.location.pathname;
 const pathSegments = currentPath.split('/').filter(Boolean);
 const activeFolderOnServer = pathSegments[1] || 'Local';
@@ -32,28 +27,6 @@ export default definePreview({
     addonA11y(),
   ],
   parameters: {
-    options: {
-      storySort: {
-        order: [
-          'Documentations',
-          [
-            'Introduction',
-            'Getting Started',
-            'Defining Template',
-            'Layout',
-            'Alignment',
-            'Item Templates',
-            'Using Images',
-            'Styling',
-            'a11y',
-            'i18n',
-          ],
-          'Addons',
-          ['Autoplay', 'Autoheight'],
-          '*',
-        ],
-      },
-    },
     // Cleanly bound parameter
     docs: {
       container: ThemedDocsContainer,

@@ -20,8 +20,6 @@ import { NavigationTarget } from '../models/slider.model';
 import { GalleryThumbContext } from './gallery-thumb.token';
 import { BezierEasingOptions } from '../smooth-scroll/smooth-scroll.model';
 import { GALLERY_OPTIONS } from '../models/gallery.token';
-import { GALLERY_A11Y_OPTIONS } from '../a11y/a11y.token';
-import { GalleryA11yOptions } from '../a11y/a11y.model';
 import { BASE_SLIDER_OPTIONS, BaseSliderOptions, GalleryRef } from '../gallery-ref';
 
 function baseSliderOptionsFactory(): BaseSliderOptions {
@@ -101,12 +99,10 @@ export class GalleryThumbs extends GalleryRef {
 
   private readonly defaultConfig: GalleryOptions = inject(GALLERY_OPTIONS);
 
-  protected readonly a11y: GalleryA11yOptions = inject(GALLERY_A11Y_OPTIONS);
-
-  /** @ignore */
+  /** @internal */
   readonly gallery: Gallery = inject(Gallery);
 
-  /** @ignore */
+  /** @internal */
   override get items(): Signal<any[]> {
     return this.gallery?.items;
   };
@@ -115,10 +111,10 @@ export class GalleryThumbs extends GalleryRef {
     // This setter is intentionally left empty to prevent external modification of the items signal.
   }
 
-  /** @ignore */
+  /** @internal */
   override scrollEase: Signal<BezierEasingOptions> = this.gallery.scrollEase;
 
-  /** @ignore */
+  /** @internal */
   override resizeDebounceTime: Signal<number> = this.gallery.resizeDebounceTime;
 
   readonly floating: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultConfig.thumbFloating, {
@@ -152,6 +148,7 @@ export class GalleryThumbs extends GalleryRef {
     return (this.position() === 'top' || this.position() === 'bottom') ? 'horizontal' : 'vertical';
   });
 
+  /** @internal */
   protected readonly navigationSource = linkedSignal<NavigationTarget, NavigationTarget>({
     source: () => {
       if (this.detach()) {

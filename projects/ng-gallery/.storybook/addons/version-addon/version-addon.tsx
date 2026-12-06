@@ -1,10 +1,6 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useGlobals } from 'storybook/manager-api';
-import {
-  IconButton,
-  WithTooltip,
-  TooltipLinkList
-} from 'storybook/internal/components';
+import { Button, Select } from 'storybook/internal/components';
 import { CategoryIcon } from '@storybook/icons';
 import { buildVersionItems, ManifestEntry, VersionItem } from './versions-builder';
 
@@ -48,39 +44,46 @@ export const VersionSwitcher: React.FC = () => {
     }
   };
 
-  // FIXED: Explicitly use standard string mappings for 'id' and 'title'
-  const links = useMemo(() => {
-    return versions.map((item) => {
-      return {
-        id: `version-${ item.version }`, // Must be a unique string ID
-        title: item.title,     // Must be a clean string, NOT a React Element node
-        right: item.right,
-        active: item.version === currentValue,
-        onClick: () => handleSelect(item),
-      }
-    });
-  }, [versions, currentValue]);
-
   const selectedItem = versions.find((v) => v.version === currentValue) || versions[0];
 
-  return (
-    <WithTooltip
-      placement="top"
-      trigger="click"
-      closeOnOutsideClick
-      tooltip={ <TooltipLinkList links={ links }/> }
-    >
-      <IconButton
-        key="version-switcher"
+  if (loading) {
+    return (
+      <Button
+        ariaLabel="Documentation version"
         title="Switch documentation version"
-        active={ false }
-        disabled={ loading }
+        variant="ghost"
+        padding="small"
+        disabled
       >
-        <CategoryIcon/>
-        <span style={ { marginLeft: 6, fontSize: 12, fontWeight: 500, fontFamily: 'sans-serif', textTransform: 'capitalize' } }>
-          { loading ? 'Loading…' : `${ selectedItem?.version }` }
+        <CategoryIcon />
+        <span style={{ marginLeft: 6, fontSize: 12, fontWeight: 500, fontFamily: 'sans-serif', textTransform: 'capitalize' }}>
+          Loading…
         </span>
-      </IconButton>
-    </WithTooltip>
+      </Button>
+    );
+  }
+
+  return (
+    <Select
+      key={currentValue}
+      ariaLabel="Documentation version"
+      title="Switch documentation version"
+      size="small"
+      padding="small"
+      icon={<CategoryIcon />}
+      options={versions.map((item) => ({
+        value: item.version,
+        title: item.version,
+        children: item.title,
+        aside: item.right,
+      }))}
+      defaultOptions={currentValue}
+      onSelect={(value) => {
+        const item = versions.find((version) => version.version === value);
+        if (item) handleSelect(item);
+      }}
+    >
+      {selectedItem?.version}
+    </Select>
   );
 };
