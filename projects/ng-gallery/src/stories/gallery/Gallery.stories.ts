@@ -89,7 +89,7 @@ export const BasicExample = meta.story({
     props: { ...args, items },
     template: `
       <gallery class="gallery-example" [items]="items">
-        <div *galleryItemDef="let item; index as i" class="slide">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
         <gallery-nav/>
@@ -108,7 +108,7 @@ export const GapExample = meta.story({
     props: { ...args, items },
     template: `
       <gallery class="gallery-example" [items]="items" gap="32" itemsPerView="1.4" forceSnap>
-        <div *galleryItemDef="let item; index as i" class="slide">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
         <gallery-nav/>
@@ -126,7 +126,7 @@ export const MultipleExample = meta.story({
     props: { ...args, items },
     template: `
       <gallery class="gallery-example" [items]="items" gap="32" itemsPerView="3">
-        <div *galleryItemDef="let item; index as i" class="slide">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
         <gallery-nav/>

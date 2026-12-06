@@ -57,7 +57,7 @@ export const Slot = meta.story({
     props: { ...args, items },
     template: `
       <gallery class="gallery-example" [items]="items" gap="32">
-        <div *galleryItemDef="let item; index as i" class="slide">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
 

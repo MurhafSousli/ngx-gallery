@@ -8,19 +8,21 @@ html {
 }
 
 .slide {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-weight: 500;
-  font-size: 61px;
-  color: CanvasText;
+  overflow: hidden;
+  color: #233437;
+  font-family: Roboto, sans-serif;
+  font-size: 56px;
+  font-weight: 700;
 
   span {
-    position: absolute;
-    bottom: -1.1rem;
-    left: 1rem;
-    font-size: 4.5rem;
+    font-size: 56px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    opacity: 0.72;
   }
 }
 
@@ -28,9 +30,11 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-weight: 500;
-  color: CanvasText;
+  width: 100%;
+  height: 100%;
+  color: #233437;
+  font-family: Roboto, sans-serif;
+  font-weight: 700;
 }
 
 .slide2 {
@@ -50,30 +54,20 @@ html {
 
   .g-slider-item {
     .slide {
-      background: #4b5659;
+      background-color: #e3ebe8;
+      box-shadow: inset 0 0 0 1px rgb(35 52 55 / 14%);
     }
 
     &.g-active-item .slide {
-      color: Canvas;
-      background: rgb(205 66 87);
-      //background: linear-gradient(0deg, #87de1d, #b4e900);
-      background: linear-gradient(0deg, rgb(205 66 87), rgb(87 45 107));
+      box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #176b69;
     }
+
   }
 
   .slide.dot-thumb {
     border-radius: 50%;
     opacity: 0.5; /* Slightly dimmer when inactive */
-    transition: opacity 0.2s ease;
-
-    &:hover {
-      background: #c4d5d7;
-    }
   }
-}
-
-button.g-slider-item:hover .dot-thumb {
-  opacity: 1;
 }
 
 .g-slider-item.g-active-item .dot-thumb {

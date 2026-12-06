@@ -13,7 +13,7 @@ const LIST_PAGE_COUNT = 10;
 
 export async function getHDImages(
   seed: string,
-  count = 18,
+  count = 10,
   mode: PicsumImageMode = 'original'
 ): Promise<GalleryItemData[]> {
   if (mode === 'fixed') {
