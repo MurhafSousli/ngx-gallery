@@ -12,13 +12,12 @@ const meta = preview.meta({
     }),
   ],
   args: {
-    position: 'center',
-    align: 'center',
-    justify: 'center'
+    gallerySlot: 'center',
+    gallerySlotAlign: 'center',
+    gallerySlotJustify: 'center'
   },
   argTypes: {
-    position: {
-      name: 'gallerySlot',
+    gallerySlot: {
       control: 'select',
       options: ['center', 'top', 'bottom', 'start', 'end'],
       table: {
@@ -26,8 +25,7 @@ const meta = preview.meta({
         defaultValue: { summary: "'center'" },
       }
     },
-    align: {
-      name: 'gallerySlotAlign',
+    gallerySlotAlign: {
       control: 'select',
       options: ['start', 'end', 'center', 'stretch'],
       table: {
@@ -35,8 +33,7 @@ const meta = preview.meta({
         defaultValue: { summary: "'center'" },
       }
     },
-    justify: {
-      name: 'gallerySlotJustify',
+    gallerySlotJustify: {
       control: 'select',
       options: ['start', 'end', 'center', 'stretch'],
       table: {
@@ -62,9 +59,9 @@ export const Slot = meta.story({
         </div>
 
         <div class="static-panel"
-             [gallerySlot]="position"
-             [gallerySlotAlign]="align"
-             [gallerySlotJustify]="justify">
+             [gallerySlot]="gallerySlot"
+             [gallerySlotAlign]="gallerySlotAlign"
+             [gallerySlotJustify]="gallerySlotJustify">
           Static Content
         </div>
       </gallery>
