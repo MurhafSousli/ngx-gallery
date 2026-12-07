@@ -115,6 +115,7 @@ jobs:
         run: |
           mkdir -p "./deploy-staging/${{ steps.target-env.outputs.dir }}"
           cp -r ./dist/storybook/ng-gallery/* "./deploy-staging/${{ steps.target-env.outputs.dir }}/"
+          touch ./deploy-staging/.nojekyll
 
       ######################################################################
       # BUILD versions.json
