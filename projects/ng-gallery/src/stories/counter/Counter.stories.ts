@@ -1,7 +1,7 @@
 import preview from '#.storybook/preview';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { GalleryCounter, GalleryModule } from 'ng-gallery';
-import { getSlides } from '#.storybook/mocks/pixabay.service';
+import { getSlides } from '#.storybook/mocks/slides.service';
 
 const meta = preview.meta({
   title: 'Documentations/Counter',
@@ -35,7 +35,7 @@ export const Counter = meta.story({
     props: { ...args, items },
     template: `
       <gallery class="gallery-example" [items]="items">
-        <div *galleryItemDef="let item; index as i" class="slide">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
         <gallery-counter [align]="align"/>
@@ -54,7 +54,7 @@ export const CustomCounter = meta.story({
     props: { ...args, items },
     template: `
       <gallery #gallery="gallery" class="gallery-example" [items]="items">
-        <div *galleryItemDef="let item; index as i" class="slide">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
 

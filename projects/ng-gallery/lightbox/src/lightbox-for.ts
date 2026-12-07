@@ -10,10 +10,13 @@ import { Lightbox } from './lightbox';
 })
 export class LightboxFor {
 
-  readonly gallery: Gallery = inject(Gallery, { optional: true });
+  /** @internal */
+  protected readonly gallery: Gallery = inject(Gallery, { optional: true });
 
+  /** @internal */
   readonly lightboxFor: InputSignal<Lightbox> = input.required<Lightbox>();
 
+  /** @internal */
   readonly lightboxIndex: InputSignal<number> = input<number>(0);
 
 }

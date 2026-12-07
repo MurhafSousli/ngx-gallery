@@ -1,7 +1,7 @@
 import preview from '#.storybook/preview';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { GalleryModule, GalleryNav } from 'ng-gallery';
-import { getSlides } from '#.storybook/mocks/pixabay.service';
+import { getSlides } from '#.storybook/mocks/slides.service';
 
 const meta = preview.meta({
   title: 'Documentations/Navigation',
@@ -43,7 +43,7 @@ export const NavigationExample = meta.story({
     props: { ...args, items },
     template: `
       <gallery class="gallery-example" [items]="items">
-        <div *galleryItemDef="let item; index as i" class="slide">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
         <gallery-nav [showDisabledButtons]="showDisabledButtons" [outside]="outside"/>
@@ -61,7 +61,7 @@ export const OutsideNavExample = meta.story({
     props: { ...args, items },
     template: `
       <gallery class="gallery-example" [items]="items" gap="32" itemsPerView="3">
-        <div *galleryItemDef="let item; index as i" class="slide">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
         <gallery-nav outside showDisabledButtons/>

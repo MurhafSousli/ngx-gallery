@@ -21,8 +21,6 @@ import { GalleryItemData } from './models/item.model';
 import { GalleryOptions, GalleryOrientation } from './models/config.model';
 import { BezierEasingOptions } from './smooth-scroll/smooth-scroll.model';
 import { GALLERY_OPTIONS } from './models/gallery.token';
-import { GALLERY_A11Y_OPTIONS } from './a11y/a11y.token';
-import { GalleryA11yOptions } from './a11y/a11y.model';
 import { BASE_SLIDER_OPTIONS, BaseSliderOptions, GalleryRef } from './gallery-ref';
 
 function baseSliderOptionsFactory(): BaseSliderOptions {
@@ -103,16 +101,14 @@ export class Gallery extends GalleryRef {
   /** Default options */
   private readonly defaultConfig: GalleryOptions = inject(GALLERY_OPTIONS);
 
-  /** A11y options */
-  protected readonly a11y: GalleryA11yOptions = inject(GALLERY_A11Y_OPTIONS);
-
-  /** @ignore **/
+  /** @internal */
   readonly dir: Directionality = inject(Directionality);
 
-  /** @ignore **/
+  /** @internal */
   readonly suppressLiveRegion: WritableSignal<boolean> = signal(false);
 
   /**
+   * @internal
    * Navigation intent (WRITE-ONLY)
    * Automatically sync with native scroll (touch)
    */
@@ -138,7 +134,7 @@ export class Gallery extends GalleryRef {
   });
 
   /**
-   * Loads the items array into the gallery
+   * Loads the items into the gallery
    */
   itemsInput: InputSignal<GalleryItemData<any>[]> = input<GalleryItemData<any>[]>([], { alias: 'items' });
 
@@ -163,6 +159,7 @@ export class Gallery extends GalleryRef {
    */
   override orientation: InputSignal<GalleryOrientation> = input<GalleryOrientation>(this.defaultConfig.orientation);
 
+  /** @internal */
   protected readonly liveRegion: Signal<string> = computed(() => {
     // Trigger only on active index changes
     this.activeIndex();
