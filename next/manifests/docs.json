@@ -1,0 +1,102 @@
+{
+  "v": 1,
+  "docs": {
+    "documentations-introduction--docs": {
+      "id": "documentations-introduction--docs",
+      "name": "Docs",
+      "mdx": {
+        "$ref": "../services/addon-docs/mdx/documentations-introduction--docs.json#/components/documentations-introduction--docs/docs/documentations-introduction--docs"
+      },
+      "title": "Documentations/Introduction",
+      "summary": "Angular Gallery [![npm](https://img.shields.io/badge/stackblitz-online-orange.svg)](https:..."
+    },
+    "documentations-getting-started--docs": {
+      "id": "documentations-getting-started--docs",
+      "name": "Docs",
+      "mdx": {
+        "$ref": "../services/addon-docs/mdx/documentations-getting-started--docs.json#/components/documentations-getting-started--docs/docs/documentations-getting-started--docs"
+      },
+      "title": "Documentations/Getting Started",
+      "summary": "# Getting Started ## Installation Install the package via npm: ```bash npm i ng-gallery@ne..."
+    },
+    "documentations-layout--docs": {
+      "id": "documentations-layout--docs",
+      "name": "Docs",
+      "mdx": {
+        "$ref": "../services/addon-docs/mdx/documentations-layout--docs.json#/components/documentations-layout--docs/docs/documentations-layout--docs"
+      },
+      "title": "Documentations/Layout",
+      "summary": "# Layout Configuration Use `itemSize` or `itemsPerView` to control how the gallery is arra..."
+    },
+    "documentations-alignment--docs": {
+      "id": "documentations-alignment--docs",
+      "name": "Docs",
+      "mdx": {
+        "$ref": "../services/addon-docs/mdx/documentations-alignment--docs.json#/components/documentations-alignment--docs/docs/documentations-alignment--docs"
+      },
+      "title": "Documentations/Alignment",
+      "summary": "## Snap Alignment & Index Accuracy The gallery determines the `activeIndex` based on a **S..."
+    },
+    "documentations-item-templates--docs": {
+      "id": "documentations-item-templates--docs",
+      "name": "Docs",
+      "mdx": {
+        "$ref": "../services/addon-docs/mdx/documentations-item-templates--docs.json#/components/documentations-item-templates--docs/docs/documentations-item-templates--docs"
+      },
+      "title": "Documentations/Item Templates",
+      "summary": "# Item Templates Use item template directives to control how gallery items are rendered. T..."
+    },
+    "documentations-using-images--docs": {
+      "id": "documentations-using-images--docs",
+      "name": "Docs",
+      "mdx": {
+        "$ref": "../services/addon-docs/mdx/documentations-using-images--docs.json#/components/documentations-using-images--docs/docs/documentations-using-images--docs"
+      },
+      "title": "Documentations/Using Images",
+      "summary": "# Using Images The `galleryImage` directive is applied to `` elements within a `galleryIte..."
+    },
+    "documentations-anchor-concept--docs": {
+      "id": "documentations-anchor-concept--docs",
+      "name": "Docs",
+      "mdx": {
+        "$ref": "../services/addon-docs/mdx/documentations-anchor-concept--docs.json#/components/documentations-anchor-concept--docs/docs/documentations-anchor-concept--docs"
+      },
+      "title": "Documentations/Anchor Concept",
+      "summary": "![Snap align example](snapAlign.png)"
+    },
+    "addons-autoheight--docs": {
+      "id": "addons-autoheight--docs",
+      "name": "Docs",
+      "mdx": {
+        "$ref": "../services/addon-docs/mdx/addons-autoheight--docs.json#/components/addons-autoheight--docs/docs/addons-autoheight--docs"
+      },
+      "title": "Addons/AutoHeight",
+      "summary": "# AutoHeight The **AutoHeight** feature makes the gallery container automatically adapt to..."
+    },
+    "addons-responsiveness--docs": {
+      "id": "addons-responsiveness--docs",
+      "name": "Docs",
+      "mdx": {
+        "$ref": "../services/addon-docs/mdx/addons-responsiveness--docs.json#/components/addons-responsiveness--docs/docs/addons-responsiveness--docs"
+      },
+      "title": "Addons/Responsiveness",
+      "summary": "# Responsiveness To modify the gallery configuration for smaller screens, including adjust..."
+    },
+    "project-changelog--docs": {
+      "id": "project-changelog--docs",
+      "name": "Docs",
+      "mdx": {
+        "$ref": "../services/addon-docs/mdx/project-changelog--docs.json#/components/project-changelog--docs/docs/project-changelog--docs"
+      },
+      "title": "Project/Changelog"
+    },
+    "project-contributions--docs": {
+      "id": "project-contributions--docs",
+      "name": "Docs",
+      "mdx": {
+        "$ref": "../services/addon-docs/mdx/project-contributions--docs.json#/components/project-contributions--docs/docs/project-contributions--docs"
+      },
+      "title": "Project/Contributions"
+    }
+  }
+}

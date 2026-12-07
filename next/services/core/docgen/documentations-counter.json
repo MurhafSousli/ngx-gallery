@@ -2,24 +2,10 @@
   "components": {
     "documentations-counter": {
       "id": "documentations-counter",
-      "name": "GalleryCounter",
       "path": "./projects/ng-gallery/src/stories/counter/Counter.stories.ts",
+      "name": "GalleryCounter",
       "jsDocTags": {},
       "argTypes": {
-        "text": {
-          "name": "text",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<string>"
-            },
-            "defaultValue": {}
-          }
-        },
         "align": {
           "name": "align",
           "description": "Sets the vertical position of the counter-overlay.",
@@ -40,7 +26,6 @@
         }
       },
       "apiDescription": "## Inputs\n\n```\nexport type GalleryCounterInputs = {\n  /** Sets the vertical position of the counter-overlay. */\n  align?: GalleryCounterPosition;\n}\n```",
-      "renderer": "angular",
       "angularComponentMeta": {
         "name": "GalleryCounter",
         "selector": "gallery-counter",
@@ -50,7 +35,8 @@
         ],
         "outputs": [],
         "enums": []
-      }
+      },
+      "renderer": "angular"
     }
   }
 }

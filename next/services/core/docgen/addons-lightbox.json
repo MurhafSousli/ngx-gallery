@@ -2,57 +2,10 @@
   "components": {
     "addons-lightbox": {
       "id": "addons-lightbox",
-      "name": "LightboxFor",
       "path": "./projects/ng-gallery/src/stories/addons/lightbox/LightboxFor.stories.ts",
+      "name": "LightboxFor",
       "jsDocTags": {},
-      "argTypes": {
-        "gallery": {
-          "name": "gallery",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Gallery"
-            },
-            "defaultValue": {}
-          }
-        },
-        "lightboxFor": {
-          "name": "lightboxFor",
-          "type": {
-            "name": "other",
-            "value": "empty-enum",
-            "required": true
-          },
-          "table": {
-            "category": "inputs",
-            "type": {
-              "summary": "Lightbox"
-            },
-            "defaultValue": {}
-          }
-        },
-        "lightboxIndex": {
-          "name": "lightboxIndex",
-          "type": {
-            "name": "number"
-          },
-          "table": {
-            "category": "inputs",
-            "type": {
-              "summary": "number"
-            },
-            "defaultValue": {
-              "summary": 0
-            }
-          }
-        }
-      },
-      "apiDescription": "## Inputs\n\n```\nexport type LightboxForInputs = {\n  lightboxFor: Lightbox;\n  /** @default 0 */\n  lightboxIndex?: number;\n}\n```",
-      "renderer": "angular",
+      "argTypes": {},
       "angularComponentMeta": {
         "name": "LightboxFor",
         "selector": "[lightboxFor]",
@@ -63,7 +16,8 @@
         ],
         "outputs": [],
         "enums": []
-      }
+      },
+      "renderer": "angular"
     }
   }
 }

@@ -8,10 +8,32 @@
         "documentations-slot--slot": {
           "id": "documentations-slot--slot",
           "name": "Slot",
-          "snippet": "import { Component } from '@angular/core';\nimport { GallerySlot } from 'ng-gallery';\nimport { GalleryModule } from 'ng-gallery';\n\n@Component({\n  selector: 'app-demo',\n  imports: [GallerySlot, GalleryModule],\n  template: `\n    <gallery class=\"gallery-example\" [items]=\"items\" gap=\"32\">\n        <div *galleryItemDef=\"let item; index as i\" class=\"slide\">\n            <span>{{ i + 1 }}</span>\n        </div>\n        <div\n            class=\"static-panel\"\n            [gallerySlot]=\"position\"\n            [gallerySlotAlign]=\"align\"\n            [gallerySlotJustify]=\"justify\">\n            Static Content\n        </div>\n    </gallery>`,\n})\nexport class DemoComponent {\n  position = 'center';\n  align = 'center';\n  justify = 'center';\n}",
-          "warning": "Incomplete snippet: `items` could not be provided, since the story declares no such arg."
+          "snippet": "import { Component } from '@angular/core';\nimport { GallerySlot } from 'ng-gallery';\nimport { GalleryModule } from 'ng-gallery';\n\n@Component({\n  selector: 'app-demo',\n  imports: [GallerySlot, GalleryModule],\n  template: `\n    <gallery class=\"gallery-example\" [items]=\"items\" gap=\"32\">\n      <div\n        *galleryItemDef=\"let item; index as i\"\n        class=\"slide\"\n        [style.background]=\"item.src\"\n      >\n        <span>{{ i + 1 }}</span>\n      </div>\n      <div\n        class=\"static-panel\"\n        [gallerySlot]=\"gallerySlot\"\n        [gallerySlotAlign]=\"gallerySlotAlign\"\n        [gallerySlotJustify]=\"gallerySlotJustify\"\n      >\n        Static Content\n      </div>\n    </gallery>`,\n})\nexport class DemoComponent {\n  gallerySlot = 'center';\n  gallerySlotAlign = 'center';\n  gallerySlotJustify = 'center';\n}",
+          "warning": "Incomplete snippet: `items` could not be provided, since the story declares no such arg.",
+          "template": [
+            "import { Component } from '@angular/core';\nimport { GallerySlot } from 'ng-gallery';\nimport { GalleryModule } from 'ng-gallery';\n\n@Component({\n  selector: 'app-demo',\n  imports: [GallerySlot, GalleryModule],\n  template: `\n    <gallery class=\"gallery-example\" [items]=\"items\" gap=\"32\">\n      <div\n        *galleryItemDef=\"let item; index as i\"\n        class=\"slide\"\n        [style.background]=\"item.src\"\n      >\n        <span>{{ i + 1 }}</span>\n      </div>\n      <div\n        class=\"static-panel\"\n        [gallerySlot]=\"gallerySlot\"\n        [gallerySlotAlign]=\"gallerySlotAlign\"\n        [gallerySlotJustify]=\"gallerySlotJustify\"\n      >\n        Static Content\n      </div>\n    </gallery>`,\n})\nexport class DemoComponent {\n  gallerySlot = ",
+            {
+              "kind": "field",
+              "arg": "gallerySlot",
+              "text": "'center'"
+            },
+            ";\n  gallerySlotAlign = ",
+            {
+              "kind": "field",
+              "arg": "gallerySlotAlign",
+              "text": "'center'"
+            },
+            ";\n  gallerySlotJustify = ",
+            {
+              "kind": "field",
+              "arg": "gallerySlotJustify",
+              "text": "'center'"
+            },
+            ";\n}"
+          ]
         }
       }
     }
-  }
+  },
+  "nonManifestStories": {}
 }

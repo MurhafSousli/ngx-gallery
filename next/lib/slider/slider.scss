@@ -17,6 +17,7 @@
 :host[orientation='vertical'] {
   --_slider-overflow: hidden auto;
   --_slider-flex-direction: column;
+  height: var(--_override-slider-height, auto);
 
   // Content wrapper size
   --_slider-content-width: 100%;
@@ -35,6 +36,9 @@
     display: flex;
     flex-direction: var(--_slider-flex-direction);
 
+    // Ensure the host stretches to fill its grid area, instead of using height or width to 100%
+    justify-self: stretch;
+
     /**
      * 'safe' is critical here.
      * Without it, 'center' or 'end' alignment would clip the start of the content
@@ -52,7 +56,7 @@
     container-type: size;
     container-name: slider-viewport;
 
-    width: var(--_override-slider-width, 100%);
+    width: var(--_override-slider-width, auto);
     max-width: 100%;
     height: var(--_override-slider-height, 100%);
     max-height: 100%;

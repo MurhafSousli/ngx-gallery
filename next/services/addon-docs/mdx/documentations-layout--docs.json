@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-layout--docs": {
+      "id": "documentations-layout--docs",
+      "name": "documentations-layout--docs",
+      "docs": {
+        "documentations-layout--docs": {
+          "id": "documentations-layout--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/layout/Layout.mdx",
+          "title": "Documentations/Layout",
+          "content": "import { Meta, Canvas } from '@storybook/addon-docs/blocks';\nimport * as LayoutStories from './Layout.stories';\n\n<Meta title=\"Documentations/Layout\"/>\n\n# Layout Configuration\n\nUse `itemSize` or `itemsPerView` to control how the gallery is arranged.\n\n`itemSize` is the preferred option when you want to define the size of each item directly.\nIf `itemSize` is set, `itemsPerView` is ignored.\n\nUse `itemsPerView` when you want the gallery to show a specific number of items at once.\nWhen `itemSize` is not set, the gallery falls back to `itemsPerView`, which defaults to `1`.\n\nThe `gap` input can be used to add spacing between items.\n\n\n## Examples\n\nDefault example, display a single item per view:\n\n<Canvas of={LayoutStories.DefaultItemsPerViewExample}/>\n\nUse `itemsPerView=\"3\"` to display 3 items per view:\n\n<Canvas of={LayoutStories.MutlipleItemsPerViewExample}/>\n\nUse `itemsPerView=\"1.4\"` when you want a proportional layout:\n\n<Canvas of={LayoutStories.FrictionItemsPerViewExample}/>\n\nUse a fixed item size `itemSize=\"150\"`\n\n<Canvas of={LayoutStories.FixedItemSizeExample}/>\n\nLet the item size be determined automatically: `itemSize=\"auto\"`\n\n<Canvas of={LayoutStories.AutoItemSizeExample}/>\n\n\n > The same layout behavior applies to both `gallery` and `gallery-thumbs`.\n\n",
+          "summary": "# Layout Configuration Use `itemSize` or `itemsPerView` to control how the gallery is arra..."
+        }
+      }
+    }
+  }
+}

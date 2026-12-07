@@ -3,7 +3,8 @@ import { fn } from 'storybook/test';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { NgOptimizedImage } from '@angular/common';
 import { Gallery, GalleryModule } from 'ng-gallery';
-import { getHDImages, getSlides } from '#.storybook/mocks/pixabay.service';
+import { getHDImages } from '#.storybook/mocks/images.service';
+import { getSlides } from '#.storybook/mocks/slides.service';
 import { galleryArgTypes } from '#src/stories/gallery/helper';
 
 const meta = preview.meta({
@@ -88,7 +89,7 @@ export const BasicExample = meta.story({
     props: { ...args, items },
     template: `
       <gallery class="gallery-example" [items]="items">
-        <div *galleryItemDef="let item; index as i" class="slide">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
         <gallery-nav/>
@@ -107,7 +108,7 @@ export const GapExample = meta.story({
     props: { ...args, items },
     template: `
       <gallery class="gallery-example" [items]="items" gap="32" itemsPerView="1.4" forceSnap>
-        <div *galleryItemDef="let item; index as i" class="slide">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
         <gallery-nav/>
@@ -125,7 +126,7 @@ export const MultipleExample = meta.story({
     props: { ...args, items },
     template: `
       <gallery class="gallery-example" [items]="items" gap="32" itemsPerView="3">
-        <div *galleryItemDef="let item; index as i" class="slide">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
         <gallery-nav/>

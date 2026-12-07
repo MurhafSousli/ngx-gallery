@@ -1,0 +1,18 @@
+{
+  "components": {
+    "addons-autoplay": {
+      "id": "addons-autoplay",
+      "name": "addons-autoplay",
+      "docs": {
+        "addons-autoplay--docs": {
+          "id": "addons-autoplay--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/addons/autoplay/Autoplay.mdx",
+          "title": "Addons/Autoplay",
+          "content": "import { Meta, ArgTypes } from '@storybook/addon-docs/blocks';\nimport * as AutoplayStories from './Autoplay.stories';\n\n<Meta title=\"Addons/Autoplay\" of={AutoplayStories}/>\n\n# Autoplay\n\nEnables automatic slide progression through gallery items.\n\n### Behavior\n\n* Slides advance only after the current item finishes loading.\n* Playback pauses on user interactions based on `autoplayPause` settings or active scrolling.\n\n### Quick Start\n\n```html\n<gallery autoplay [items]=\"items\" />\n```\n\n### Full Example\n\n```html\n<gallery [items]=\"items\"\n         [autoplay]=\"autoplay()\"\n         autoplayPause=\"hover\"\n         autoplayInterval=\"2500\"\n         autoplayDirection=\"ping-pong\"\n         autoplayScrollBehavior=\"auto\"\n         (autoplayStateChange)=\"onAutoplayStateChange($event)\">\n  <img *galleryItemDef=\"let item\" galleryImage [src]=\"item.src\" [alt]=\"item.alt\"/>\n</gallery>\n\n<button (click)=\"autoplay.set(true)\">Play</button>\n<button (click)=\"autoplay.set(false)\">Stop</button>\n```\n\n## API\n\n<ArgTypes of={AutoplayStories.Autoplay}/>\n",
+          "summary": "# Autoplay Enables automatic slide progression through gallery items. ### Behavior * Slide..."
+        }
+      }
+    }
+  }
+}

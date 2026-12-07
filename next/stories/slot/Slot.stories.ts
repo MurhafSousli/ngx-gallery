@@ -1,7 +1,7 @@
 import { moduleMetadata } from '@storybook/angular-vite';
 import { GallerySlot, GalleryModule } from 'ng-gallery';
 import preview from '#.storybook/preview';
-import { getSlides } from '#.storybook/mocks/pixabay.service';
+import { getSlides } from '#.storybook/mocks/slides.service';
 
 const meta = preview.meta({
   title: 'Documentations/Slot',
@@ -12,13 +12,12 @@ const meta = preview.meta({
     }),
   ],
   args: {
-    position: 'center',
-    align: 'center',
-    justify: 'center'
+    gallerySlot: 'center',
+    gallerySlotAlign: 'center',
+    gallerySlotJustify: 'center'
   },
   argTypes: {
-    position: {
-      name: 'gallerySlot',
+    gallerySlot: {
       control: 'select',
       options: ['center', 'top', 'bottom', 'start', 'end'],
       table: {
@@ -26,8 +25,7 @@ const meta = preview.meta({
         defaultValue: { summary: "'center'" },
       }
     },
-    align: {
-      name: 'gallerySlotAlign',
+    gallerySlotAlign: {
       control: 'select',
       options: ['start', 'end', 'center', 'stretch'],
       table: {
@@ -35,8 +33,7 @@ const meta = preview.meta({
         defaultValue: { summary: "'center'" },
       }
     },
-    justify: {
-      name: 'gallerySlotJustify',
+    gallerySlotJustify: {
       control: 'select',
       options: ['start', 'end', 'center', 'stretch'],
       table: {
@@ -57,14 +54,14 @@ export const Slot = meta.story({
     props: { ...args, items },
     template: `
       <gallery class="gallery-example" [items]="items" gap="32">
-        <div *galleryItemDef="let item; index as i" class="slide">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
 
         <div class="static-panel"
-             [gallerySlot]="position"
-             [gallerySlotAlign]="align"
-             [gallerySlotJustify]="justify">
+             [gallerySlot]="gallerySlot"
+             [gallerySlotAlign]="gallerySlotAlign"
+             [gallerySlotJustify]="gallerySlotJustify">
           Static Content
         </div>
       </gallery>

@@ -1,0 +1,5597 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Components Manifest</title>
+  <style>
+      :root {
+          --bg: #0b0c10;
+          --panel: #121318;
+          --muted: #9aa0a6;
+          --fg: #e8eaed;
+          --ok: #22c55e;
+          --info: #1e88e5;
+          --err: #c62828;
+          --ok-bg: #0c1a13;
+          --info-bg: #0c1624;
+          --err-bg: #1a0e0e;
+          --chip: #1f2330;
+          --border: #2b2f3a;
+          --link: #8ab4f8;
+          --active-ring: 1px; /* 1px active ring for pills and toggles */
+      }
+
+      * {
+          box-sizing: border-box;
+      }
+
+      html,
+      body {
+          margin: 0;
+          background: var(--bg);
+          color: var(--fg);
+          font: 14px/1.5 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Ubuntu,
+          Cantarell,
+          'Helvetica Neue',
+          Arial,
+          'Noto Sans';
+      }
+
+      .wrap {
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 16px 20px;
+      }
+
+      header {
+          position: sticky;
+          top: 0;
+          backdrop-filter: blur(6px);
+          background: color-mix(in srgb, var(--bg) 84%, transparent);
+          border-bottom: 1px solid var(--border);
+          z-index: 10;
+      }
+
+      h1 {
+          font-size: 20px;
+          margin: 0 0 6px;
+      }
+
+      .summary {
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+          align-items: center;
+      }
+
+      /* Top filter pills */
+      .filter-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          border: 1px solid var(--border);
+          border-radius: 999px;
+          background: var(--panel);
+          text-decoration: none;
+          cursor: pointer;
+          user-select: none;
+          color: var(--fg);
+      }
+
+      .filter-pill.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: color-mix(in srgb, var(--ok) 18%, #000);
+      }
+
+      .filter-pill.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+      }
+
+      .filter-pill.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+      }
+
+      .filter-pill.all {
+          color: #d7dbe0;
+          border-color: var(--border);
+          background: var(--panel);
+      }
+
+      .filter-pill[aria-disabled='true'] {
+          cursor: default;
+          text-decoration: none;
+      }
+
+      .filter-pill:focus,
+      .filter-pill:active {
+          outline: none;
+          box-shadow: none;
+      }
+
+      /* Selected top pill ring via :target */
+      #filter-all:target ~ header .filter-pill[data-k='all'],
+      #filter-errors:target ~ header .filter-pill[data-k='errors'],
+      #filter-infos:target ~ header .filter-pill[data-k='infos'],
+      #filter-story-errors:target ~ header .filter-pill[data-k='story-errors'],
+      #filter-story-warnings:target ~ header .filter-pill[data-k='story-warnings'],
+      #filter-no-api:target ~ header .filter-pill[data-k='no-api'],
+      #filter-doc-errors:target ~ header .filter-pill[data-k='docs'],
+      #filter-docs:target ~ header .filter-pill[data-k='docs'] {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Hidden targets for filtering */
+      #filter-all,
+      #filter-errors,
+      #filter-infos,
+      #filter-story-errors,
+      #filter-story-warnings,
+      #filter-no-api,
+      #filter-doc-errors,
+      #filter-docs {
+          display: none;
+      }
+
+      main {
+          padding: 36px 0 40px;
+      }
+
+      .grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 18px;
+      }
+
+      /* one card per row */
+
+      .card {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          /* Keep a deep-linked card clear of the sticky header when scrolled into view */
+          scroll-margin-top: 110px;
+      }
+
+      /* Highlight the card deep-linked via components.html#<manifest-id> */
+      .card:target {
+          box-shadow: 0 0 0 2px var(--info);
+          border-color: var(--info);
+      }
+
+      .head {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+      }
+
+      .title {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+      }
+
+      .title h2 {
+          font-size: 16px;
+          margin: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .meta {
+          font-size: 12px;
+          color: var(--muted);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .kv {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+      }
+
+      .chip {
+          font-size: 12px;
+          padding: 4px 8px;
+          border-radius: 999px;
+          background: var(--chip);
+          border: 1px solid var(--border);
+      }
+
+      .hint {
+          color: var(--muted);
+          font-size: 12px;
+      }
+
+      .badges {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      /* Per-card badges: labels become toggles when clickable */
+      .badge {
+          font-size: 12px;
+          padding: 3px 8px;
+          border-radius: 999px;
+          border: 1px solid var(--border);
+          background: var(--chip);
+          color: #d7dbe0;
+      }
+
+      .badge.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+      }
+
+      .badge.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+      }
+
+      .badge.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .snippet-warning {
+          margin-top: 8px;
+          padding: 8px 10px;
+          border-radius: 8px;
+          border: 1px solid color-mix(in srgb, var(--info) 45%, var(--border));
+          background: var(--info-bg);
+          color: #b3d9ff;
+          font-size: 12px;
+      }
+
+      .as-toggle {
+          cursor: pointer;
+      }
+
+      /* 1px ring on active toggle */
+      .tg-err:checked + label.as-toggle,
+      .tg-info:checked + label.as-toggle,
+      .tg-stories:checked + label.as-toggle,
+      .tg-docs:checked + label.as-toggle,
+      .tg-subcomponents:checked + label.as-toggle,
+      .tg-content:checked + label.as-toggle,
+      .tg-props:checked + label.as-toggle {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Panels: hidden by default, shown when respective toggle checked */
+      .panels {
+          display: grid;
+          gap: 10px;
+      }
+
+      .panel {
+          display: none;
+      }
+
+      .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+
+      .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-props:checked ~ .panels .panel-props {
+          display: grid;
+      }
+
+      /* Colored notes for API error + info */
+      .note {
+          padding: 12px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+      }
+
+      .note.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+          color: #ffd1d4;
+      }
+
+      .note.info {
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+          color: #d6e8ff;
+      }
+
+      .note.ok {
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: var(--ok-bg);
+          color: var(--fg);
+      }
+
+      .note-title {
+          font-weight: 600;
+          margin-bottom: 6px;
+      }
+
+      .note-body {
+          white-space: normal;
+      }
+
+      /* Story error cards */
+      .ex {
+          padding: 10px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          background: #0f131b;
+      }
+
+      .ex.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          display: inline-block;
+      }
+
+      .dot-ok {
+          background: var(--ok);
+      }
+
+      .dot-err {
+          background: var(--err);
+      }
+
+      .ex-name {
+          font-weight: 600;
+      }
+
+      /* Error groups (visible in errors filter) */
+      .error-groups {
+          display: none;
+          margin-bottom: 16px;
+      }
+
+      .group {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          overflow: hidden;
+      }
+
+      .group + .group {
+          margin-top: 12px;
+      }
+
+      .group-header {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px 14px;
+          cursor: pointer;
+          border-bottom: 1px solid var(--border);
+      }
+
+      .group-header:hover {
+          background: #141722;
+      }
+
+      .group-title {
+          font-weight: 600;
+          flex: 1;
+      }
+
+      .group-count {
+          font-size: 12px;
+          color: var(--muted);
+      }
+
+      .group-cards {
+          display: none;
+          padding: 12px;
+      }
+
+      .group .card {
+          margin: 12px 0;
+      }
+
+      .group .card:first-child {
+          margin-top: 0;
+      }
+
+      .group .card:last-child {
+          margin-bottom: 0;
+      }
+
+      /* caret rotation */
+      .group-tg:checked + label .caret {
+          transform: rotate(90deg);
+      }
+
+      .caret {
+          transition: transform 0.15s ease;
+      }
+
+      /* toggle body */
+      .group-tg:checked ~ .group-cards {
+          display: block;
+      }
+
+      /* CSS-only filtering of cards via top pills */
+      #filter-errors:target ~ main .card:not(.has-error):not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-infos:target ~ main .card:not(.has-info) {
+          display: none;
+      }
+
+      #filter-story-errors:target ~ main .card:not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-story-warnings:target ~ main .card:not(.has-story-warning) {
+          display: none;
+      }
+
+      #filter-no-api:target ~ main .card:not(.missing-api) {
+          display: none;
+      }
+
+      #filter-doc-errors:target ~ main .card:not(.has-doc-error) {
+          display: none;
+      }
+
+      #filter-docs:target ~ main .card:has(> .tg-docs),
+      #filter-docs:target ~ main .card.is-doc {
+          display: block;
+      }
+
+      #filter-docs:target ~ main .card:not(:has(> .tg-docs)):not(.is-doc) {
+          display: none;
+      }
+
+      #filter-all:target ~ main .card {
+          display: block;
+      }
+
+      /* In errors view, hide standalone component-error cards in the regular grid (they will appear in groups) */
+      #filter-errors:target ~ main .grid .card.has-error {
+          display: none;
+      }
+
+      /* Show grouped section only in errors view */
+      #filter-errors:target ~ main .error-groups {
+          display: block;
+      }
+
+      /* Section titles */
+      .section-title {
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--muted);
+          margin: 24px 0 12px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid var(--border);
+      }
+      .section-title:first-child {
+          margin-top: 0;
+      }
+
+      /* When a toggle is checked, show the corresponding panel */
+      .card > .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+      
+      .card > .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+      }
+      
+      .card > .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+      }
+
+      .card > .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+      }
+
+      .card > .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+      }
+
+      .card > .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+      }
+
+      /* Add vertical spacing around panels only when any panel is visible */
+      .card > .tg-err:checked ~ .panels,
+      .card > .tg-info:checked ~ .panels,
+      .card > .tg-stories:checked ~ .panels,
+      .card > .tg-docs:checked ~ .panels,
+      .card > .tg-subcomponents:checked ~ .panels,
+      .card > .tg-content:checked ~ .panels,
+      .card > .tg-props:checked ~ .panels {
+          margin: 10px 0;
+      }
+
+      /* Optional: a subtle 1px ring on the active badge, using :has() if available */
+      @supports selector(.card:has(.tg-err:checked)) {
+          .card:has(.tg-err:checked) label[for$='-err'],
+          .card:has(.tg-info:checked) label[for$='-info'],
+          .card:has(.tg-stories:checked) label[for$='-stories'],
+          .card:has(.tg-docs:checked) label[for$='-docs'],
+          .card:has(.tg-subcomponents:checked) label[for$='-subcomponents'],
+          .card:has(.tg-content:checked) label[for$='-content'],
+          .card:has(.tg-props:checked) label[for$='-props'] {
+              box-shadow: 0 0 0 1px currentColor;
+              border-color: currentColor;
+          }
+      }
+
+      /* Wrap long lines in code blocks at ~120 characters */
+      pre, code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+      pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+          overflow-x: auto; /* fallback for extremely long tokens */
+          margin: 8px 0 0;
+      }
+      pre > code {
+          display: block;
+          white-space: inherit;
+          overflow-wrap: inherit;
+          word-break: inherit;
+          inline-size: min(100%, 120ch);
+      }
+
+      /* MDX content container for docs */
+      .mdx-content {
+          background: #0f131b;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 12px;
+          max-height: 400px;
+          overflow-y: auto;
+          margin-top: 8px;
+      }
+  </style>
+</head>
+<body>
+<!-- Hidden targets for the top-level filters -->
+<span id="filter-all"></span>
+<span id="filter-errors"></span>
+<span id="filter-infos"></span>
+<span id="filter-story-errors"></span>
+<span id="filter-story-warnings"></span>
+<span id="filter-no-api"></span>
+<span id="filter-doc-errors"></span>
+<span id="filter-docs"></span>
+<header>
+  <div class="wrap">
+    <h1>Manifest Debugger</h1>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">16 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">16/16 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">4/16 without API description</a><span class="filter-pill ok" aria-disabled="true">40 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">37/40 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">24 docs ok</a></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="note ok" style="margin-bottom: 16px;">
+              Using <code>angular-component-meta</code>. Generation took <strong>0.0s</strong>.
+            </div>
+    <h2 class="section-title">Components</h2>
+    <div class="grid" role="list">
+      
+<article
+  id="addons-lightbox-global-options"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  missing-api
+  no-doc-error"
+  role="listitem"
+  aria-label="addons-lightbox-global-options">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> addons-lightbox-global-options</h2>
+      <div class="badges">
+        <span class="badge">no API description</span>
+        <label for="c-0-addons-lightbox-global-options-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-0-addons-lightbox-global-options-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-0-addons-lightbox-global-options-docs" class="badge ok as-toggle">1 doc</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="">addons-lightbox-global-options · </div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-0-addons-lightbox-global-options-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-0-addons-lightbox-global-options-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-0-addons-lightbox-global-options-docs" class="tg tg-docs" type="checkbox" hidden />
+  
+  
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { addons-lightbox-global-options } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">API Reference</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              
+              
+            </div>
+        </div>
+    
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Docs</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/addons/lightbox/Lightbox-global-options.mdx</div>
+              <div># Lightbox Global Options All configuration options for the Lightbox addon can be managed ...</div>
+              <div class="mdx-content"><pre><code>import { Meta, ArgTypes } from &#39;@storybook/addon-docs/blocks&#39;;
+import * as OptionsStories from &#39;./Lightbox-global-options.stories&#39;;
+
+&lt;Meta of={OptionsStories} /&gt;
+
+# Lightbox Global Options
+
+All configuration options for the Lightbox addon can be managed globally in one place. These settings control the behavior of the overlay, the backdrop, and the dialog closing policies.
+
+## Global Configuration
+
+You can define the default behavior for all Lightbox instances across your application using the `provideLightboxOptions` provider. This ensures consistent modal behavior without repeating configuration on every open call.
+
+```ts
+import { provideLightboxOptions } from &#39;ng-gallery/lightbox&#39;;
+
+export const appConfig = {
+  providers: [
+    provideLightboxOptions({
+      // Configure lightbox behavior in one place
+      hasBackdrop: true,
+      closedBy: &#39;any&#39;,
+      hideCloseButton: false
+    })
+  ]
+};
+```
+
+## Options Reference
+
+The following table details the available configuration properties for the Lightbox addon.
+
+&lt;ArgTypes of={OptionsStories.APIReference} /&gt;
+</code></pre></div>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  id="documentations-accessibility"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  missing-api
+  no-doc-error"
+  role="listitem"
+  aria-label="documentations-accessibility">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> documentations-accessibility</h2>
+      <div class="badges">
+        <span class="badge">no API description</span>
+        <label for="c-1-documentations-accessibility-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-1-documentations-accessibility-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-1-documentations-accessibility-docs" class="badge ok as-toggle">1 doc</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="">documentations-accessibility · </div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-1-documentations-accessibility-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-1-documentations-accessibility-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-1-documentations-accessibility-docs" class="tg tg-docs" type="checkbox" hidden />
+  
+  
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { documentations-accessibility } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">API Reference</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">This story renders an empty template.
+The purpose is to trigger the &#39;Autodocs&#39; table above.</div>
+              
+              
+            </div>
+        </div>
+    
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Docs</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/a11y/A11y.mdx</div>
+              <div># Accessibility The gallery component provides several options to enhance its accessibilit...</div>
+              <div class="mdx-content"><pre><code>import { Meta, ArgTypes } from &#39;@storybook/addon-docs/blocks&#39;;
+import * as A11yStories from &#39;./A11y.stories&#39;;
+
+&lt;Meta title=&quot;Documentations/Accessibility&quot; of={A11yStories}/&gt;
+
+# Accessibility
+
+The gallery component provides several options to enhance its accessibility. You can customize the ARIA roles, labels, and role descriptions for the gallery container, items, and thumbnails.
+
+## Configuration
+
+You can provide global accessibility options using the `provideGalleryA11yOptions` function.
+
+```ts
+import { provideGalleryA11yOptions } from &#39;ng-gallery&#39;;
+
+provideGalleryA11yOptions({
+  containerLabel: &#39;Product Gallery&#39;,
+  itemLabel: (index, total) =&gt; `Image ${index + 1} of ${total}`
+});
+```
+
+## Options
+
+&lt;ArgTypes of={A11yStories.APIReference}/&gt;
+
+
+## Default ARIA Structure
+
+The following example demonstrates how the gallery translates configuration options into the DOM.
+
+```html
+&lt;ng-gallery role=&quot;region&quot;
+            aria-label=&quot;Gallery&quot;
+            aria-roledescription=&quot;carousel&quot;&gt;
+  &lt;g-slider&gt;
+    &lt;ul class=&quot;g-slider-content&quot;&gt;
+      &lt;li aria-roledescription=&quot;slide&quot;
+          aria-current=&quot;{ current }&quot;
+          aria-label=&quot;{ index + 1 } / { total }&quot;&gt;
+        &lt;img src=&quot;...&quot; alt=&quot;...&quot; /&gt;
+      &lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/g-slider&gt;
+
+  &lt;div role=&quot;status&quot; aria-live=&quot;polite&quot; aria-atomic=&quot;true&quot; class=&quot;sr-only&quot;&gt;
+    Slide ${ current } of ${ total }
+  &lt;/div&gt;
+
+  &lt;gallery-thumbs role=&quot;group&quot;
+                  aria-label=&quot;Gallery thumbnails&quot;
+                  aria-roledescription=&quot;carousel&quot;&gt;
+    &lt;g-slider&gt;
+      &lt;ul class=&quot;g-slider-content&quot;&gt;
+        &lt;li&gt;
+          &lt;button aria-roledescription=&quot;thumbnail&quot;
+                  aria-current=&quot;{ current }&quot;
+                  aria-label=&quot;Go to { index + 1 }&quot;&gt;
+            &lt;img src=&quot;...&quot; alt=&quot;&quot; /&gt;
+          &lt;/button&gt;
+        &lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/g-slider&gt;
+  &lt;/gallery-thumbs&gt;
+&lt;/ng-gallery&gt;
+```
+</code></pre></div>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  id="documentations-global-options"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  missing-api
+  no-doc-error"
+  role="listitem"
+  aria-label="documentations-global-options">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> documentations-global-options</h2>
+      <div class="badges">
+        <span class="badge">no API description</span>
+        <label for="c-2-documentations-global-options-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-2-documentations-global-options-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-2-documentations-global-options-docs" class="badge ok as-toggle">1 doc</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="">documentations-global-options · </div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-2-documentations-global-options-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-2-documentations-global-options-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-2-documentations-global-options-docs" class="tg tg-docs" type="checkbox" hidden />
+  
+  
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { documentations-global-options } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">API Reference</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              
+              
+            </div>
+        </div>
+    
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Docs</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/global options/Global-options.mdx</div>
+              <div># Global Options All configuration options for the gallery component and its subcomponents...</div>
+              <div class="mdx-content"><pre><code>import { Meta, ArgTypes } from &#39;@storybook/addon-docs/blocks&#39;;
+import * as OptionsStories from &#39;./Global-options.stories&#39;;
+
+&lt;Meta title=&quot;Documentations/Global Options&quot; of={OptionsStories} /&gt;
+
+# Global Options
+
+All configuration options for the gallery component and its subcomponents (such as the slider, thumbnails, navigation, and counter) can be managed globally in one place.
+
+You can define the default behavior for all gallery instances across your application using the `provideGalleryOptions` provider.
+This ensures a consistent experience and reduces the need for repeated property binding.
+
+```ts
+import { provideGalleryOptions } from &#39;ng-gallery&#39;;
+
+export const appConfig = {
+  providers: [
+    provideGalleryOptions({
+      // Example: Enable loop and set a custom gap
+      loop: true,
+      gap: 10,
+      thumbPosition: &#39;left&#39;
+    })
+  ]
+};
+```
+
+## Options Reference
+
+The following table details all available configuration properties, grouped by their functional area (Slider, Thumbnails, Player, etc.).
+
+&lt;ArgTypes of={OptionsStories.APIReference} /&gt;
+</code></pre></div>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  id="documentations-layout"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Gallery">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Gallery</h2>
+      <div class="badges">
+        <label for="c-3-documentations-layout-props" class="badge ok as-toggle">API description</label>
+        <label for="c-3-documentations-layout-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-3-documentations-layout-stories" class="badge ok as-toggle">5 stories · 5 incomplete</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/layout/Layout.stories.ts">documentations-layout · ./projects/ng-gallery/src/stories/layout/Layout.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-3-documentations-layout-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-3-documentations-layout-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-3-documentations-layout-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Gallery } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">API description</span>
+              <span class="badge ok">angular</span>
+            </div>
+            <pre><code>## Inputs
+
+```
+export type GalleryInputs = {
+  /**
+   * Loads the items into the gallery
+   *
+   * @default []
+   */
+  items?: GalleryItemData&lt;any&gt;[];
+  /** Disables sliding using the mouse */
+  disableMouseScroll?: string | boolean;
+  /** Disables sliding using mousewheel, touchpad, scroll and gestures on touch devices */
+  disableScroll?: string | boolean;
+  /**
+   * Whether to inject dynamic padding to ensure every item can reach the `snapAlign` anchor.
+   * * When `false`, the gallery stops at its natural content boundaries, which may prevent
+   * the first or last items from reaching the anchor point (causing an inaccurate `activeIndex`).
+   * * When `true`, it calculates the &quot;ghost space&quot; needed to allow every item—including
+   * those at the very edges—to be fully aligned to the &#39;start&#39;, &#39;center&#39;, or &#39;end&#39;.
+   */
+  forceSnap?: string | boolean;
+  /** The space between items in pixels. */
+  gap?: string | number;
+  /**
+   * Initial active index
+   *
+   * @default null
+   */
+  initialIndex?: string | number;
+  /** Let items fit their own content size or set explicit size in px. */
+  itemSize?: number | string | &quot;auto&quot;;
+  /**
+   * Sets a fixed width/height for items in pixels, or &#39;auto&#39; to fit content.
+   * If undefined, calculation falls back to itemsPerView.
+   */
+  itemsPerView?: string | number;
+  /** Enables loop cycling */
+  loop?: string | boolean;
+  /** Sets the sliding direction */
+  orientation?: GalleryOrientation;
+  /** Sets the resize debounce time used in the resize observer */
+  resizeDebounceTime?: string | number;
+  /** Sets the scroll behavior of the slider. */
+  scrollBehavior?: ScrollBehavior;
+  /** Sets the duration used for smooth navigation between the items */
+  scrollDuration?: string | number;
+  /** Sets the ease function used for smooth navigation between the items */
+  scrollEase?: BezierEasingOptions;
+  /**
+   * Defines the alignment of items within the gallery viewport when scrolling stops.
+   * - `start`: Items snap to the leading edge of the container.
+   * - `center`: Items snap to the middle of the viewport.
+   * - `end`: Items snap to the trailing edge of the container.
+   * * This alignment also determines the &quot;Snap Anchor&quot;—the point an item must reach
+   * to be considered the active `activeIndex`.
+   */
+  snapAlign?: GallerySnapAlign;
+  /**
+   * Set navigation steps
+   *
+   * Can be a number (e.g., 1, 2, 3) or the string &#39;page&#39; to navigate by the number of items that fit in the viewport.
+   * When set to &#39;page&#39;, the gallery will calculate how many items can fit in the current viewport and navigate by that number.
+   * This is useful for creating a &quot;page-like&quot; navigation experience, where each navigation action moves the user by a full set of visible items.
+   */
+  steps?: string | number;
+}
+```</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default Items Per View Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot; gap=&quot;32&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Mutliple Items Per View Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot; gap=&quot;32&quot; itemsPerView=&quot;3&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Friction Items Per View Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule],
+  template: `
+    &lt;gallery
+      class=&quot;gallery-example&quot;
+      [items]=&quot;items&quot;
+      gap=&quot;32&quot;
+      itemsPerView=&quot;1.4&quot;
+      forceSnap
+    &gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fixed Item Size Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot; gap=&quot;32&quot; itemSize=&quot;150&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Auto Item Size Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule],
+  template: `
+    &lt;gallery
+      class=&quot;gallery-example&quot;
+      [items]=&quot;items&quot;
+      gap=&quot;32&quot;
+      itemSize=&quot;auto&quot;
+      forceSnap
+    &gt;
+      &lt;img
+        *galleryItemDef=&quot;let item&quot;
+        galleryImage
+        [src]=&quot;item.src&quot;
+        [alt]=&quot;item.alt&quot;
+      /&gt;
+      &lt;gallery-nav/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="documentations-alignment"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Gallery">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Gallery</h2>
+      <div class="badges">
+        <label for="c-4-documentations-alignment-props" class="badge ok as-toggle">API description</label>
+        <label for="c-4-documentations-alignment-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-4-documentations-alignment-stories" class="badge ok as-toggle">3 stories · 3 incomplete</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/alignment/Alignment.stories.ts">documentations-alignment · ./projects/ng-gallery/src/stories/alignment/Alignment.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-4-documentations-alignment-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-4-documentations-alignment-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-4-documentations-alignment-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Gallery } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">API description</span>
+              <span class="badge ok">angular</span>
+            </div>
+            <pre><code>## Inputs
+
+```
+export type GalleryInputs = {
+  /**
+   * Loads the items into the gallery
+   *
+   * @default []
+   */
+  items?: GalleryItemData&lt;any&gt;[];
+  /** Disables sliding using the mouse */
+  disableMouseScroll?: string | boolean;
+  /** Disables sliding using mousewheel, touchpad, scroll and gestures on touch devices */
+  disableScroll?: string | boolean;
+  /**
+   * Whether to inject dynamic padding to ensure every item can reach the `snapAlign` anchor.
+   * * When `false`, the gallery stops at its natural content boundaries, which may prevent
+   * the first or last items from reaching the anchor point (causing an inaccurate `activeIndex`).
+   * * When `true`, it calculates the &quot;ghost space&quot; needed to allow every item—including
+   * those at the very edges—to be fully aligned to the &#39;start&#39;, &#39;center&#39;, or &#39;end&#39;.
+   */
+  forceSnap?: string | boolean;
+  /** The space between items in pixels. */
+  gap?: string | number;
+  /**
+   * Initial active index
+   *
+   * @default null
+   */
+  initialIndex?: string | number;
+  /** Let items fit their own content size or set explicit size in px. */
+  itemSize?: number | string | &quot;auto&quot;;
+  /**
+   * Sets a fixed width/height for items in pixels, or &#39;auto&#39; to fit content.
+   * If undefined, calculation falls back to itemsPerView.
+   */
+  itemsPerView?: string | number;
+  /** Enables loop cycling */
+  loop?: string | boolean;
+  /** Sets the sliding direction */
+  orientation?: GalleryOrientation;
+  /** Sets the resize debounce time used in the resize observer */
+  resizeDebounceTime?: string | number;
+  /** Sets the scroll behavior of the slider. */
+  scrollBehavior?: ScrollBehavior;
+  /** Sets the duration used for smooth navigation between the items */
+  scrollDuration?: string | number;
+  /** Sets the ease function used for smooth navigation between the items */
+  scrollEase?: BezierEasingOptions;
+  /**
+   * Defines the alignment of items within the gallery viewport when scrolling stops.
+   * - `start`: Items snap to the leading edge of the container.
+   * - `center`: Items snap to the middle of the viewport.
+   * - `end`: Items snap to the trailing edge of the container.
+   * * This alignment also determines the &quot;Snap Anchor&quot;—the point an item must reach
+   * to be considered the active `activeIndex`.
+   */
+  snapAlign?: GallerySnapAlign;
+  /**
+   * Set navigation steps
+   *
+   * Can be a number (e.g., 1, 2, 3) or the string &#39;page&#39; to navigate by the number of items that fit in the viewport.
+   * When set to &#39;page&#39;, the gallery will calculate how many items can fit in the current viewport and navigate by that number.
+   * This is useful for creating a &quot;page-like&quot; navigation experience, where each navigation action moves the user by a full set of visible items.
+   */
+  steps?: string | number;
+}
+```</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Center Alingment Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule],
+  template: `
+    &lt;gallery
+      class=&quot;gallery-example&quot;
+      [items]=&quot;items&quot;
+      gap=&quot;32&quot;
+      itemSize=&quot;150&quot;
+      forceSnap
+    &gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Start Alingment Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule],
+  template: `
+    &lt;gallery
+      class=&quot;gallery-example&quot;
+      [items]=&quot;items&quot;
+      gap=&quot;32&quot;
+      itemSize=&quot;150&quot;
+      snapAlign=&quot;start&quot;
+      forceSnap
+    &gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">End Alingment Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule],
+  template: `
+    &lt;gallery
+      class=&quot;gallery-example&quot;
+      [items]=&quot;items&quot;
+      gap=&quot;32&quot;
+      itemSize=&quot;150&quot;
+      snapAlign=&quot;end&quot;
+      forceSnap
+    &gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="documentations-styling"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Gallery">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Gallery</h2>
+      <div class="badges">
+        <label for="c-5-documentations-styling-props" class="badge ok as-toggle">API description</label>
+        <label for="c-5-documentations-styling-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-5-documentations-styling-stories" class="badge ok as-toggle">1 story · 1 incomplete</label>
+        <label for="c-5-documentations-styling-docs" class="badge ok as-toggle">1 doc</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/styling/Styling.stories.ts">documentations-styling · ./projects/ng-gallery/src/stories/styling/Styling.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-5-documentations-styling-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-5-documentations-styling-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-5-documentations-styling-docs" class="tg tg-docs" type="checkbox" hidden />
+  
+  <input id="c-5-documentations-styling-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Gallery } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">API description</span>
+              <span class="badge ok">angular</span>
+            </div>
+            <pre><code>## Inputs
+
+```
+export type GalleryInputs = {
+  /**
+   * Loads the items into the gallery
+   *
+   * @default []
+   */
+  items?: GalleryItemData&lt;any&gt;[];
+  /** Disables sliding using the mouse */
+  disableMouseScroll?: string | boolean;
+  /** Disables sliding using mousewheel, touchpad, scroll and gestures on touch devices */
+  disableScroll?: string | boolean;
+  /**
+   * Whether to inject dynamic padding to ensure every item can reach the `snapAlign` anchor.
+   * * When `false`, the gallery stops at its natural content boundaries, which may prevent
+   * the first or last items from reaching the anchor point (causing an inaccurate `activeIndex`).
+   * * When `true`, it calculates the &quot;ghost space&quot; needed to allow every item—including
+   * those at the very edges—to be fully aligned to the &#39;start&#39;, &#39;center&#39;, or &#39;end&#39;.
+   */
+  forceSnap?: string | boolean;
+  /** The space between items in pixels. */
+  gap?: string | number;
+  /**
+   * Initial active index
+   *
+   * @default null
+   */
+  initialIndex?: string | number;
+  /** Let items fit their own content size or set explicit size in px. */
+  itemSize?: number | string | &quot;auto&quot;;
+  /**
+   * Sets a fixed width/height for items in pixels, or &#39;auto&#39; to fit content.
+   * If undefined, calculation falls back to itemsPerView.
+   */
+  itemsPerView?: string | number;
+  /** Enables loop cycling */
+  loop?: string | boolean;
+  /** Sets the sliding direction */
+  orientation?: GalleryOrientation;
+  /** Sets the resize debounce time used in the resize observer */
+  resizeDebounceTime?: string | number;
+  /** Sets the scroll behavior of the slider. */
+  scrollBehavior?: ScrollBehavior;
+  /** Sets the duration used for smooth navigation between the items */
+  scrollDuration?: string | number;
+  /** Sets the ease function used for smooth navigation between the items */
+  scrollEase?: BezierEasingOptions;
+  /**
+   * Defines the alignment of items within the gallery viewport when scrolling stops.
+   * - `start`: Items snap to the leading edge of the container.
+   * - `center`: Items snap to the middle of the viewport.
+   * - `end`: Items snap to the trailing edge of the container.
+   * * This alignment also determines the &quot;Snap Anchor&quot;—the point an item must reach
+   * to be considered the active `activeIndex`.
+   */
+  snapAlign?: GallerySnapAlign;
+  /**
+   * Set navigation steps
+   *
+   * Can be a number (e.g., 1, 2, 3) or the string &#39;page&#39; to navigate by the number of items that fit in the viewport.
+   * When set to &#39;page&#39;, the gallery will calculate how many items can fit in the current viewport and navigate by that number.
+   * This is useful for creating a &quot;page-like&quot; navigation experience, where each navigation action moves the user by a full set of visible items.
+   */
+  steps?: string | number;
+}
+```</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Styling</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule],
+  template: `
+    &lt;gallery [style]=&quot;galleryStyle&quot; [items]=&quot;items&quot;&gt;
+      &lt;img
+        *galleryItemDef=&quot;let item&quot;
+        galleryImage
+        [src]=&quot;item.src&quot;
+        [alt]=&quot;item.alt&quot;
+      /&gt;
+      &lt;gallery-nav/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `galleryStyle`, `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `content-alignment`, `layout-gap`, `size-transition-ease`, `nav-filter`, `nav-offset`, `button-size`, `button-icon-size`, `item-cursor`, `item-loader-text-color`, `item-loader-background-color`, `item-error-text-color`, `item-error-background-color`, `item-image-transition`, `item-image-size`, `thumb-cursor`, `thumb-image-size`, `autoplay-spinner-size`, `autoplay-spinner-offset`, `autoplay-thickness`, `autoplay-background-color`, `autoplay-stroke-color`, `item-scroll-snap-stop`, `thumb-scroll-snap-stop` could not be bound, since Gallery declares no such input.</div>
+            </div>
+        </div>
+    
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Docs</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/styling/Styling.mdx</div>
+              <div># 🎨 Gallery Customization Guide You can customize the appearance and behavior of the gall...</div>
+              <div class="mdx-content"><pre><code>import {ArgTypes, Meta} from &#39;@storybook/addon-docs/blocks&#39;;
+import * as StylingStories from &#39;./Styling.stories&#39;;
+
+&lt;Meta title=&quot;Documentations/Styling&quot; of={StylingStories}/&gt;
+
+# 🎨 Gallery Customization Guide
+
+You can customize the appearance and behavior of the gallery using CSS variables. We provide a SCSS mixin for a clean integration, or you can override the variables directly.
+
+#### Using the SCSS Mixin
+
+The recommended way to apply these overrides globally is by using the `ng-gallery-overrides` mixin.
+
+```css
+@use &#39;ng-gallery&#39; as gallery;
+
+:root {
+  @include gallery.ng-gallery-overrides((
+    layout-gap: 4px,
+    button-size: 60px
+  ));
+}
+```
+
+
+&lt;ArgTypes of={StylingStories.StylingExample}/&gt;
+</code></pre></div>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  id="documentations-playground"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Gallery">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Gallery</h2>
+      <div class="badges">
+        <label for="c-6-documentations-playground-props" class="badge ok as-toggle">API description</label>
+        <label for="c-6-documentations-playground-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-6-documentations-playground-stories" class="badge ok as-toggle">3 stories · 3 incomplete</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/Playground.stories.ts">documentations-playground · ./projects/ng-gallery/src/stories/Playground.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-6-documentations-playground-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-6-documentations-playground-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-6-documentations-playground-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Gallery } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">API description</span>
+              <span class="badge ok">angular</span>
+            </div>
+            <pre><code>## Inputs
+
+```
+export type GalleryInputs = {
+  /**
+   * Loads the items into the gallery
+   *
+   * @default []
+   */
+  items?: GalleryItemData&lt;any&gt;[];
+  /** Disables sliding using the mouse */
+  disableMouseScroll?: string | boolean;
+  /** Disables sliding using mousewheel, touchpad, scroll and gestures on touch devices */
+  disableScroll?: string | boolean;
+  /**
+   * Whether to inject dynamic padding to ensure every item can reach the `snapAlign` anchor.
+   * * When `false`, the gallery stops at its natural content boundaries, which may prevent
+   * the first or last items from reaching the anchor point (causing an inaccurate `activeIndex`).
+   * * When `true`, it calculates the &quot;ghost space&quot; needed to allow every item—including
+   * those at the very edges—to be fully aligned to the &#39;start&#39;, &#39;center&#39;, or &#39;end&#39;.
+   */
+  forceSnap?: string | boolean;
+  /** The space between items in pixels. */
+  gap?: string | number;
+  /**
+   * Initial active index
+   *
+   * @default null
+   */
+  initialIndex?: string | number;
+  /** Let items fit their own content size or set explicit size in px. */
+  itemSize?: number | string | &quot;auto&quot;;
+  /**
+   * Sets a fixed width/height for items in pixels, or &#39;auto&#39; to fit content.
+   * If undefined, calculation falls back to itemsPerView.
+   */
+  itemsPerView?: string | number;
+  /** Enables loop cycling */
+  loop?: string | boolean;
+  /** Sets the sliding direction */
+  orientation?: GalleryOrientation;
+  /** Sets the resize debounce time used in the resize observer */
+  resizeDebounceTime?: string | number;
+  /** Sets the scroll behavior of the slider. */
+  scrollBehavior?: ScrollBehavior;
+  /** Sets the duration used for smooth navigation between the items */
+  scrollDuration?: string | number;
+  /** Sets the ease function used for smooth navigation between the items */
+  scrollEase?: BezierEasingOptions;
+  /**
+   * Defines the alignment of items within the gallery viewport when scrolling stops.
+   * - `start`: Items snap to the leading edge of the container.
+   * - `center`: Items snap to the middle of the viewport.
+   * - `end`: Items snap to the trailing edge of the container.
+   * * This alignment also determines the &quot;Snap Anchor&quot;—the point an item must reach
+   * to be considered the active `activeIndex`.
+   */
+  snapAlign?: GallerySnapAlign;
+  /**
+   * Set navigation steps
+   *
+   * Can be a number (e.g., 1, 2, 3) or the string &#39;page&#39; to navigate by the number of items that fit in the viewport.
+   * When set to &#39;page&#39;, the gallery will calculate how many items can fit in the current viewport and navigate by that number.
+   * This is useful for creating a &quot;page-like&quot; navigation experience, where each navigation action moves the user by a full set of visible items.
+   */
+  steps?: string | number;
+}
+```</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Playground</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule],
+  template: `
+    &lt;gallery
+      [style.--g-item-image-size]=&quot;imageSize&quot;
+      [items]=&quot;items&quot;
+      [itemSize]=&quot;itemSize&quot;
+      [itemsPerView]=&quot;itemsPerView&quot;
+      [snapAlign]=&quot;snapAlign&quot;
+      [forceSnap]=&quot;forceSnap&quot;
+      [resizeDebounceTime]=&quot;resizeDebounceTime&quot;
+      [loop]=&quot;loop&quot;
+      [orientation]=&quot;orientation&quot;
+      [scrollDuration]=&quot;scrollDuration&quot;
+      [scrollBehavior]=&quot;scrollBehavior&quot;
+      [disableScroll]=&quot;disableScroll&quot;
+      [disableMouseScroll]=&quot;disableMouseScroll&quot;
+    &gt;
+      &lt;img
+        *galleryItemDef=&quot;let item&quot;
+        galleryImage
+        [src]=&quot;item.src&quot;
+        [alt]=&quot;item.alt&quot;
+      /&gt;
+      @if (nav) {
+      &lt;gallery-nav/&gt;
+      }
+
+            @if (counter) {
+      &lt;gallery-counter [align]=&quot;counterAlign&quot;/&gt;
+      }
+
+            @if (thumbs) {
+      &lt;gallery-thumbs
+        [style.--g-thumb-image-size]=&quot;thumbImageSize&quot;
+        [snapAlign]=&quot;thumbSnapAlign&quot;
+        [forceSnap]=&quot;thumbForceSnap&quot;
+        [itemsPerView]=&quot;thumbsPerView&quot;
+        [itemSize]=&quot;thumbSize&quot;
+        [thickness]=&quot;thickness&quot;
+        [disableScroll]=&quot;disableThumbScroll&quot;
+        [disableMouseScroll]=&quot;disableThumbMouseScroll&quot;
+        [position]=&quot;thumbPosition&quot;
+        [floating]=&quot;thumbFloating&quot;
+      &gt;
+        &lt;button *galleryItemDef=&quot;let item&quot; galleryThumbClick&gt;
+          &lt;img galleryImage [src]=&quot;item.thumb&quot; [alt]=&quot;item.alt + &#39;_thumb&#39;&quot;/&gt;
+        &lt;/button&gt;
+      &lt;/gallery-thumbs&gt;
+      }
+
+            @if (debug) {
+      &lt;gallery-debug/&gt;
+      }
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {
+  debug = true;
+  thumbs = true;
+  thumbPosition = &#39;bottom&#39;;
+  loop = false;
+  disableScroll = false;
+  disableMouseScroll = false;
+  itemSize = null;
+  itemsPerView = 1;
+  orientation = &#39;horizontal&#39;;
+  snapAlign = &#39;center&#39;;
+  forceSnap = false;
+  scrollDuration = 468;
+  thickness = 90;
+  nav = true;
+  imageSize = &#39;contain&#39;;
+  thumbImageSize = &#39;cover&#39;;
+  thumbsPerView = 5;
+  thumbSize = 120;
+  thumbSnapAlign = &#39;center&#39;;
+  thumbForceSnap = false;
+  disableThumbScroll = false;
+  disableThumbMouseScroll = false;
+  counterAlign = &#39;bottom&#39;;
+  scrollBehavior = &#39;smooth&#39;;
+  thumbFloating = false;
+}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items`, `resizeDebounceTime`, `counter` could not be provided, since the story declares no such arg.
+Incomplete snippet: `resizeTransitionDuration`, `bullets`, `thumbDisabled` could not be bound, since Gallery declares no such input.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Basic Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule],
+  template: `
+    &lt;gallery [items]=&quot;items&quot;&gt;
+      &lt;img
+        *galleryItemDef=&quot;let item&quot;
+        galleryImage
+        [src]=&quot;item.src&quot;
+        [alt]=&quot;item.alt&quot;
+      /&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `debug`, `thumbs`, `thumbPosition`, `resizeTransitionDuration`, `thickness`, `bullets`, `nav`, `imageSize`, `thumbImageSize`, `thumbsPerView`, `thumbSize`, `thumbSnapAlign`, `thumbForceSnap`, `thumbDisabled`, `disableThumbScroll`, `disableThumbMouseScroll`, `counterAlign`, `thumbFloating` could not be bound, since Gallery declares no such input.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Auto Height Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule],
+  template: `
+    &lt;gallery [items]=&quot;items&quot; autoHeight&gt;
+      &lt;gallery-nav/&gt;
+      &lt;img
+        *galleryItemDef=&quot;let item&quot;
+        galleryImage
+        [src]=&quot;item.src&quot;
+        [alt]=&quot;item.alt&quot;
+      /&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `debug`, `thumbs`, `thumbPosition`, `resizeTransitionDuration`, `thickness`, `bullets`, `nav`, `imageSize`, `thumbImageSize`, `thumbsPerView`, `thumbSize`, `thumbSnapAlign`, `thumbForceSnap`, `thumbDisabled`, `disableThumbScroll`, `disableThumbMouseScroll`, `counterAlign`, `thumbFloating` could not be bound, since Gallery declares no such input.</div>
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="documentations-gallery"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Gallery">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Gallery</h2>
+      <div class="badges">
+        <label for="c-7-documentations-gallery-props" class="badge ok as-toggle">API description</label>
+        <label for="c-7-documentations-gallery-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-7-documentations-gallery-stories" class="badge ok as-toggle">5 stories · 5 incomplete</label>
+        <label for="c-7-documentations-gallery-docs" class="badge ok as-toggle">1 doc</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/gallery/Gallery.stories.ts">documentations-gallery · ./projects/ng-gallery/src/stories/gallery/Gallery.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-7-documentations-gallery-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-7-documentations-gallery-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-7-documentations-gallery-docs" class="tg tg-docs" type="checkbox" hidden />
+  
+  <input id="c-7-documentations-gallery-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Gallery } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">API description</span>
+              <span class="badge ok">angular</span>
+            </div>
+            <pre><code>## Inputs
+
+```
+export type GalleryInputs = {
+  /**
+   * Loads the items into the gallery
+   *
+   * @default []
+   */
+  items?: GalleryItemData&lt;any&gt;[];
+  /** Disables sliding using the mouse */
+  disableMouseScroll?: string | boolean;
+  /** Disables sliding using mousewheel, touchpad, scroll and gestures on touch devices */
+  disableScroll?: string | boolean;
+  /**
+   * Whether to inject dynamic padding to ensure every item can reach the `snapAlign` anchor.
+   * * When `false`, the gallery stops at its natural content boundaries, which may prevent
+   * the first or last items from reaching the anchor point (causing an inaccurate `activeIndex`).
+   * * When `true`, it calculates the &quot;ghost space&quot; needed to allow every item—including
+   * those at the very edges—to be fully aligned to the &#39;start&#39;, &#39;center&#39;, or &#39;end&#39;.
+   */
+  forceSnap?: string | boolean;
+  /** The space between items in pixels. */
+  gap?: string | number;
+  /**
+   * Initial active index
+   *
+   * @default null
+   */
+  initialIndex?: string | number;
+  /** Let items fit their own content size or set explicit size in px. */
+  itemSize?: number | string | &quot;auto&quot;;
+  /**
+   * Sets a fixed width/height for items in pixels, or &#39;auto&#39; to fit content.
+   * If undefined, calculation falls back to itemsPerView.
+   */
+  itemsPerView?: string | number;
+  /** Enables loop cycling */
+  loop?: string | boolean;
+  /** Sets the sliding direction */
+  orientation?: GalleryOrientation;
+  /** Sets the resize debounce time used in the resize observer */
+  resizeDebounceTime?: string | number;
+  /** Sets the scroll behavior of the slider. */
+  scrollBehavior?: ScrollBehavior;
+  /** Sets the duration used for smooth navigation between the items */
+  scrollDuration?: string | number;
+  /** Sets the ease function used for smooth navigation between the items */
+  scrollEase?: BezierEasingOptions;
+  /**
+   * Defines the alignment of items within the gallery viewport when scrolling stops.
+   * - `start`: Items snap to the leading edge of the container.
+   * - `center`: Items snap to the middle of the viewport.
+   * - `end`: Items snap to the trailing edge of the container.
+   * * This alignment also determines the &quot;Snap Anchor&quot;—the point an item must reach
+   * to be considered the active `activeIndex`.
+   */
+  snapAlign?: GallerySnapAlign;
+  /**
+   * Set navigation steps
+   *
+   * Can be a number (e.g., 1, 2, 3) or the string &#39;page&#39; to navigate by the number of items that fit in the viewport.
+   * When set to &#39;page&#39;, the gallery will calculate how many items can fit in the current viewport and navigate by that number.
+   * This is useful for creating a &quot;page-like&quot; navigation experience, where each navigation action moves the user by a full set of visible items.
+   */
+  steps?: string | number;
+}
+```</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Gallery</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+import { NgOptimizedImage } from &#39;@angular/common&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule, NgOptimizedImage],
+  template: `
+    &lt;gallery
+      [items]=&quot;items&quot;
+      [loop]=&quot;loop&quot;
+      [gap]=&quot;gap&quot;
+      [itemsPerView]=&quot;itemsPerView&quot;
+      [itemSize]=&quot;itemSize&quot;
+      [steps]=&quot;steps&quot;
+      [snapAlign]=&quot;snapAlign&quot;
+      [forceSnap]=&quot;forceSnap&quot;
+      [resizeDebounceTime]=&quot;resizeDebounceTime&quot;
+      [orientation]=&quot;orientation&quot;
+      [scrollDuration]=&quot;scrollDuration&quot;
+      [scrollBehavior]=&quot;scrollBehavior&quot;
+      [disableScroll]=&quot;disableScroll&quot;
+      [disableMouseScroll]=&quot;disableMouseScroll&quot;
+      (activeIndexChange)=&quot;activeIndexChange($event)&quot;
+      (anchorIndexChange)=&quot;anchorIndexChange($event)&quot;
+    &gt;
+      &lt;img
+        *galleryItemDef=&quot;let item&quot;
+        galleryImage
+        [src]=&quot;item.src&quot;
+        [alt]=&quot;item.alt&quot;
+      /&gt;
+      &lt;gallery-nav/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {
+  loop = false;
+  snapAlign = &#39;center&#39;;
+  forceSnap = false;
+  disableScroll = false;
+  disableMouseScroll = false;
+  itemsPerView = 1;
+  gap = 1;
+  steps = 1;
+  itemSize = null;
+  orientation = &#39;horizontal&#39;;
+  scrollBehavior = &#39;smooth&#39;;
+  scrollDuration = 468;
+  resizeDebounceTime = 468;
+}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `fn()` could not be resolved statically.
+Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Basic Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+import { NgOptimizedImage } from &#39;@angular/common&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule, NgOptimizedImage],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since Gallery declares no such input.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Gap Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+import { NgOptimizedImage } from &#39;@angular/common&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule, NgOptimizedImage],
+  template: `
+    &lt;gallery
+      class=&quot;gallery-example&quot;
+      [items]=&quot;items&quot;
+      gap=&quot;32&quot;
+      itemsPerView=&quot;1.4&quot;
+      forceSnap
+    &gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since Gallery declares no such input.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Multiple Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+import { NgOptimizedImage } from &#39;@angular/common&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule, NgOptimizedImage],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot; gap=&quot;32&quot; itemsPerView=&quot;3&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since Gallery declares no such input.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Auto Height Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+import { NgOptimizedImage } from &#39;@angular/common&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, GalleryModule, NgOptimizedImage],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot; autoHeight&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.height.px]=&quot;i % 2 == 1 ? 150 : 200&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav outside/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since Gallery declares no such input.</div>
+            </div>
+        </div>
+    
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Docs</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/gallery/Gallery.mdx</div>
+              <div># Usage The slider navigates through items using scrolling mechanism, it can be scrolled u...</div>
+              <div class="mdx-content"><pre><code>import {ArgTypes, Canvas, Meta} from &#39;@storybook/addon-docs/blocks&#39;;
+import * as GalleryStories from &#39;./Gallery.stories&#39;;
+
+&lt;Meta title=&quot;Usage&quot; of={GalleryStories}/&gt;
+
+# Usage
+
+The slider navigates through items using scrolling mechanism, it can be scrolled using the mouse wheel, touchpad on desktop or gestures on touch devices.
+
+
+Things to know:
+
+
+The slider supports native navigation via touch devices, wheel and keyboard; however, dragging by mouse is supported via mouse events.
+
+To disable native navigation, use `disableScroll` attribute. and to disable mouse dragging, use `disableMouseScroll` attribute.
+
+
+&lt;Canvas of={GalleryStories.BasicExample}/&gt;
+
+
+### Scroll behavior
+
+There are two distinct navigation modes to choose from:
+
+- **Smooth:** When you opt for the `smooth` mode which is the default, the gallery will smoothly scroll to the desired item,
+with the scrolling duration determined by the `slidingDuration`.
+- **Auto:** If you select the `auto` mode, the gallery will instantaneously transition to the desired item without any intermediate scrolling.
+
+**Example**
+
+[//]: # (&lt;Canvas of={GalleryStories.SliderBehaviorExample}/&gt;)
+
+
+### Layout
+
+For layout configuration, see the [Layout](/docs/documentations-layout--docs) section.
+
+### Orientation
+
+- In `horizontal` slide direction, item&#39;s width will automatically fit its content width.
+- In `vertical` slide direction, item&#39;s height will automatically fit its content height.
+
+
+## API
+
+&lt;ArgTypes of={GalleryStories.GalleryExample}/&gt;
+</code></pre></div>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  id="addons-lightbox-styling"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Gallery">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Gallery</h2>
+      <div class="badges">
+        <label for="c-8-addons-lightbox-styling-props" class="badge ok as-toggle">API description</label>
+        <label for="c-8-addons-lightbox-styling-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-8-addons-lightbox-styling-stories" class="badge ok as-toggle">1 story · 1 incomplete</label>
+        <label for="c-8-addons-lightbox-styling-docs" class="badge ok as-toggle">1 doc</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/addons/lightbox/Styling.stories.ts">addons-lightbox-styling · ./projects/ng-gallery/src/stories/addons/lightbox/Styling.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-8-addons-lightbox-styling-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-8-addons-lightbox-styling-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-8-addons-lightbox-styling-docs" class="tg tg-docs" type="checkbox" hidden />
+  
+  <input id="c-8-addons-lightbox-styling-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Gallery } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">API description</span>
+              <span class="badge ok">angular</span>
+            </div>
+            <pre><code>## Inputs
+
+```
+export type GalleryInputs = {
+  /**
+   * Loads the items into the gallery
+   *
+   * @default []
+   */
+  items?: GalleryItemData&lt;any&gt;[];
+  /** Disables sliding using the mouse */
+  disableMouseScroll?: string | boolean;
+  /** Disables sliding using mousewheel, touchpad, scroll and gestures on touch devices */
+  disableScroll?: string | boolean;
+  /**
+   * Whether to inject dynamic padding to ensure every item can reach the `snapAlign` anchor.
+   * * When `false`, the gallery stops at its natural content boundaries, which may prevent
+   * the first or last items from reaching the anchor point (causing an inaccurate `activeIndex`).
+   * * When `true`, it calculates the &quot;ghost space&quot; needed to allow every item—including
+   * those at the very edges—to be fully aligned to the &#39;start&#39;, &#39;center&#39;, or &#39;end&#39;.
+   */
+  forceSnap?: string | boolean;
+  /** The space between items in pixels. */
+  gap?: string | number;
+  /**
+   * Initial active index
+   *
+   * @default null
+   */
+  initialIndex?: string | number;
+  /** Let items fit their own content size or set explicit size in px. */
+  itemSize?: number | string | &quot;auto&quot;;
+  /**
+   * Sets a fixed width/height for items in pixels, or &#39;auto&#39; to fit content.
+   * If undefined, calculation falls back to itemsPerView.
+   */
+  itemsPerView?: string | number;
+  /** Enables loop cycling */
+  loop?: string | boolean;
+  /** Sets the sliding direction */
+  orientation?: GalleryOrientation;
+  /** Sets the resize debounce time used in the resize observer */
+  resizeDebounceTime?: string | number;
+  /** Sets the scroll behavior of the slider. */
+  scrollBehavior?: ScrollBehavior;
+  /** Sets the duration used for smooth navigation between the items */
+  scrollDuration?: string | number;
+  /** Sets the ease function used for smooth navigation between the items */
+  scrollEase?: BezierEasingOptions;
+  /**
+   * Defines the alignment of items within the gallery viewport when scrolling stops.
+   * - `start`: Items snap to the leading edge of the container.
+   * - `center`: Items snap to the middle of the viewport.
+   * - `end`: Items snap to the trailing edge of the container.
+   * * This alignment also determines the &quot;Snap Anchor&quot;—the point an item must reach
+   * to be considered the active `activeIndex`.
+   */
+  snapAlign?: GallerySnapAlign;
+  /**
+   * Set navigation steps
+   *
+   * Can be a number (e.g., 1, 2, 3) or the string &#39;page&#39; to navigate by the number of items that fit in the viewport.
+   * When set to &#39;page&#39;, the gallery will calculate how many items can fit in the current viewport and navigate by that number.
+   * This is useful for creating a &quot;page-like&quot; navigation experience, where each navigation action moves the user by a full set of visible items.
+   */
+  steps?: string | number;
+}
+```</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Styling</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Gallery } from &#39;ng-gallery&#39;;
+import { LightboxModule } from &#39;ng-gallery/lightbox&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Gallery, LightboxModule],
+  template: `
+    &lt;ng-template lightbox #lightbox=&quot;lightbox&quot;&gt;
+      &lt;gallery [items]=&quot;items&quot;&gt;
+        &lt;img
+          *galleryItemDef=&quot;let item&quot;
+          galleryImage
+          [src]=&quot;item.src&quot;
+          [alt]=&quot;item.alt&quot;
+        /&gt;
+        &lt;gallery-nav/&gt;
+        &lt;gallery-counter/&gt;
+      &lt;/gallery&gt;
+    &lt;/ng-template&gt;
+    &lt;button (click)=&quot;lightbox.showModal()&quot;&gt;Open Lightbox&lt;/button&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `container-shape`, `container-elevation-shadow`, `backdrop-color`, `backdrop-filter`, `backdrop-filter-start`, `duration-in`, `duration-out`, `opacity-start`, `scale-start`, `translate-start`, `rotate-start`, `timing-in`, `timing-out` could not be bound, since Gallery declares no such input.</div>
+            </div>
+        </div>
+    
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Docs</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/addons/lightbox/Styling.mdx</div>
+              <div># 🎨 Lightbox Customizing Styles Our lightbox uses modern CSS features like `@starting-sty...</div>
+              <div class="mdx-content"><pre><code>import {ArgTypes, Meta} from &#39;@storybook/addon-docs/blocks&#39;;
+import * as StylingStories from &#39;./Styling.stories&#39;;
+
+&lt;Meta of={StylingStories}/&gt;
+
+# 🎨 Lightbox Customizing Styles
+
+Our lightbox uses modern CSS features like `@starting-style` and `allow-discrete` to provide smooth, high-performance transitions.
+You can customize every aspect of the entry and exit animations using CSS Variables or our convenient SCSS mixin.
+
+## CSS Variables Reference
+
+All lightbox animation and appearance properties can be customized via CSS variables. They follow the `--lb-*` naming convention.
+
+&lt;ArgTypes of={StylingStories.StylingExample} /&gt;
+
+---
+
+## Usage Examples (SCSS)
+
+Use the `ng-lightbox-overrides` mixin within your styles file (e.g., `styles.scss`) to apply these presets or create your own.
+
+### 1. The &quot;Soft Slide Up&quot;
+
+A clean, modern entrance that slides the lightbox up from the bottom of the screen with a subtle scale effect.
+
+```css
+@use &#39;ng-gallery&#39; as gallery;
+
+:root {
+  .custom-lightbox-slide {
+    @include gallery.ng-lightbox-overrides((
+      duration-in: 400ms,
+      duration-out: 300ms,
+      timing-in: ease-out,
+      timing-out: ease-in,
+      translate-start: 0 100px,
+      scale-start: 1,
+      opacity-start: 0
+    ));
+  }
+}
+```
+
+### 2. The &quot;Dramatic Zoom&quot;
+
+A high-impact &quot;pop-in&quot; effect with a bouncy timing function and backdrop blur animation.
+
+```css
+@use &#39;ng-gallery&#39; as gallery;
+
+:root {
+  .custom-lightbox-zoom {
+    @include gallery.ng-lightbox-overrides((
+      duration-in: 600ms,
+      duration-out: 400ms,
+      timing-in: cubic-bezier(0.34, 1.56, 0.64, 1),
+      timing-out: cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      scale-start: 0.2,
+      translate-start: 0 0,
+      opacity-start: 0,
+      backdrop-color: rgba(0, 0, 0, 0.85),
+      backdrop-filter: blur(12px) saturate(160%),
+      backdrop-filter-start: blur(0px) saturate(100%)
+    ));
+  }
+}
+```
+
+### 3. The &quot;Ghost Fade&quot;
+
+A minimal, subtle transition that focuses purely on transparency without movement.
+
+```css
+@use &#39;ng-gallery&#39; as gallery;
+
+:root {
+  .custom-lightbox-fade {
+    @include gallery.ng-lightbox-overrides((
+      duration-in: 250ms,
+      duration-out: 250ms,
+      timing-in: linear,
+      timing-out: linear,
+      scale-start: 1,
+      translate-start: 0 0,
+      rotate-start: 0deg,
+      opacity-start: 0,
+      backdrop-filter-start: blur(12px) saturate(160%),
+      backdrop-filter: blur(12px) saturate(160%)
+    ));
+  }
+}
+```
+
+### 4. The &quot;Rotate &amp; Scale&quot;
+
+A playful rotation combined with scale transformation for a fun, eye-catching entrance.
+
+```css
+@use &#39;ng-gallery&#39; as gallery;
+
+:root {
+  .custom-lightbox-rotate {
+    @include gallery.ng-lightbox-overrides((
+      duration-in: 500ms,
+      duration-out: 400ms,
+      timing-in: cubic-bezier(0.68, -0.55, 0.27, 1.55),
+      timing-out: ease-in,
+      scale-start: 0.7,
+      rotate-start: -15deg,
+      opacity-start: 0,
+      backdrop-color: rgba(0, 0, 0, 0.6),
+      backdrop-filter: blur(8px) saturate(120%)
+    ));
+  }
+}
+```
+
+### 5. The &quot;Asymmetric Animation&quot;
+
+Different durations for opening (fast) and closing (slow) for a more interactive feel.
+
+```css
+@use &#39;ng-gallery&#39; as gallery;
+
+:root {
+  .custom-lightbox-asymmetric {
+    @include gallery.ng-lightbox-overrides((
+      duration-in: 200ms,        // Quick entrance
+      duration-out: 600ms,       // Slow exit
+      timing-in: cubic-bezier(0.16, 1, 0.3, 1),
+      timing-out: cubic-bezier(0.7, 0, 0.84, 0),
+      scale-start: 0.85,
+      translate-start: 0 -50px,
+      opacity-start: 0
+    ));
+  }
+}
+```
+
+---
+
+## Applying Custom Styles
+
+### Method 1: Class-based (Recommended)
+
+Add your custom class to the lightbox element:
+
+```html
+&lt;ng-template lightbox #lightbox=&quot;lightbox&quot; panelClass=&quot;custom-lightbox-slide&quot;&gt;
+  &lt;gallery [items]=&quot;items&quot;&gt;
+    &lt;!-- gallery content --&gt;
+  &lt;/gallery&gt;
+&lt;/ng-template&gt;
+```
+
+### Method 2: CSS File
+
+Define in your global CSS:
+
+```css
+.custom-lightbox {
+  --lb-duration-in: 400ms;
+  --lb-duration-out: 300ms;
+  --lb-timing-in: ease-out;
+  --lb-scale-start: 0.9;
+  --lb-translate-start: 0, 30px;
+  --lb-opacity-start: 0;
+}
+```
+</code></pre></div>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  id="addons-autoplay"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="GalleryAutoplay">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> GalleryAutoplay</h2>
+      <div class="badges">
+        <label for="c-9-addons-autoplay-props" class="badge ok as-toggle">API description</label>
+        <label for="c-9-addons-autoplay-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-9-addons-autoplay-stories" class="badge ok as-toggle">1 story · 1 incomplete</label>
+        <label for="c-9-addons-autoplay-docs" class="badge ok as-toggle">1 doc</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/addons/autoplay/Autoplay.stories.ts">addons-autoplay · ./projects/ng-gallery/src/stories/addons/autoplay/Autoplay.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-9-addons-autoplay-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-9-addons-autoplay-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-9-addons-autoplay-docs" class="tg tg-docs" type="checkbox" hidden />
+  
+  <input id="c-9-addons-autoplay-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { GalleryAutoplay } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">API description</span>
+              <span class="badge ok">angular</span>
+            </div>
+            <pre><code>## Inputs
+
+```
+export type GalleryAutoplayInputs = {
+  /**
+   * Automatically cycle through items at a time interval
+   *
+   * @default true
+   */
+  autoplay?: string | boolean;
+  /**
+   * Specifies the direction flow for the autoplay sequence.
+   *
+   * - `forward`: Navigates sequentially from first to last item.
+   * - `backward`: Navigates in reverse order from current position toward the first item.
+   * - `ping-pong`: Navigates forward to the end, then reverses direction back to the start.
+   */
+  autoplayDirection?: GalleryAutoplayDirection;
+  /** Sets the interval used for the autoplay feature */
+  autoplayInterval?: string | number;
+  /**
+   * Sets the pause mode for the autoplay feature.
+   * - `hover`: Pauses autoplay when the user hovers over the gallery.
+   * - `click`: Pauses autoplay when the user clicks on the gallery.
+   * - `never`: Autoplay will not pause based on user interaction.
+   */
+  autoplayPause?: GalleryAutoplayPause;
+  /** Sets the interval used for the autoplay feature */
+  autoplayScrollBehavior?: ScrollBehavior;
+  /** Specifies the number of steps to take when navigating items during autoplay. */
+  autoplaySteps?: number | &quot;page&quot;;
+}
+```
+
+## Outputs
+
+```
+export type GalleryAutoplayOutputs = {
+  /** Stream that emits when autoplay state changes (`playing`, `paused`, or `stopped`). */
+  autoplayStateChange: GalleryAutoplayState;
+}
+```</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Autoplay</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryAutoplay } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryAutoplay, GalleryModule],
+  template: `
+    &lt;gallery
+      loop
+      [items]=&quot;items&quot;
+      [autoplay]=&quot;autoplay&quot;
+      [autoplayInterval]=&quot;autoplayInterval&quot;
+      [autoplayScrollBehavior]=&quot;autoplayScrollBehavior&quot;
+      [autoplayDirection]=&quot;autoplayDirection&quot;
+      [autoplayPause]=&quot;autoplayPause&quot;
+      (autoplayChange)=&quot;autoplayChange($event)&quot;
+    &gt;
+      &lt;img
+        *galleryItemDef=&quot;let item&quot;
+        galleryImage
+        [src]=&quot;item.src&quot;
+        [alt]=&quot;item.alt&quot;
+      /&gt;
+      @if (showSpinner) {
+      &lt;gallery-autoplay
+        gallerySlot
+        gallerySlotJustify=&quot;end&quot;
+        gallerySlotAlign=&quot;start&quot;
+      /&gt;
+      }
+            @if (showProgressbar) {
+      &lt;gallery-autoplay gallerySlot gallerySlotAlign=&quot;end&quot; mode=&quot;progressbar&quot;/&gt;
+      }
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {
+  autoplay = true;
+  autoplayInterval = 3000;
+  autoplayScrollBehavior = &#39;smooth&#39;;
+  autoplayDirection = &#39;forward&#39;;
+  autoplayPause = &#39;hover&#39;;
+  showSpinner = true;
+  showProgressbar = true;
+}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items`, `autoplayChange` could not be provided, since the story declares no such arg.
+Incomplete snippet: `uiColor` could not be bound, since GalleryAutoplay declares no such input.</div>
+            </div>
+        </div>
+    
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Docs</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/addons/autoplay/Autoplay.mdx</div>
+              <div># Autoplay Enables automatic slide progression through gallery items. ### Behavior * Slide...</div>
+              <div class="mdx-content"><pre><code>import { Meta, ArgTypes } from &#39;@storybook/addon-docs/blocks&#39;;
+import * as AutoplayStories from &#39;./Autoplay.stories&#39;;
+
+&lt;Meta title=&quot;Addons/Autoplay&quot; of={AutoplayStories}/&gt;
+
+# Autoplay
+
+Enables automatic slide progression through gallery items.
+
+### Behavior
+
+* Slides advance only after the current item finishes loading.
+* Playback pauses on user interactions based on `autoplayPause` settings or active scrolling.
+
+### Quick Start
+
+```html
+&lt;gallery autoplay [items]=&quot;items&quot; /&gt;
+```
+
+### Full Example
+
+```html
+&lt;gallery [items]=&quot;items&quot;
+         [autoplay]=&quot;autoplay()&quot;
+         autoplayPause=&quot;hover&quot;
+         autoplayInterval=&quot;2500&quot;
+         autoplayDirection=&quot;ping-pong&quot;
+         autoplayScrollBehavior=&quot;auto&quot;
+         (autoplayStateChange)=&quot;onAutoplayStateChange($event)&quot;&gt;
+  &lt;img *galleryItemDef=&quot;let item&quot; galleryImage [src]=&quot;item.src&quot; [alt]=&quot;item.alt&quot;/&gt;
+&lt;/gallery&gt;
+
+&lt;button (click)=&quot;autoplay.set(true)&quot;&gt;Play&lt;/button&gt;
+&lt;button (click)=&quot;autoplay.set(false)&quot;&gt;Stop&lt;/button&gt;
+```
+
+## API
+
+&lt;ArgTypes of={AutoplayStories.Autoplay}/&gt;
+</code></pre></div>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  id="documentations-counter"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="GalleryCounter">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> GalleryCounter</h2>
+      <div class="badges">
+        <label for="c-10-documentations-counter-props" class="badge ok as-toggle">API description</label>
+        <label for="c-10-documentations-counter-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-10-documentations-counter-stories" class="badge ok as-toggle">2 stories · 2 incomplete</label>
+        <label for="c-10-documentations-counter-docs" class="badge ok as-toggle">1 doc</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/counter/Counter.stories.ts">documentations-counter · ./projects/ng-gallery/src/stories/counter/Counter.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-10-documentations-counter-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-10-documentations-counter-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-10-documentations-counter-docs" class="tg tg-docs" type="checkbox" hidden />
+  
+  <input id="c-10-documentations-counter-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { GalleryCounter } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">API description</span>
+              <span class="badge ok">angular</span>
+            </div>
+            <pre><code>## Inputs
+
+```
+export type GalleryCounterInputs = {
+  /** Sets the vertical position of the counter-overlay. */
+  align?: GalleryCounterPosition;
+}
+```</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Counter</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryCounter } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryCounter, GalleryModule],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-counter [align]=&quot;align&quot;/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {
+  align = &#39;top&#39;;
+}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Custom Counter</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryCounter } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryCounter, GalleryModule],
+  template: `
+    &lt;gallery #gallery=&quot;gallery&quot; class=&quot;gallery-example&quot; [items]=&quot;items&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div
+        class=&quot;g-panel custom-counter&quot;
+        gallerySlot
+        gallerySlotAlign=&quot;start&quot;
+      &gt;
+        Slide {{ gallery.activeIndex() + 1 }} of {{ gallery.itemsCount() }}
+      &lt;/div&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+        </div>
+    
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Docs</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/counter/Counter.mdx</div>
+              <div># Gallery Counter The `gallery-counter` displays the current slide position relative to th...</div>
+              <div class="mdx-content"><pre><code>import { Canvas, Meta, ArgTypes } from &#39;@storybook/addon-docs/blocks&#39;;
+import * as CounterStories from &#39;./Counter.stories&#39;;
+
+&lt;Meta of={CounterStories}/&gt;
+
+# Gallery Counter
+
+The `gallery-counter` displays the current slide position relative to the total items (e.g., `1 / 10`).
+
+It automatically handles:
+
+* **Internationalization:** Numbers are formatted using the `DecimalPipe` based on the app&#39;s `LOCALE_ID`.
+* **RTL Support:** Correctly displays the index/total ratio for Right-to-Left languages.
+* **Accessibility:** The counter is marked as `aria-live=&quot;polite&quot;` internally so screen readers announce index changes.
+
+## Basic Usage
+
+Simply drop the component inside the gallery.
+
+```html
+&lt;gallery [items]=&quot;items&quot;&gt;
+  &lt;img *galleryItemDef=&quot;let item&quot; galleryImage [src]=&quot;item.src&quot; [alt]=&quot;item.alt&quot;&gt;
+  &lt;gallery-counter/&gt;
+&lt;/gallery&gt;
+```
+
+&lt;Canvas of={CounterStories.Counter}/&gt;
+
+You can toggle the vertical alignment between `top` (default) and `bottom`.
+
+```html
+&lt;gallery-counter align=&quot;bottom&quot;/&gt;
+```
+
+## Custom Counter Template Example
+
+While the default component uses the `/` separator, you may want to provide a localized text string like `Slide 1 of 12`.
+
+When to use a Custom Template If you need a specific text format or custom styling,
+bypass the `gallery-counter` component and use the `gallerySlot` directive directly with the gallery&#39;s public signals.
+
+
+&lt;Canvas of={CounterStories.CustomCounter}/&gt;
+
+For more info about `gallerySlot`, see the [Gallery Slot](/docs/documentations-slot--docs) page.
+
+## API
+
+&lt;ArgTypes of={CounterStories.Counter}/&gt;
+
+</code></pre></div>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  id="documentations-navigation"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="GalleryNav">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> GalleryNav</h2>
+      <div class="badges">
+        <label for="c-11-documentations-navigation-props" class="badge ok as-toggle">API description</label>
+        <label for="c-11-documentations-navigation-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-11-documentations-navigation-stories" class="badge ok as-toggle">2 stories · 2 incomplete</label>
+        <label for="c-11-documentations-navigation-docs" class="badge ok as-toggle">1 doc</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/nav/Navigation.stories.ts">documentations-navigation · ./projects/ng-gallery/src/stories/nav/Navigation.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-11-documentations-navigation-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-11-documentations-navigation-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-11-documentations-navigation-docs" class="tg tg-docs" type="checkbox" hidden />
+  
+  <input id="c-11-documentations-navigation-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { GalleryNav } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">API description</span>
+              <span class="badge ok">angular</span>
+            </div>
+            <pre><code>## Inputs
+
+```
+export type GalleryNavInputs = {
+  /** Whether to place the buttons on the outer edges of the gallery. */
+  outside?: string | boolean;
+  /** Whether to keep the navigation buttons visible when they are disabled. */
+  showDisabledButtons?: string | boolean;
+}
+```</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Navigation</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryNav } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryNav, GalleryModule],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav [showDisabledButtons]=&quot;showDisabledButtons&quot; [outside]=&quot;outside&quot;/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {
+  showDisabledButtons = false;
+  outside = false;
+}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Outside Nav Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryNav } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryNav, GalleryModule],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot; gap=&quot;32&quot; itemsPerView=&quot;3&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav outside showDisabledButtons/&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+        </div>
+    
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Docs</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/nav/Navigation.mdx</div>
+              <div># Navigation The `` component adds &quot;Next&quot; and &quot;Previous&quot; controls to your gallery. ## Basi...</div>
+              <div class="mdx-content"><pre><code>import { Canvas, Meta, ArgTypes} from &#39;@storybook/addon-docs/blocks&#39;;
+import * as GalleryNavStories from &#39;./Navigation.stories&#39;;
+import * as GalleryNavButtonStories from &#39;./Navigation Button.stories&#39;;
+
+&lt;Meta of={GalleryNavStories}/&gt;
+
+# Navigation
+
+The `&lt;gallery-nav&gt;` component adds &quot;Next&quot; and &quot;Previous&quot; controls to your gallery.
+
+## Basic Usage
+
+Add the component inside your gallery container:
+
+```html
+&lt;gallery [items]=&quot;items&quot;&gt;
+  &lt;img *galleryItemDef=&quot;let item&quot; [src]=&quot;item.src&quot; [alt]=&quot;item.alt&quot;&gt;
+  &lt;gallery-nav/&gt;
+&lt;/gallery&gt;
+```
+
+## Behavioral Options
+
+#### Show Disabled Buttons
+
+By default, navigation buttons are hidden when you reach the first or last item.
+If you prefer to keep them visible but in a `disabled` state (to prevent layout shifts), add the `showDisabledButtons` attribute.
+
+```html
+&lt;gallery-nav showDisabledButtons/&gt;
+```
+
+&gt; **Note:** If the gallery has the loop attribute enabled, buttons will always stay active and visible,
+as there are no boundaries.
+
+### Basic Navigation Example
+
+&lt;Canvas of={GalleryNavStories.NavigationExample}/&gt;
+
+### Outside Navigation Example
+
+&lt;Canvas of={GalleryNavStories.OutsideNavExample}/&gt;
+
+## Customization
+
+#### Custom Templates
+
+You can provide your own button elements using the `galleryNavButton` directive.
+These buttons will automatically inherit the gallery&#39;s navigation logic and disabled states.
+
+```html
+&lt;gallery [items]=&quot;items&quot;&gt;
+  &lt;img *galleryItemDef=&quot;let item&quot; [src]=&quot;item.src&quot; [alt]=&quot;item.alt&quot;&gt;
+
+  &lt;gallery-nav&gt;
+    &lt;button galleryNavButton=&quot;next&quot;&gt;Next&lt;/button&gt;
+    &lt;button galleryNavButton=&quot;prev&quot;&gt;Prev&lt;/button&gt;
+  &lt;/gallery-nav&gt;
+&lt;/gallery&gt;
+```
+
+
+### Custom Navigation Template Example
+
+&lt;Canvas of={GalleryNavButtonStories.CustomNavTemplateExample}/&gt;
+
+### Custom Navigation Position Example
+
+&lt;Canvas of={GalleryNavButtonStories.CustomNavPositionExample}/&gt;
+
+## GalleryNav API
+
+&lt;ArgTypes of={GalleryNavStories.NavigationExample}/&gt;
+
+
+## GalleryNavButton API
+
+&lt;ArgTypes of={GalleryNavButtonStories.CustomNavTemplateExample}/&gt;
+</code></pre></div>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  id="stories-nav-navigation-button"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="GalleryNavButton">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> GalleryNavButton</h2>
+      <div class="badges">
+        <label for="c-12-stories-nav-navigation-button-props" class="badge ok as-toggle">API description</label>
+        <label for="c-12-stories-nav-navigation-button-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-12-stories-nav-navigation-button-stories" class="badge ok as-toggle">2 stories · 2 incomplete</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/nav/Navigation Button.stories.ts">stories-nav-navigation-button · ./projects/ng-gallery/src/stories/nav/Navigation Button.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-12-stories-nav-navigation-button-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-12-stories-nav-navigation-button-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-12-stories-nav-navigation-button-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { GalleryNavButton } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">API description</span>
+              <span class="badge ok">angular</span>
+            </div>
+            <pre><code>## Inputs
+
+```
+export type GalleryNavButtonInputs = {
+  /** Determines the navigation direction of the button. */
+  galleryNavButton: &quot;next&quot; | &quot;prev&quot;;
+}
+```</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Custom Nav Template Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryNavButton } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryNavButton, GalleryModule],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot; gap=&quot;32&quot; itemsPerView=&quot;3&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-nav&gt;
+        &lt;button galleryNavButton=&quot;prev&quot;&gt;◀ Previous&lt;/button&gt;
+        &lt;button galleryNavButton=&quot;next&quot;&gt;Next ▶&lt;/button&gt;
+      &lt;/gallery-nav&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Custom Nav Position Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryNavButton } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryNavButton, GalleryModule],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot; gap=&quot;32&quot; itemsPerView=&quot;3&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div gallerySlot gallerySlotAlign=&quot;end&quot; gallerySlotJustify=&quot;end&quot;&gt;
+        &lt;button galleryNavButton=&quot;prev&quot;&gt;◀ Previous&lt;/button&gt;
+        &lt;button galleryNavButton=&quot;next&quot;&gt;Next ▶&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="documentations-slot"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="GallerySlot">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> GallerySlot</h2>
+      <div class="badges">
+        <label for="c-13-documentations-slot-props" class="badge ok as-toggle">API description</label>
+        <label for="c-13-documentations-slot-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-13-documentations-slot-stories" class="badge ok as-toggle">1 story · 1 incomplete</label>
+        <label for="c-13-documentations-slot-docs" class="badge ok as-toggle">1 doc</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/slot/Slot.stories.ts">documentations-slot · ./projects/ng-gallery/src/stories/slot/Slot.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-13-documentations-slot-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-13-documentations-slot-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-13-documentations-slot-docs" class="tg tg-docs" type="checkbox" hidden />
+  
+  <input id="c-13-documentations-slot-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { GallerySlot } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">API description</span>
+              <span class="badge ok">angular</span>
+            </div>
+            <pre><code>## Inputs
+
+```
+export type GallerySlotInputs = {
+  /**
+   * Defines the docking position of the slot inside the gallery grid.
+   * - &#39;center&#39; (default): slot floats over the main slider.
+   *
+   * @default center
+   */
+  gallerySlot?: GalleryPosition | &quot;&quot;;
+  /**
+   * Controls cross-axis alignment within the selected area.
+   *
+   * @default center
+   */
+  gallerySlotAlign?: GalleryAlign;
+  /**
+   * Controls main-axis justification within the selected area.
+   *
+   * @default center
+   */
+  gallerySlotJustify?: GalleryAlign;
+}
+```</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Slot</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GallerySlot } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GallerySlot, GalleryModule],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot; gap=&quot;32&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div
+        class=&quot;static-panel&quot;
+        [gallerySlot]=&quot;gallerySlot&quot;
+        [gallerySlotAlign]=&quot;gallerySlotAlign&quot;
+        [gallerySlotJustify]=&quot;gallerySlotJustify&quot;
+      &gt;
+        Static Content
+      &lt;/div&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {
+  gallerySlot = &#39;center&#39;;
+  gallerySlotAlign = &#39;center&#39;;
+  gallerySlotJustify = &#39;center&#39;;
+}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+        </div>
+    
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Docs</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/slot/Slot.mdx</div>
+              <div># Gallery Slot Use `gallerySlot` to place custom projected content inside the gallery layo...</div>
+              <div class="mdx-content"><pre><code>import { Meta, ArgTypes } from &#39;@storybook/addon-docs/blocks&#39;;
+import * as SlotStories from &#39;./Slot.stories&#39;;
+
+&lt;Meta title=&quot;Gallery Slot&quot; of={SlotStories}/&gt;
+
+# Gallery Slot
+
+Use `gallerySlot` to place custom projected content inside the gallery layout.
+
+A slot can float over the main slider or dock to one of the gallery grid areas. Slot content remains fixed in place and does not participate in slide navigation or item indexing.
+
+### Positioning Model
+
+`gallerySlot` supports three positioning inputs:
+
+  - `gallerySlot` — docking position (optional)
+  - `gallerySlotAlign` — vertical alignment
+  - `gallerySlotJustify` — horizontal alignment
+
+
+#### Default Behavior
+
+If no explicit docking position is provided, the slot is positioned as a floating overlay above the main slider.
+
+
+#### Examples
+
+```html
+&lt;gallery [items]=&quot;items&quot;&gt;
+  &lt;img *galleryItemDef=&quot;let item&quot;
+       [src]=&quot;item.src&quot;
+       [alt]=&quot;item.alt&quot; /&gt;
+
+  &lt;!-- Floating bottom-right overlay --&gt;
+  &lt;div gallerySlot
+       gallerySlotAlign=&quot;bottom&quot;
+       gallerySlotJustify=&quot;end&quot;&gt;
+    This is a fixed box floating in the bottom right corner.
+  &lt;/div&gt;
+
+  &lt;!-- Docked at the top, centered --&gt;
+  &lt;div gallerySlot=&quot;top&quot;&gt;
+    This is a fixed box docked in the top center above the main slider.
+  &lt;/div&gt;
+
+  &lt;!-- Docked at the right, vertically centered --&gt;
+  &lt;div gallerySlot=&quot;end&quot;
+       gallerySlotAlign=&quot;center&quot;&gt;
+    This is a fixed box docked to the right center of the main slider.
+  &lt;/div&gt;
+&lt;/gallery&gt;
+```
+
+
+## API
+
+&lt;ArgTypes of={SlotStories.Slot}/&gt;
+</code></pre></div>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  id="documentations-thumbnails"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="GalleryThumbs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> GalleryThumbs</h2>
+      <div class="badges">
+        <label for="c-14-documentations-thumbnails-props" class="badge ok as-toggle">API description</label>
+        <label for="c-14-documentations-thumbnails-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-14-documentations-thumbnails-stories" class="badge ok as-toggle">8 stories · 8 incomplete</label>
+        <label for="c-14-documentations-thumbnails-docs" class="badge ok as-toggle">1 doc</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/thumbnails/Thumbnails.stories.ts">documentations-thumbnails · ./projects/ng-gallery/src/stories/thumbnails/Thumbnails.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-14-documentations-thumbnails-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-14-documentations-thumbnails-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-14-documentations-thumbnails-docs" class="tg tg-docs" type="checkbox" hidden />
+  
+  <input id="c-14-documentations-thumbnails-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { GalleryThumbs } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">API description</span>
+              <span class="badge ok">angular</span>
+            </div>
+            <pre><code>## Inputs
+
+```
+export type GalleryThumbsInputs = {
+  /**
+   * De-attaching the thumbnails from the main slider
+   * If enabled - thumbnails won&#39;t automatically scroll to the active thumbnails
+   */
+  detach?: string | boolean;
+  /** Disables sliding using the mouse */
+  disableMouseScroll?: string | boolean;
+  /** Disables sliding using mousewheel, touchpad, scroll and gestures on touch devices */
+  disableScroll?: string | boolean;
+  floating?: string | boolean;
+  /**
+   * Whether to inject dynamic padding to ensure every item can reach the `snapAlign` anchor.
+   * * When `false`, the gallery stops at its natural content boundaries, which may prevent
+   * the first or last items from reaching the anchor point (causing an inaccurate `activeIndex`).
+   * * When `true`, it calculates the &quot;ghost space&quot; needed to allow every item—including
+   * those at the very edges—to be fully aligned to the &#39;start&#39;, &#39;center&#39;, or &#39;end&#39;.
+   */
+  forceSnap?: string | boolean;
+  /** The space between items in pixels. */
+  gap?: string | number;
+  /**
+   * Initial active index
+   *
+   * @default null
+   */
+  initialIndex?: string | number;
+  /** Let items fit their own content size or set explicit size in px. */
+  itemSize?: number | string | &quot;auto&quot;;
+  /**
+   * Sets a fixed width/height for items in pixels, or &#39;auto&#39; to fit content.
+   * If undefined, calculation falls back to itemsPerView.
+   */
+  itemsPerView?: string | number;
+  /** Enables loop cycling */
+  loop?: string | boolean;
+  /** Sets the thumbnails position, it also sets the sliding direction of the thumbnails accordingly */
+  position?: GalleryDock;
+  /** Sets the scroll behavior of the slider. */
+  scrollBehavior?: ScrollBehavior;
+  /** Sets the duration used for smooth navigation between the items */
+  scrollDuration?: string | number;
+  /**
+   * Defines the alignment of items within the gallery viewport when scrolling stops.
+   * - `start`: Items snap to the leading edge of the container.
+   * - `center`: Items snap to the middle of the viewport.
+   * - `end`: Items snap to the trailing edge of the container.
+   * * This alignment also determines the &quot;Snap Anchor&quot;—the point an item must reach
+   * to be considered the active `activeIndex`.
+   */
+  snapAlign?: GallerySnapAlign;
+  /**
+   * Set navigation steps
+   *
+   * Can be a number (e.g., 1, 2, 3) or the string &#39;page&#39; to navigate by the number of items that fit in the viewport.
+   * When set to &#39;page&#39;, the gallery will calculate how many items can fit in the current viewport and navigate by that number.
+   * This is useful for creating a &quot;page-like&quot; navigation experience, where each navigation action moves the user by a full set of visible items.
+   */
+  steps?: string | number;
+  /** Thumbnails slider thickness in px. */
+  thickness?: string | number;
+}
+```</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Thumbnails</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryThumbs } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+import { NgOptimizedImage } from &#39;@angular/common&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryThumbs, GalleryModule, NgOptimizedImage],
+  template: `
+    &lt;gallery [items]=&quot;items&quot;&gt;
+      &lt;img
+        *galleryItemDef=&quot;let item&quot;
+        galleryImage
+        [src]=&quot;item.src&quot;
+        [alt]=&quot;item.alt&quot;
+      /&gt;
+      &lt;gallery-thumbs
+        [position]=&quot;position&quot;
+        [gap]=&quot;gap&quot;
+        [initialIndex]=&quot;initialIndex&quot;
+        [thickness]=&quot;thickness&quot;
+        [itemSize]=&quot;itemSize&quot;
+        [itemsPerView]=&quot;itemsPerView&quot;
+        [snapAlign]=&quot;snapAlign&quot;
+        [forceSnap]=&quot;forceSnap&quot;
+        [scrollBehavior]=&quot;scrollBehavior&quot;
+        [scrollDuration]=&quot;scrollDuration&quot;
+        [disableMouseScroll]=&quot;disableMouseScroll&quot;
+        [disableScroll]=&quot;disableScroll&quot;
+        [detach]=&quot;detach&quot;
+        [loop]=&quot;loop&quot;
+        [floating]=&quot;floating&quot;
+      &gt;
+        &lt;button *galleryItemDef=&quot;let item&quot; galleryThumbClick&gt;
+          &lt;img galleryImage [src]=&quot;item.thumb&quot; [alt]=&quot;item.alt + &#39;_thumb&#39;&quot;/&gt;
+        &lt;/button&gt;
+      &lt;/gallery-thumbs&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {
+  position = &#39;bottom&#39;;
+  itemSize = 120;
+  thickness = 90;
+  itemsPerView = 1;
+  gap = 1;
+  scrollBehavior = &#39;smooth&#39;;
+  scrollDuration = 268;
+  loop = false;
+  detach = false;
+  floating = false;
+  snapAlign = &#39;center&#39;;
+  forceSnap = false;
+  disableScroll = false;
+  disableMouseScroll = false;
+}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items`, `initialIndex` could not be provided, since the story declares no such arg.
+Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since GalleryThumbs declares no such input.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Basic Thumb Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryThumbs } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+import { NgOptimizedImage } from &#39;@angular/common&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryThumbs, GalleryModule, NgOptimizedImage],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        Slide {{ i + 1 }}
+      &lt;/div&gt;
+      &lt;gallery-thumbs floating itemSize=&quot;6&quot; thickness=&quot;6&quot; gap=&quot;6&quot;&gt;
+        &lt;button
+          *galleryItemDef=&quot;let item; index as i&quot;
+          galleryThumbClick
+          class=&quot;slide dot-thumb&quot;
+          [style.background]=&quot;item.src&quot;
+        &gt;
+        &lt;/button&gt;
+      &lt;/gallery-thumbs&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since GalleryThumbs declares no such input.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Thumb Dots Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryThumbs } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+import { NgOptimizedImage } from &#39;@angular/common&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryThumbs, GalleryModule, NgOptimizedImage],
+  template: `
+    &lt;gallery
+      class=&quot;gallery-example&quot;
+      style=&quot;gap: 10px&quot;
+      [items]=&quot;items&quot;
+      orientation=&quot;vertical&quot;
+      gap=&quot;32&quot;
+    &gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-thumbs position=&quot;end&quot; itemSize=&quot;10&quot; thickness=&quot;10&quot; gap=&quot;6&quot;&gt;
+        &lt;button
+          *galleryItemDef=&quot;let item&quot;
+          galleryThumbClick
+          class=&quot;slide dot-thumb&quot;
+          [style.background]=&quot;item.src&quot;
+        &gt;
+        &lt;/button&gt;
+      &lt;/gallery-thumbs&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since GalleryThumbs declares no such input.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Thumb Position Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryThumbs } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+import { NgOptimizedImage } from &#39;@angular/common&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryThumbs, GalleryModule, NgOptimizedImage],
+  template: `
+    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot; gap=&quot;32&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;gallery-thumbs position=&quot;start&quot; itemSize=&quot;72&quot;&gt;
+        &lt;button *galleryItemDef=&quot;let item; index as i&quot;  galleryThumbClick&gt;
+          &lt;div class=&quot;slide-thumb&quot; [style.background]=&quot;item.src&quot;&gt;{{ i + 1 }}&lt;/div&gt;
+        &lt;/button&gt;
+      &lt;/gallery-thumbs&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since GalleryThumbs declares no such input.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Thumb Autosize Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryThumbs } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+import { NgOptimizedImage } from &#39;@angular/common&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryThumbs, GalleryModule, NgOptimizedImage],
+  template: `
+    &lt;gallery [items]=&quot;items&quot;&gt;
+      &lt;img
+        *galleryItemDef=&quot;let item&quot;
+        galleryImage
+        [src]=&quot;item.src&quot;
+        [alt]=&quot;item.alt&quot;
+      /&gt;
+      &lt;gallery-thumbs itemSize=&quot;auto&quot;&gt;
+        &lt;button *galleryItemDef=&quot;let item&quot; galleryThumbClick&gt;
+          &lt;img galleryImage [src]=&quot;item.thumb&quot; [alt]=&quot;item.alt + &#39;_thumb&#39;&quot;/&gt;
+        &lt;/button&gt;
+      &lt;/gallery-thumbs&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since GalleryThumbs declares no such input.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Thumb Detached Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryThumbs } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+import { NgOptimizedImage } from &#39;@angular/common&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryThumbs, GalleryModule, NgOptimizedImage],
+  template: `
+    &lt;gallery [items]=&quot;items&quot;&gt;
+      &lt;img
+        *galleryItemDef=&quot;let item&quot;
+        galleryImage
+        [src]=&quot;item.src&quot;
+        [alt]=&quot;item.alt&quot;
+      /&gt;
+      &lt;gallery-thumbs detach&gt;
+        &lt;button *galleryItemDef=&quot;let item&quot; galleryThumbClick&gt;
+          &lt;img galleryImage [src]=&quot;item.thumb&quot; [alt]=&quot;item.alt + &#39;_thumb&#39;&quot;/&gt;
+        &lt;/button&gt;
+      &lt;/gallery-thumbs&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since GalleryThumbs declares no such input.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Thumb Nav Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryThumbs } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+import { NgOptimizedImage } from &#39;@angular/common&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryThumbs, GalleryModule, NgOptimizedImage],
+  template: `
+    &lt;gallery class=&quot;g-glass-theme&quot; [items]=&quot;items&quot;&gt;
+      &lt;img
+        *galleryItemDef=&quot;let item&quot;
+        galleryImage
+        [ngSrc]=&quot;item.src&quot;
+        [placeholder]=&quot;item.placeholder&quot;
+        fill
+        [alt]=&quot;item.alt&quot;
+      /&gt;
+      &lt;gallery-nav/&gt;
+      &lt;gallery-thumbs&gt;
+        &lt;button *galleryItemDef=&quot;let item&quot; galleryThumbClick&gt;
+          &lt;img
+            galleryImage
+            [ngSrc]=&quot;item.thumb&quot;
+            [placeholder]=&quot;item.placeholder&quot;
+            fill
+            [alt]=&quot;item.alt + &#39;_thumb&#39;&quot;
+          /&gt;
+        &lt;/button&gt;
+        &lt;gallery-nav/&gt;
+      &lt;/gallery-thumbs&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since GalleryThumbs declares no such input.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Thumb Nav Floating Example</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { GalleryThumbs } from &#39;ng-gallery&#39;;
+import { GalleryModule } from &#39;ng-gallery&#39;;
+import { NgOptimizedImage } from &#39;@angular/common&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [GalleryThumbs, GalleryModule, NgOptimizedImage],
+  template: `
+    &lt;gallery class=&quot;g-glass-theme&quot; [items]=&quot;items&quot;&gt;
+      &lt;img
+        *galleryItemDef=&quot;let item&quot;
+        galleryImage
+        [ngSrc]=&quot;item.src&quot;
+        [placeholder]=&quot;item.placeholder&quot;
+        fill
+        [alt]=&quot;item.alt&quot;
+      /&gt;
+      &lt;gallery-nav/&gt;
+      &lt;gallery-thumbs floating gap=&quot;16&quot;&gt;
+        &lt;button *galleryItemDef=&quot;let item&quot; galleryThumbClick&gt;
+          &lt;img
+            galleryImage
+            [ngSrc]=&quot;item.thumb&quot;
+            [placeholder]=&quot;item.placeholder&quot;
+            fill
+            [alt]=&quot;item.alt + &#39;_thumb&#39;&quot;
+          /&gt;
+        &lt;/button&gt;
+        &lt;gallery-nav outside/&gt;
+      &lt;/gallery-thumbs&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
+Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since GalleryThumbs declares no such input.</div>
+            </div>
+        </div>
+    
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Docs</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/thumbnails/Thumbnails.mdx</div>
+              <div># Thumbnails Thumbnails are an integral part of the gallery component, offering multiple c...</div>
+              <div class="mdx-content"><pre><code>import {Canvas, Meta, ArgTypes} from &#39;@storybook/addon-docs/blocks&#39;;
+import * as ThumbnailsStories from &#39;./Thumbnails.stories&#39;;
+
+&lt;Meta title=&quot;Thumbnails&quot; of={ThumbnailsStories}/&gt;
+
+# Thumbnails
+
+Thumbnails are an integral part of the gallery component, offering multiple customization options for appearance and behavior.
+
+
+## Thumbnail position
+
+There are four positioning choices are available for thumbnails: `top`, `bottom`, `start` and `end`.
+
+The orientation is automatically selected for the: horizontal for `top` and `bottom`, and vertical for `start` and `end`.
+
+&lt;Canvas of={ThumbnailsStories.ThumbPositionExample}/&gt;
+
+## Bullets appearance
+
+Thumbnails can be displayed as dots as an alternative to the default thumbnail images.
+
+&lt;Canvas of={ThumbnailsStories.ThumbDotsExample}/&gt;
+
+By default, the thumbnails are docked to the gallery, but it can overlap the gallery using the `floating` option.
+
+```html
+&lt;gallery-thumbs position=&quot;bottom&quot; floating&gt;
+```
+
+## Floating thumbnails
+
+Thumbnails can float above the gallery content using the `floating` attribute.
+
+&lt;Canvas of={ThumbnailsStories.ThumbNavFloatingExample}/&gt;
+
+&lt;Canvas of={ThumbnailsStories.BasicThumbExample}/&gt;
+
+## Thumbnails Navigation
+
+&lt;Canvas of={ThumbnailsStories.ThumbNavExample}/&gt;
+
+
+## Thumbnails thickness
+
+
+If the thumbnails are horizontal, `thickness` controls the height of the strip.
+
+If the thumbnails are vertical, `thickness` controls the width of the strip.
+
+
+```html
+&lt;gallery-thumbs [thickness]=&quot;80&quot;&gt;
+```
+
+
+## Customizing thumbnail size
+
+Thumbnails can be resized using the `itemSize` and `thickness`.
+
+
+```html
+&lt;gallery-thumbs itemSize=&quot;100&quot; thickness=&quot;100&quot;&gt;
+```
+
+
+## Automatic thumbnail sizing
+
+The `autosize` attribute enables automatic inline thumbnail sizing, ensuring each thumbnail fits its content size.
+
+&lt;Canvas of={ThumbnailsStories.ThumbAutosizeExample}/&gt;
+
+
+## Centralize active thumbnail
+
+To keep the active thumbnail centered, use the `centralized` attribute.
+
+```html
+&lt;gallery-thumbs forceSnap&gt;
+```
+
+## Scroll behavior
+
+To disable smooth scrolling of thumbnails, set the `scrollBehavior` attribute to `auto`.
+
+```html
+&lt;gallery-thumbs scrollBehavior=&quot;auto&quot;&gt;
+```
+
+## Detaching thumbnails
+
+Typically, thumbnails adjust to centralize the active item. To disable this behavior `detachThumbs` as follows:
+
+
+```html
+&lt;gallery-thumbs detach&gt;
+```
+
+## Disabling scrolling
+
+To prevent scrolling using wheel, trackpad and touch, use the attribute `disableScroll`
+
+```html
+&lt;gallery-thumbs disableScroll&gt;
+```
+
+## Disabling mouse scrolling
+
+To prevent dragging using the mouse, use the attribute `disableMouseScroll`
+
+```html
+&lt;gallery-thumbs disableMouseScroll&gt;
+```
+
+
+&lt;ArgTypes of={ThumbnailsStories.Thumbnails}/&gt;
+</code></pre></div>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  id="addons-lightbox"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  missing-api
+  no-doc-error"
+  role="listitem"
+  aria-label="LightboxFor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> LightboxFor</h2>
+      <div class="badges">
+        <span class="badge">no API description</span>
+        <label for="c-15-addons-lightbox-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-15-addons-lightbox-stories" class="badge ok as-toggle">3 stories · 3 incomplete</label>
+        <label for="c-15-addons-lightbox-docs" class="badge ok as-toggle">2 docs</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/addons/lightbox/LightboxFor.stories.ts">addons-lightbox · ./projects/ng-gallery/src/stories/addons/lightbox/LightboxFor.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-15-addons-lightbox-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-15-addons-lightbox-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-15-addons-lightbox-docs" class="tg tg-docs" type="checkbox" hidden />
+  
+  
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { LightboxFor } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Lightbox</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { Lightbox } from &#39;ng-gallery/lightbox&#39;;
+import { LightboxModule } from &#39;ng-gallery/lightbox&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [Lightbox, LightboxModule],
+  template: `
+    &lt;ng-template lightbox #lightbox=&quot;lightbox&quot;&gt;
+      &lt;gallery [items]=&quot;items&quot;&gt;
+        &lt;img
+          *galleryItemDef=&quot;let item&quot;
+          galleryImage
+          [src]=&quot;item.src&quot;
+          [alt]=&quot;item.alt&quot;
+        /&gt;
+        &lt;gallery-nav/&gt;
+        &lt;gallery-counter/&gt;
+      &lt;/gallery&gt;
+    &lt;/ng-template&gt;
+    &lt;button (click)=&quot;lightbox.showModal()&quot;&gt;Open Lightbox&lt;/button&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">LightboxForGrid</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { LightboxFor } from &#39;ng-gallery/lightbox&#39;;
+import { LightboxModule } from &#39;ng-gallery/lightbox&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [LightboxFor, LightboxModule],
+  template: `
+    &lt;ng-template lightbox #lightbox=&quot;lightbox&quot; panelClass=&quot;g-glass-theme&quot;&gt;
+      &lt;gallery [items]=&quot;items&quot; gap=&quot;48&quot;&gt;
+        &lt;img
+          *galleryItemDef=&quot;let item&quot;
+          galleryImage
+          [src]=&quot;item.src&quot;
+          [alt]=&quot;item.alt&quot;
+          [style.object-fit]=&quot;&#39;cover&#39;&quot;
+        /&gt;
+        &lt;gallery-nav/&gt;
+        &lt;gallery-counter/&gt;
+      &lt;/gallery&gt;
+    &lt;/ng-template&gt;
+    &lt;div class=&quot;grid&quot;&gt;
+      @for (item of items; track i; let i = $index) {
+      &lt;div class=&quot;grid-item&quot;
+                   [lightboxFor]=&quot;lightbox&quot;
+                   [lightboxIndex]=&quot;i&quot;&gt;
+        &lt;img class=&quot;grid-image&quot; loading=&quot;lazy&quot; [src]=&quot;item.thumb&quot;/&gt;
+      &lt;/div&gt;
+      }
+    &lt;/div&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">LightboxForGallery</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>import { Component } from &#39;@angular/core&#39;;
+import { LightboxFor } from &#39;ng-gallery/lightbox&#39;;
+import { LightboxModule } from &#39;ng-gallery/lightbox&#39;;
+
+@Component({
+  selector: &#39;app-demo&#39;,
+  imports: [LightboxFor, LightboxModule],
+  template: `
+    &lt;ng-template lightbox #lightbox=&quot;lightbox&quot; panelClass=&quot;g-glass-theme&quot;&gt;
+      &lt;gallery [items]=&quot;items&quot;&gt;
+        &lt;img
+          *galleryItemDef=&quot;let item&quot;
+          galleryImage
+          [src]=&quot;item.src&quot;
+          [alt]=&quot;item.alt&quot;
+        /&gt;
+        &lt;gallery-nav/&gt;
+        &lt;gallery-counter/&gt;
+      &lt;/gallery&gt;
+    &lt;/ng-template&gt;
+    &lt;gallery [items]=&quot;items&quot;&gt;
+      &lt;button *galleryItemDef=&quot;let item&quot; [lightboxFor]=&quot;lightbox&quot;&gt;
+        &lt;img galleryImage
+                   [src]=&quot;item.src&quot;
+                   [alt]=&quot;item.alt&quot;/&gt;
+      &lt;/button&gt;
+      &lt;gallery-nav/&gt;
+      &lt;gallery-counter/&gt;
+      &lt;gallery-thumbs&gt;
+        &lt;button *galleryItemDef=&quot;let item&quot; galleryThumbClick&gt;
+          &lt;img galleryImage
+                     [src]=&quot;item.thumb&quot;
+                     [alt]=&quot;item.alt + &#39;_thumb&#39;&quot;/&gt;
+        &lt;/button&gt;
+      &lt;/gallery-thumbs&gt;
+    &lt;/gallery&gt;`,
+})
+export class DemoComponent {}</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
+            </div>
+        </div>
+    
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Lightbox Usage</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/addons/lightbox/Lightbox.mdx</div>
+              <div># Lightbox Basic usage ```html Open lightbox ``` Replace the default close button with a c...</div>
+              <div class="mdx-content"><pre><code>import { Canvas, Meta } from &#39;@storybook/addon-docs/blocks&#39;;
+import * as LightboxStories from &#39;./Lightbox.stories&#39;;
+
+&lt;Meta title=&quot;Addons/Lightbox&quot; name=&quot;Lightbox Usage&quot; of={LightboxStories}/&gt;
+
+# Lightbox
+
+Basic usage
+
+```html
+&lt;ng-template lightbox #lightbox=&quot;lightbox&quot;&gt;
+  &lt;gallery [items]=&quot;items&quot;&gt;
+    &lt;img *galleryItemDef=&quot;let item&quot; galleryImage [src]=&quot;item.src&quot; [alt]=&quot;item.alt&quot;/&gt;
+  &lt;/gallery&gt;
+&lt;/ng-template&gt;
+
+&lt;button (click)=&quot;lightbox.showModal(initialIndex)&quot;&gt;Open lightbox&lt;/button&gt;
+```
+
+&lt;Canvas of={LightboxStories.LightboxExample} /&gt;
+
+
+Replace the default close button with a custom one
+
+```html
+&lt;ng-template #custom lightbox&gt;
+  &lt;div class=&quot;some-content&quot;&gt;Hello Lightbox&lt;/div&gt;
+&lt;/ng-template&gt;
+```
+
+Hide the close button
+
+```html
+&lt;ng-template #custom lightbox hideCloseButton&gt;
+  &lt;div class=&quot;some-content&quot;&gt;Hello Lightbox&lt;/div&gt;
+&lt;/ng-template&gt;
+```
+
+</code></pre></div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">LightboxFor Usage</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/addons/lightbox/LightboxFor.mdx</div>
+              <div># LightboxFor directive Alternatively you can use the `lightboxFor` directive to open the ...</div>
+              <div class="mdx-content"><pre><code>import { Canvas, Meta } from &#39;@storybook/addon-docs/blocks&#39;;
+import * as LightboxForStories from &#39;./LightboxFor.stories&#39;;
+
+&lt;Meta title=&quot;Addons/LightboxFor&quot; name=&quot;LightboxFor Usage&quot; of={LightboxForStories}/&gt;
+
+# LightboxFor directive
+
+Alternatively you can use the `lightboxFor` directive to open the lightbox programmatically.
+
+```html
+&lt;ng-template lightbox #lightbox=&quot;lightbox&quot;&gt;
+  &lt;gallery [items]=&quot;items&quot;&gt;
+    &lt;img *galleryItemDef=&quot;let item&quot; galleryImage [src]=&quot;item.src&quot; [alt]=&quot;item.alt&quot;/&gt;
+  &lt;/gallery&gt;
+&lt;/ng-template&gt;
+
+&lt;button [lightboxFor]=&quot;lightbox&quot; [lightboxIndex]=&quot;initialIndex&quot;&gt;Open Lightbox&lt;/button&gt;
+```
+
+&lt;Canvas of={LightboxForStories.LightboxForGridExample} /&gt;
+
+## Open lightbox from gallery item
+
+&lt;Canvas of={LightboxForStories.LightboxForGalleryExample} /&gt;
+
+</code></pre></div>
+            </div>
+        </div>
+    
+  </div>
+</article>
+    </div>
+    
+    <h2 class="section-title">Unattached Docs</h2>
+    <div class="grid" role="list">
+      
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Documentations/Introduction</h2>
+      <div class="badges">
+        
+        <label for="doc-0-documentations-introduction-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/Introduction.mdx">documentations-introduction--docs · ./projects/ng-gallery/src/stories/Introduction.mdx</div>
+    <div>Angular Gallery [![npm](https://img.shields.io/badge/stackblitz-online-orange.svg)](https:...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-0-documentations-introduction-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &#39;@storybook/addon-docs/blocks&#39;;
+
+&lt;Meta title=&quot;Documentations/Introduction&quot; /&gt;
+
+&lt;div className=&quot;logo-container&quot;&gt;
+  &lt;img src=&quot;https://user-images.githubusercontent.com/8130692/36171173-ad0da54c-1112-11e8-85bf-843c5f70efdc.png&quot;
+       alt=&quot;Gallery Logo&quot;/&gt;
+  &lt;h1&gt;Angular Gallery&lt;/h1&gt;
+&lt;/div&gt;
+
+
+[![npm](https://img.shields.io/badge/stackblitz-online-orange.svg)](https://stackblitz.com/edit/ngx-gallery)
+[![npm](https://img.shields.io/npm/v/ng-gallery.svg?maxAge=2592000?style=plastic)](https://www.npmjs.com/package/ng-gallery)
+[![CI Build](https://github.com/MurhafSousli/ngx-gallery/actions/workflows/integrate.yml/badge.svg)](https://github.com/MurhafSousli/ngx-gallery/actions/workflows/integrate.yml)
+[![codecov](https://codecov.io/gh/MurhafSousli/ngx-gallery/graph/badge.svg?token=krc4nTzgGR)](https://codecov.io/gh/MurhafSousli/ngx-gallery)
+[![npm](https://img.shields.io/npm/dt/ng-gallery.svg?maxAge=2592000?style=plastic)](https://www.npmjs.com/package/ng-gallery)
+[![npm](https://img.shields.io/npm/l/express.svg?maxAge=2592000)](https://github.com/MurhafSousli/ngx-gallery/blob/master/LICENSE)
+
+
+A flexible and extensible gallery library for Angular applications.
+
+It provides a solid foundation for building sliders, and media viewers with high performance, reliability, and full design control.
+
+
+## Technical Overview
+
+`ng-gallery` is a modular, template-driven gallery designed for modern Angular (Signals-first, zoneless compatible).
+
+### Key Characteristics
+
+  - Extensible architecture — features can be composed and expanded without modifying core behavior
+  - High performance — built on native scrolling and reactive Signals
+  - Deterministic state management — clear separation between live and stable navigation state
+  - Template-driven rendering — structural directives define slides and UI elements explicitly
+  - Well-tested interaction model — reliable handling of dragging, scrolling, and idle states
+
+### Design Principles
+
+  - Native scroll-based behavior for accessibility and performance
+  - Reactive internal state using Angular Signals
+  - Modular directives for observation, navigation, and layout control
+  - Clear separation between presentation and state logic
+
+
+&lt;style&gt;
+  {`
+  .logo-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+  .logo-container img {
+    height: 150px;
+  }
+  .logo-container h1 {
+    text-align: center;
+    width: 100%;
+    font-size: 36px;
+    padding-bottom: 4px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid hsla(203, 50%, 30%, 0.15);
+  }
+`}
+&lt;/style&gt;
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Documentations/Getting Started</h2>
+      <div class="badges">
+        
+        <label for="doc-1-documentations-getting-started-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/Getting-started.mdx">documentations-getting-started--docs · ./projects/ng-gallery/src/stories/Getting-started.mdx</div>
+    <div># Getting Started ## Installation Install the package via npm: ```bash npm i ng-gallery@ne...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-1-documentations-getting-started-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &#39;@storybook/addon-docs/blocks&#39;;
+
+&lt;Meta title=&quot;Documentations/Getting Started&quot; /&gt;
+
+# Getting Started
+
+## Installation
+
+Install the package via npm:
+
+```bash
+npm i ng-gallery@next @angular/cdk
+```
+
+## Basic Usage
+
+To get started, pass an array of items to the `&lt;gallery&gt;` component. Use `*galleryItemDef` to define the item template.
+
+```html
+&lt;gallery [items]=&quot;items&quot;&gt;
+  &lt;div *galleryItemDef=&quot;let item; index as i&quot;&gt;
+    Slide {{ i + 1 }}
+  &lt;/div&gt;
+&lt;/gallery&gt;
+```
+
+ &gt; Learn more about [Item Templates](?path=/docs/documentations-item-templates--docs).
+
+
+## Features and Layout Extensions
+
+You can extend the gallery interface by nesting specific components and directives inside the main container
+
+**UI Components**
+
+`&lt;gallery-nav&gt;`: Renders next and previous navigation arrows.
+
+`&lt;gallery-thumbs&gt;`: Adds a thumbnail navigation track. Requires a `*galleryItemDef` to render the thumb images.
+
+`&lt;gallery-counter&gt;`: Displays the current slide index and total count.
+
+`gallerySlot`: Used for &quot;static&quot; content (like watermarks or static buttons) that stays in place while the slides transition.
+
+**Example:**
+
+```html
+&lt;gallery [items]=&quot;items&quot;&gt;
+  &lt;img *galleryItemDef=&quot;let item&quot;
+       galleryImage
+       [src]=&quot;item.src&quot;
+       [alt]=&quot;item.alt&quot;/&gt;
+
+  &lt;div gallerySlot&gt;Optional Fixed Template&lt;/div&gt;
+
+  &lt;gallery-nav/&gt;
+
+  &lt;gallery-counter/&gt;
+
+  &lt;gallery-thumbs&gt;
+    &lt;img *galleryItemDef=&quot;let item&quot;
+         galleryImage
+         [src]=&quot;item.thumb&quot;
+         [alt]=&quot;item.alt + &#39;_thumb&#39;&quot;/&gt;
+  &lt;/gallery-thumbs&gt;
+&lt;/gallery&gt;
+```
+
+You can provide global settings for your gallery using `provideGalleryOptions` within your application providers.
+
+```ts
+import { provideGalleryOptions } from &#39;ng-gallery&#39;;
+
+export const appConfig = {
+  providers: [
+    provideGalleryOptions({
+      // Configuration options
+    })
+  ]
+};
+```
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Documentations/Layout</h2>
+      <div class="badges">
+        
+        <label for="doc-2-documentations-layout-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/layout/Layout.mdx">documentations-layout--docs · ./projects/ng-gallery/src/stories/layout/Layout.mdx</div>
+    <div># Layout Configuration Use `itemSize` or `itemsPerView` to control how the gallery is arra...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-2-documentations-layout-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta, Canvas } from &#39;@storybook/addon-docs/blocks&#39;;
+import * as LayoutStories from &#39;./Layout.stories&#39;;
+
+&lt;Meta title=&quot;Documentations/Layout&quot;/&gt;
+
+# Layout Configuration
+
+Use `itemSize` or `itemsPerView` to control how the gallery is arranged.
+
+`itemSize` is the preferred option when you want to define the size of each item directly.
+If `itemSize` is set, `itemsPerView` is ignored.
+
+Use `itemsPerView` when you want the gallery to show a specific number of items at once.
+When `itemSize` is not set, the gallery falls back to `itemsPerView`, which defaults to `1`.
+
+The `gap` input can be used to add spacing between items.
+
+
+## Examples
+
+Default example, display a single item per view:
+
+&lt;Canvas of={LayoutStories.DefaultItemsPerViewExample}/&gt;
+
+Use `itemsPerView=&quot;3&quot;` to display 3 items per view:
+
+&lt;Canvas of={LayoutStories.MutlipleItemsPerViewExample}/&gt;
+
+Use `itemsPerView=&quot;1.4&quot;` when you want a proportional layout:
+
+&lt;Canvas of={LayoutStories.FrictionItemsPerViewExample}/&gt;
+
+Use a fixed item size `itemSize=&quot;150&quot;`
+
+&lt;Canvas of={LayoutStories.FixedItemSizeExample}/&gt;
+
+Let the item size be determined automatically: `itemSize=&quot;auto&quot;`
+
+&lt;Canvas of={LayoutStories.AutoItemSizeExample}/&gt;
+
+
+ &gt; The same layout behavior applies to both `gallery` and `gallery-thumbs`.
+
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Documentations/Alignment</h2>
+      <div class="badges">
+        
+        <label for="doc-3-documentations-alignment-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/alignment/Alignment.mdx">documentations-alignment--docs · ./projects/ng-gallery/src/stories/alignment/Alignment.mdx</div>
+    <div>## Snap Alignment &amp; Index Accuracy The gallery determines the `activeIndex` based on a **S...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-3-documentations-alignment-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import {Meta, Canvas} from &#39;@storybook/addon-docs/blocks&#39;;
+import * as AlignmentStories from &#39;./Alignment.stories&#39;;
+
+&lt;Meta title=&quot;Documentations/Alignment&quot;/&gt;
+
+## Snap Alignment &amp; Index Accuracy
+
+The gallery determines the `activeIndex` based on a **Snap Anchor**. The `snapAlign` property defines where that anchor sits in the viewport.
+
+### Properties
+
+| Input       | Type                           | Default    | Description                                                              |
+|:------------|:-------------------------------|:-----------|:-------------------------------------------------------------------------|
+| `snapAlign` | `&#39;start&#39; \| &#39;center&#39; \| &#39;end&#39;` | `&#39;center&#39;` | Sets the target &quot;Anchor&quot; point in the viewport.                          |
+| `forceSnap` | `boolean`                      | `false`    | When true, adds dynamic padding to ensure every item can hit the Anchor. |
+
+---
+
+### How it Works: The &quot;Anchor&quot; Concept
+
+To understand why `snapAlign` is necessary, imagine a physical &quot;Target&quot; or &quot;Anchor&quot; positioned in your gallery viewport (see Axv[visual diagram guide for a detailed breakdown](?path=/docs/documentations-anchor-concept--docs)).
+
+* **`start`**: The Anchor is the **left edge** (or right in RTL).
+* **`center`**: The Anchor is the **exact middle**.
+* **`end`**: The Anchor is the **right edge** (or left in RTL).
+
+An item only becomes &quot;active&quot; (`activeIndex`) when it physically reaches that Anchor.
+
+#### The &quot;Edge&quot; Problem
+By default, a scroll container stops as soon as the last item touches the end of the viewport.
+
+* **In `start` mode**, the last item&#39;s *start edge* may never reach the *left edge* of the screen because there is no more content to scroll.
+* **Result:** The last item can never be &quot;active,&quot; and your `activeIndex` will stay stuck on a previous item.
+
+
+
+---
+
+### The `forceSnap` Solution
+
+When you enable `forceSnap`, the gallery calculates the exact amount of &quot;ghost space&quot; (padding) needed at the boundaries.
+
+1.  **Start Alignment + `forceSnap`**: Adds padding to the **end** of the gallery. This allows the last item to travel all the way to the start anchor.
+2.  **End Alignment + `forceSnap`**: Adds padding to the **start** of the gallery. This allows the first item to travel all the way to the end anchor.
+3.  **Center Alignment + `forceSnap`**: Adds padding to **both** sides. This ensures every item—from first to last—can be perfectly centered.
+
+#### When should I use `forceSnap`?
+* **Use it** if you need an accurate `activeIndex` for every item (e.g., for paginators or thumbnails).
+* **Disable it** if you want a &quot;standard&quot; list feel where the scroll simply stops at the natural boundaries of the content.
+
+## Examples
+
+
+Example using `snapAlign=&quot;center&quot;` and `forceSnap`:
+
+&lt;Canvas of={AlignmentStories.CenterAlingmentExample}/&gt;
+
+Example using `snapAlign=&quot;start&quot;` and `forceSnap`:
+
+&lt;Canvas of={AlignmentStories.StartAlingmentExample}/&gt;
+
+Example using `snapAlign=&quot;end&quot;` and `forceSnap`:
+
+&lt;Canvas of={AlignmentStories.EndAlingmentExample}/&gt;
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Documentations/Item Templates</h2>
+      <div class="badges">
+        
+        <label for="doc-4-documentations-item-templates-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/Templates.mdx">documentations-item-templates--docs · ./projects/ng-gallery/src/stories/Templates.mdx</div>
+    <div># Item Templates Use item template directives to control how gallery items are rendered. T...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-4-documentations-item-templates-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &#39;@storybook/addon-docs/blocks&#39;;
+
+&lt;Meta title=&quot;Documentations/Item Templates&quot;/&gt;
+
+# Item Templates
+
+Use item template directives to control how gallery items are rendered.
+
+The gallery supports three template directives:
+
+
+| Directive               | Purpose                                            | Required |
+|-------------------------|----------------------------------------------------|----------|
+| `*galleryItemDef`       | Template for rendering gallery and thumbnail items | Yes      |
+| `*galleryItemLoaderDef` | Template shown while an item is loading            | No       |
+| `*galleryItemErrorDef`  | Template shown when an item fails to load          | No       |
+
+## Shared Template Context
+
+All item template directives expose the same template context:
+
+- `let item` — the current entry from the `items` input
+- `index` — item index
+- `count` — total number of items
+- `state` — `&#39;loading&#39; | &#39;ready&#39; | &#39;error&#39;`
+- `active` — whether this item is the currently snapped item (updates after movement ends).
+- `anchor` — whether this item is aligned with the snap anchor (updates in real-time during movement).
+- `visible` — whether the item is currently visible
+- `first` — whether it is the first item
+- `last` — whether it is the last item
+
+This means loader and error templates can access the same contextual information as the primary item template.
+
+## Primary Item Template Example
+
+```html
+&lt;gallery [items]=&quot;items&quot;&gt;
+  &lt;div *galleryItemDef=&quot;let item&quot;&gt;
+    &lt;img galleryImage [src]=&quot;item.imgUrl&quot; [alt]=&quot;img.alt&quot;/&gt;
+  &lt;/div&gt;
+&lt;/gallery&gt;
+```
+
+&gt; Learn more about [Using Images](?path=/docs/documentations-using-images--docs)
+
+## Mixed Content Example
+
+```html
+&lt;gallery [items]=&quot;items&quot;&gt;
+  &lt;ng-container *galleryItemDef=&quot;let item&quot;&gt;
+    @if (item.type === &#39;image&#39;) {
+      &lt;img galleryImage [src]=&quot;item.src&quot; [alt]=&quot;item.alt&quot; /&gt;
+    } @else if (item.type === &#39;video&#39;) {
+      &lt;video controls [poster]=&quot;item.poster&quot; width=&quot;100%&quot; height=&quot;100%&quot;&gt;
+        &lt;source [src]=&quot;item.src&quot; type=&quot;video/mp4&quot; /&gt;
+      &lt;/video&gt;
+    } @else {
+      Other types
+    }
+  &lt;/ng-container&gt;
+&lt;/gallery&gt;
+```
+
+
+## Loader and Error Templates
+
+Use loader and error templates to customize item states inside each gallery item.
+
+```html
+&lt;gallery [items]=&quot;items&quot;&gt;
+  &lt;img *galleryItemDef=&quot;let item&quot; galleryImage [src]=&quot;item.src&quot; [alt]=&quot;item.alt&quot;/&gt;
+
+  &lt;!-- loading indicator --&gt;
+  &lt;div *galleryItemLoaderDef=&quot;let item; index as i&quot;&gt;
+    Loading item {{ i + 1 }}...
+  &lt;/div&gt;
+
+  &lt;!-- error fallback --&gt;
+  &lt;div *galleryItemErrorDef=&quot;let item; index as i&quot;&gt;
+    ⚠️ Unable to load item {{ i + 1 }}
+  &lt;/div&gt;
+&lt;/gallery&gt;
+```
+
+
+## Global Overlay Loader
+
+If you want a single gallery-level loader instead of per-item state templates, use a projected slot.
+
+```html
+&lt;gallery #gallery=&quot;gallery&quot; [items]=&quot;items&quot;&gt;
+  &lt;img *galleryItemDef=&quot;let item&quot; galleryImage [src]=&quot;item.src&quot; [alt]=&quot;item.alt&quot;/&gt;
+
+  @if (gallery.activeItem()?.state() === &#39;loading&#39;) {
+    &lt;my-loader gallerySlot /&gt;
+  }
+&lt;/gallery&gt;
+```
+
+Use this approach when the loading UI should stay fixed in the gallery layout rather than being rendered inside each item.
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Documentations/Using Images</h2>
+      <div class="badges">
+        
+        <label for="doc-5-documentations-using-images-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/Images.mdx">documentations-using-images--docs · ./projects/ng-gallery/src/stories/Images.mdx</div>
+    <div># Using Images The `galleryImage` directive is applied to `` elements within a `galleryIte...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-5-documentations-using-images-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &#39;@storybook/addon-docs/blocks&#39;;
+
+&lt;Meta title=&quot;Documentations/Using Images&quot;/&gt;
+
+# Using Images
+
+The `galleryImage` directive is applied to `&lt;img&gt;` elements within a `galleryItemDef`. It handles layout styling and
+synchronization between the browser&#39;s native loading events and the gallery&#39;s internal Signal-based state.
+
+### Usage
+
+
+```html
+&lt;gallery [items]=&quot;items&quot;&gt;
+  &lt;img *galleryItemDef=&quot;let item&quot;
+       galleryImage
+       [src]=&quot;item.src&quot;
+       [alt]=&quot;img.alt&quot;/&gt;
+&lt;/gallery&gt;
+```
+
+### Image Fit Customization
+
+Control the image `object-fit` via Sass overrides:
+
+
+```css
+@include gallery.ng-gallery-overrides((
+  item-image-size: &#39;cover&#39;,
+  thumb-image-size: &#39;contain&#39;
+));
+```
+
+Or with CSS variables `--g-item-image-size` and `--g-thumb-image-size`.
+
+### The directive is also compatible with `NgOptimizedImage`
+
+```html
+&lt;gallery [items]=&quot;items&quot; [itemSize]=&quot;500&quot; [style.height.px]=&quot;300&quot;&gt;
+  &lt;img *galleryItemDef=&quot;let item&quot;
+       galleryImage
+       [ngSrc]=&quot;item.src&quot;
+       [placeholder]=&quot;item.placeholder&quot;
+       width=&quot;500&quot;
+       height=&quot;300&quot;
+       [alt]=&quot;img.alt&quot;/&gt;
+&lt;/gallery&gt;
+```
+
+Or
+
+```html
+&lt;gallery [items]=&quot;items&quot;&gt;
+  &lt;img *galleryItemDef=&quot;let item&quot;
+       galleryImage
+       [ngSrc]=&quot;item.src&quot;
+       [placeholder]=&quot;item.placeholder&quot;
+       fill
+       [alt]=&quot;img.alt&quot;/&gt;
+&lt;/gallery&gt;
+```
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Documentations/Anchor Concept</h2>
+      <div class="badges">
+        
+        <label for="doc-6-documentations-anchor-concept-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/alignment/AnchorConcept.mdx">documentations-anchor-concept--docs · ./projects/ng-gallery/src/stories/alignment/AnchorConcept.mdx</div>
+    <div>![Snap align example](snapAlign.png)</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-6-documentations-anchor-concept-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import {Meta} from &#39;@storybook/addon-docs/blocks&#39;;
+
+&lt;Meta title=&quot;Documentations/Anchor Concept&quot;/&gt;
+
+![Snap align example](snapAlign.png)
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Addons/AutoHeight</h2>
+      <div class="badges">
+        
+        <label for="doc-7-addons-autoheight-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/addons/AutoHeight.mdx">addons-autoheight--docs · ./projects/ng-gallery/src/stories/addons/AutoHeight.mdx</div>
+    <div># AutoHeight The **AutoHeight** feature makes the gallery container automatically adapt to...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-7-addons-autoheight-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Canvas, Meta } from &#39;@storybook/addon-docs/blocks&#39;;
+import * as GalleryStories from &#39;../gallery/Gallery.stories&#39;;
+
+&lt;Meta title=&quot;Addons/AutoHeight&quot;/&gt;
+
+# AutoHeight
+
+The **AutoHeight** feature makes the gallery container automatically adapt
+to the height of the currently active slide.
+
+This is useful when:
+
+- Slides have different heights
+- You want to avoid fixed-height layouts
+- You want smoother, content-driven layouts
+
+
+## How it works
+
+When the active slide changes, the directive:
+
+1. Measures the active slide height
+2. Updates the gallery container height
+3. (Optionally) animates the height change if your gallery has transitions enabled
+
+No manual resizing or layout hacks are needed.
+
+
+## Usage
+
+Add the `autoHeight` attribute to the `&lt;gallery&gt;` component:
+
+```html
+&lt;gallery [items]=&quot;items&quot; autoHeight&gt;
+  &lt;img *galleryItemDef=&quot;let item&quot; galleryImage [src]=&quot;item.src&quot; [alt]=&quot;item.alt&quot;/&gt;
+&lt;/gallery&gt;
+```
+
+That’s it — height will now follow the active slide.
+
+## Example
+
+&lt;Canvas of={GalleryStories.AutoHeightExample} /&gt;
+
+You can adjust transition duration by setting the CSS variable
+
+```css
+@include gallery.ng-gallery-overrides((
+  size-transition-ease: 400ms
+));
+```
+
+or `--g-size-transition-ease`.
+
+## Notes
+
+Works best when slide content has intrinsic height (e.g. images with known aspect ratio)
+
+  - If slide content loads asynchronously, height updates after content renders
+  - Can be combined with transitions for smoother resizing
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Addons/Responsiveness</h2>
+      <div class="badges">
+        
+        <label for="doc-8-addons-responsiveness-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/addons/Responsiveness.mdx">addons-responsiveness--docs · ./projects/ng-gallery/src/stories/addons/Responsiveness.mdx</div>
+    <div># Responsiveness To modify the gallery configuration for smaller screens, including adjust...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-8-addons-responsiveness-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &#39;@storybook/addon-docs/blocks&#39;;
+
+&lt;Meta title=&quot;Addons/Responsiveness&quot; /&gt;
+
+
+# Responsiveness
+
+To modify the gallery configuration for smaller screens, including adjustments to thumbnail positioning and size,
+[Angular CDK Layout](https://material.angular.dev/cdk/layout/overview) provides an effective solution.
+
+
+**Example**
+
+```html
+&lt;gallery&gt;
+  &lt;img *galleryItemDef=&quot;let item&quot; galleryImage [src]=&quot;item.src&quot; [alt]=&quot;item.alt&quot;/&gt;
+
+  &lt;gallery-thumbs [position]=&quot;layout().thumbPosition&quot;
+                  [width]=&quot;layout().thumbWidth&quot;
+                  [height]=&quot;layout().thumbHeight&quot;&gt;
+    &lt;button *galleryItemDef=&quot;let item&quot; galleryThumbClick&gt;
+      &lt;img galleryImage [src]=&quot;item.thumb&quot; [alt]=&quot;item.alt&quot;/&gt;
+    &lt;/button&gt;
+  &lt;/gallery-thumbs&gt;
+&lt;/gallery&gt;
+```
+
+```ts
+@Component({ ... })
+export class ResponsiveLayoutComponent {
+
+  private isSmallScreen$ = inject(BreakpointObserver)
+    .observe([Breakpoints.Handset, Breakpoints.TabletPortrait])
+    .pipe(map(result =&gt; result.matches));
+
+  private isSmallScreen = toSignal(this.isSmallScreen$, { initialValue: false });
+
+  layout = computed(() =&gt; {
+    if (this.isSmallScreen()) {
+      return {
+        thumbPosition: &#39;bottom&#39;,
+        thumbWidth: 80,
+        thumbHeight: 80
+      };
+    }
+    return {
+      thumbPosition: &#39;start&#39;,
+      thumbWidth: 120,
+      thumbHeight: 90
+    };
+  })
+}
+````
+
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Project/Changelog</h2>
+      <div class="badges">
+        
+        <label for="doc-9-project-changelog-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/Changelog.mdx">project-changelog--docs · ./projects/ng-gallery/src/stories/Changelog.mdx</div>
+    
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-9-project-changelog-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta, Markdown } from &#39;@storybook/addon-docs/blocks&#39;;
+import Changelog from &#39;../../../../CHANGELOG.md?raw&#39;;
+
+&lt;Meta title=&quot;Project/Changelog&quot; /&gt;
+
+&lt;Markdown&gt;{Changelog}&lt;/Markdown&gt;
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Project/Contributions</h2>
+      <div class="badges">
+        
+        <label for="doc-10-project-contributions-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/Contributions.mdx">project-contributions--docs · ./projects/ng-gallery/src/stories/Contributions.mdx</div>
+    
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-10-project-contributions-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta, Markdown } from &#39;@storybook/addon-docs/blocks&#39;;
+import Contributions from &#39;../../../../Contributions.md?raw&#39;;
+
+&lt;Meta title=&quot;Project/Contributions&quot; /&gt;
+
+&lt;Markdown&gt;{Contributions}&lt;/Markdown&gt;
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+    </div>
+    
+  </div>
+</main>
+</body>
+</html>  

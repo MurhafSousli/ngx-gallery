@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-accessibility": {
+      "id": "documentations-accessibility",
+      "name": "documentations-accessibility",
+      "docs": {
+        "documentations-accessibility--docs": {
+          "id": "documentations-accessibility--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/a11y/A11y.mdx",
+          "title": "Documentations/Accessibility",
+          "content": "import { Meta, ArgTypes } from '@storybook/addon-docs/blocks';\nimport * as A11yStories from './A11y.stories';\n\n<Meta title=\"Documentations/Accessibility\" of={A11yStories}/>\n\n# Accessibility\n\nThe gallery component provides several options to enhance its accessibility. You can customize the ARIA roles, labels, and role descriptions for the gallery container, items, and thumbnails.\n\n## Configuration\n\nYou can provide global accessibility options using the `provideGalleryA11yOptions` function.\n\n```ts\nimport { provideGalleryA11yOptions } from 'ng-gallery';\n\nprovideGalleryA11yOptions({\n  containerLabel: 'Product Gallery',\n  itemLabel: (index, total) => `Image ${index + 1} of ${total}`\n});\n```\n\n## Options\n\n<ArgTypes of={A11yStories.APIReference}/>\n\n\n## Default ARIA Structure\n\nThe following example demonstrates how the gallery translates configuration options into the DOM.\n\n```html\n<ng-gallery role=\"region\"\n            aria-label=\"Gallery\"\n            aria-roledescription=\"carousel\">\n  <g-slider>\n    <ul class=\"g-slider-content\">\n      <li aria-roledescription=\"slide\"\n          aria-current=\"{ current }\"\n          aria-label=\"{ index + 1 } / { total }\">\n        <img src=\"...\" alt=\"...\" />\n      </li>\n    </ul>\n  </g-slider>\n\n  <div role=\"status\" aria-live=\"polite\" aria-atomic=\"true\" class=\"sr-only\">\n    Slide ${ current } of ${ total }\n  </div>\n\n  <gallery-thumbs role=\"group\"\n                  aria-label=\"Gallery thumbnails\"\n                  aria-roledescription=\"carousel\">\n    <g-slider>\n      <ul class=\"g-slider-content\">\n        <li>\n          <button aria-roledescription=\"thumbnail\"\n                  aria-current=\"{ current }\"\n                  aria-label=\"Go to { index + 1 }\">\n            <img src=\"...\" alt=\"\" />\n          </button>\n        </li>\n      </ul>\n    </g-slider>\n  </gallery-thumbs>\n</ng-gallery>\n```\n",
+          "summary": "# Accessibility The gallery component provides several options to enhance its accessibilit..."
+        }
+      }
+    }
+  }
+}

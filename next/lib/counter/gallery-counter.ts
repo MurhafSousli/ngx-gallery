@@ -1,11 +1,4 @@
-import {
-  Component,
-  inject,
-  input,
-  computed,
-  Signal,
-  InputSignal
-} from '@angular/core';
+import { Component, inject, input, computed, Signal, InputSignal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Gallery } from '../gallery';
 import { GalleryOptions, GalleryCounterPosition } from '../models/config.model';
@@ -35,6 +28,7 @@ export class GalleryCounter {
    */
   readonly align: InputSignal<GalleryCounterPosition> = input<GalleryCounterPosition>(this.defaultConfig.counterAlign);
 
+  /** @internal */
   protected readonly text: Signal<string> = computed(() => {
     const totalCount = this.gallery.itemsCount();
     const activeIndex = totalCount ? this.gallery.activeIndex() + 1 : 0;

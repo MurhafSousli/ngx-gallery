@@ -1,0 +1,17 @@
+{
+  "components": {
+    "project-changelog--docs": {
+      "id": "project-changelog--docs",
+      "name": "project-changelog--docs",
+      "docs": {
+        "project-changelog--docs": {
+          "id": "project-changelog--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/Changelog.mdx",
+          "title": "Project/Changelog",
+          "content": "import { Meta, Markdown } from '@storybook/addon-docs/blocks';\nimport Changelog from '../../../../CHANGELOG.md?raw';\n\n<Meta title=\"Project/Changelog\" />\n\n<Markdown>{Changelog}</Markdown>\n"
+        }
+      }
+    }
+  }
+}

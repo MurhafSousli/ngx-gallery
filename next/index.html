@@ -48,12 +48,34 @@
     
     <link href="./sb-addons/storybook-core-server-presets-0/common-manager-bundle.js" rel="modulepreload" />
     
-    <link href="./sb-addons/a11y-1/manager-bundle.js" rel="modulepreload" />
+    <link href="./sb-addons/storybook-angular-vite-client-docs-1/register-print-hole-bundle.js" rel="modulepreload" />
     
-    <link href="./sb-addons/docs-2/manager-bundle.js" rel="modulepreload" />
+    <link href="./sb-addons/a11y-2/manager-bundle.js" rel="modulepreload" />
     
-    <link href="./sb-addons/projects-ng-gallery-storybook-3/manager-bundle.js" rel="modulepreload" />
-       
+    <link href="./sb-addons/docs-3/manager-bundle.js" rel="modulepreload" />
+    
+    <link href="./sb-addons/projects-ng-gallery-storybook-4/manager-bundle.js" rel="modulepreload" />
+      <style>
+  .sidebar-header a {
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  .sidebar-header img {
+    max-height: 38px !important;
+  }
+
+  .sidebar-header a::after {
+    content: 'Angular Gallery'; /* Your text here */
+    margin-left: 14px;
+    font-size: 18px;
+    font-weight: 600;
+    /* Uses current theme text color automatically */
+    color: currentColor;
+    opacity: 0.8;
+  }
+</style>
+ 
 
     <style>
       #storybook-root[hidden] {
@@ -72,22 +94,20 @@
         
           window['FEATURES'] = {
   "actions": true,
-  "argTypeTargetsV7": true,
   "babelRemoveBugfixes": false,
   "backgrounds": true,
-  "changeDetection": true,
-  "componentsManifest": false,
+  "componentsManifest": true,
+  "experimentalChunkedPreviewRuntime": false,
+  "experimentalLiveServerSnippets": true,
   "controls": true,
-  "disallowImplicitActionsInRenderV8": true,
+  "docgenServer": true,
   "highlight": true,
   "interactions": true,
-  "legacyDecoratorFileOrder": false,
   "measure": true,
   "outline": true,
   "menuOnboardingChecklist": true,
   "sidebarOnboardingChecklist": true,
-  "viewport": true,
-  "experimentalDocgenServer": true
+  "viewport": true
 };
         
       
@@ -111,8 +131,6 @@
       
         
           window['DOCGEN_STORY_PREPARED'] = false;
-        
-      
         
       
         
@@ -144,11 +162,13 @@
       
         import './sb-addons/storybook-core-server-presets-0/common-manager-bundle.js';
       
-        import './sb-addons/a11y-1/manager-bundle.js';
+        import './sb-addons/storybook-angular-vite-client-docs-1/register-print-hole-bundle.js';
       
-        import './sb-addons/docs-2/manager-bundle.js';
+        import './sb-addons/a11y-2/manager-bundle.js';
       
-        import './sb-addons/projects-ng-gallery-storybook-3/manager-bundle.js';
+        import './sb-addons/docs-3/manager-bundle.js';
+      
+        import './sb-addons/projects-ng-gallery-storybook-4/manager-bundle.js';
       
 
       import './sb-manager/runtime.js';

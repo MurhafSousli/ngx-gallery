@@ -1,0 +1,288 @@
+{
+  "v": 1,
+  "components": {
+    "documentations-layout": {
+      "id": "documentations-layout",
+      "name": "Gallery",
+      "docgen": {
+        "$ref": "../services/core/docgen/documentations-layout.json#/components/documentations-layout"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/documentations-layout.json#/components/documentations-layout"
+      }
+    },
+    "documentations-alignment": {
+      "id": "documentations-alignment",
+      "name": "Gallery",
+      "docgen": {
+        "$ref": "../services/core/docgen/documentations-alignment.json#/components/documentations-alignment"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/documentations-alignment.json#/components/documentations-alignment"
+      }
+    },
+    "documentations-styling": {
+      "id": "documentations-styling",
+      "name": "Gallery",
+      "docgen": {
+        "$ref": "../services/core/docgen/documentations-styling.json#/components/documentations-styling"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/documentations-styling.json#/components/documentations-styling"
+      },
+      "docs": {
+        "documentations-styling--docs": {
+          "id": "documentations-styling--docs",
+          "name": "Docs",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/documentations-styling.json#/components/documentations-styling/docs/documentations-styling--docs"
+          },
+          "summary": "# 🎨 Gallery Customization Guide You can customize the appearance and behavior of the gall..."
+        }
+      }
+    },
+    "documentations-playground": {
+      "id": "documentations-playground",
+      "name": "Gallery",
+      "docgen": {
+        "$ref": "../services/core/docgen/documentations-playground.json#/components/documentations-playground"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/documentations-playground.json#/components/documentations-playground"
+      }
+    },
+    "documentations-accessibility": {
+      "id": "documentations-accessibility",
+      "name": "documentations-accessibility",
+      "stories": {
+        "$ref": "../services/core/story-docs/documentations-accessibility.json#/components/documentations-accessibility"
+      },
+      "docs": {
+        "documentations-accessibility--docs": {
+          "id": "documentations-accessibility--docs",
+          "name": "Docs",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/documentations-accessibility.json#/components/documentations-accessibility/docs/documentations-accessibility--docs"
+          },
+          "summary": "# Accessibility The gallery component provides several options to enhance its accessibilit..."
+        }
+      }
+    },
+    "documentations-counter": {
+      "id": "documentations-counter",
+      "name": "GalleryCounter",
+      "docgen": {
+        "$ref": "../services/core/docgen/documentations-counter.json#/components/documentations-counter"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/documentations-counter.json#/components/documentations-counter"
+      },
+      "docs": {
+        "documentations-counter--docs": {
+          "id": "documentations-counter--docs",
+          "name": "Docs",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/documentations-counter.json#/components/documentations-counter/docs/documentations-counter--docs"
+          },
+          "summary": "# Gallery Counter The `gallery-counter` displays the current slide position relative to th..."
+        }
+      }
+    },
+    "documentations-gallery": {
+      "id": "documentations-gallery",
+      "name": "Gallery",
+      "docgen": {
+        "$ref": "../services/core/docgen/documentations-gallery.json#/components/documentations-gallery"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/documentations-gallery.json#/components/documentations-gallery"
+      },
+      "docs": {
+        "documentations-gallery--docs": {
+          "id": "documentations-gallery--docs",
+          "name": "Docs",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/documentations-gallery.json#/components/documentations-gallery/docs/documentations-gallery--docs"
+          },
+          "summary": "# Usage The slider navigates through items using scrolling mechanism, it can be scrolled u..."
+        }
+      }
+    },
+    "documentations-global-options": {
+      "id": "documentations-global-options",
+      "name": "documentations-global-options",
+      "stories": {
+        "$ref": "../services/core/story-docs/documentations-global-options.json#/components/documentations-global-options"
+      },
+      "docs": {
+        "documentations-global-options--docs": {
+          "id": "documentations-global-options--docs",
+          "name": "Docs",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/documentations-global-options.json#/components/documentations-global-options/docs/documentations-global-options--docs"
+          },
+          "summary": "# Global Options All configuration options for the gallery component and its subcomponents..."
+        }
+      }
+    },
+    "documentations-navigation": {
+      "id": "documentations-navigation",
+      "name": "GalleryNav",
+      "docgen": {
+        "$ref": "../services/core/docgen/documentations-navigation.json#/components/documentations-navigation"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/documentations-navigation.json#/components/documentations-navigation"
+      },
+      "docs": {
+        "documentations-navigation--docs": {
+          "id": "documentations-navigation--docs",
+          "name": "Docs",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/documentations-navigation.json#/components/documentations-navigation/docs/documentations-navigation--docs"
+          },
+          "summary": "# Navigation The `` component adds \"Next\" and \"Previous\" controls to your gallery. ## Basi..."
+        }
+      }
+    },
+    "documentations-slot": {
+      "id": "documentations-slot",
+      "name": "GallerySlot",
+      "docgen": {
+        "$ref": "../services/core/docgen/documentations-slot.json#/components/documentations-slot"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/documentations-slot.json#/components/documentations-slot"
+      },
+      "docs": {
+        "documentations-slot--docs": {
+          "id": "documentations-slot--docs",
+          "name": "Docs",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/documentations-slot.json#/components/documentations-slot/docs/documentations-slot--docs"
+          },
+          "summary": "# Gallery Slot Use `gallerySlot` to place custom projected content inside the gallery layo..."
+        }
+      }
+    },
+    "documentations-thumbnails": {
+      "id": "documentations-thumbnails",
+      "name": "GalleryThumbs",
+      "docgen": {
+        "$ref": "../services/core/docgen/documentations-thumbnails.json#/components/documentations-thumbnails"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/documentations-thumbnails.json#/components/documentations-thumbnails"
+      },
+      "docs": {
+        "documentations-thumbnails--docs": {
+          "id": "documentations-thumbnails--docs",
+          "name": "Docs",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/documentations-thumbnails.json#/components/documentations-thumbnails/docs/documentations-thumbnails--docs"
+          },
+          "summary": "# Thumbnails Thumbnails are an integral part of the gallery component, offering multiple c..."
+        }
+      }
+    },
+    "addons-autoplay": {
+      "id": "addons-autoplay",
+      "name": "GalleryAutoplay",
+      "docgen": {
+        "$ref": "../services/core/docgen/addons-autoplay.json#/components/addons-autoplay"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/addons-autoplay.json#/components/addons-autoplay"
+      },
+      "docs": {
+        "addons-autoplay--docs": {
+          "id": "addons-autoplay--docs",
+          "name": "Docs",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/addons-autoplay.json#/components/addons-autoplay/docs/addons-autoplay--docs"
+          },
+          "summary": "# Autoplay Enables automatic slide progression through gallery items. ### Behavior * Slide..."
+        }
+      }
+    },
+    "addons-lightbox": {
+      "id": "addons-lightbox",
+      "name": "LightboxFor",
+      "docgen": {
+        "$ref": "../services/core/docgen/addons-lightbox.json#/components/addons-lightbox"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/addons-lightbox.json#/components/addons-lightbox"
+      },
+      "docs": {
+        "addons-lightbox--lightbox-usage": {
+          "id": "addons-lightbox--lightbox-usage",
+          "name": "Lightbox Usage",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/addons-lightbox.json#/components/addons-lightbox/docs/addons-lightbox--lightbox-usage"
+          },
+          "summary": "# Lightbox Basic usage ```html Open lightbox ``` Replace the default close button with a c..."
+        },
+        "addons-lightbox--lightboxfor-usage": {
+          "id": "addons-lightbox--lightboxfor-usage",
+          "name": "LightboxFor Usage",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/addons-lightbox.json#/components/addons-lightbox/docs/addons-lightbox--lightboxfor-usage"
+          },
+          "summary": "# LightboxFor directive Alternatively you can use the `lightboxFor` directive to open the ..."
+        }
+      }
+    },
+    "addons-lightbox-global-options": {
+      "id": "addons-lightbox-global-options",
+      "name": "addons-lightbox-global-options",
+      "stories": {
+        "$ref": "../services/core/story-docs/addons-lightbox-global-options.json#/components/addons-lightbox-global-options"
+      },
+      "docs": {
+        "addons-lightbox-global-options--docs": {
+          "id": "addons-lightbox-global-options--docs",
+          "name": "Docs",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/addons-lightbox-global-options.json#/components/addons-lightbox-global-options/docs/addons-lightbox-global-options--docs"
+          },
+          "summary": "# Lightbox Global Options All configuration options for the Lightbox addon can be managed ..."
+        }
+      }
+    },
+    "addons-lightbox-styling": {
+      "id": "addons-lightbox-styling",
+      "name": "Gallery",
+      "docgen": {
+        "$ref": "../services/core/docgen/addons-lightbox-styling.json#/components/addons-lightbox-styling"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/addons-lightbox-styling.json#/components/addons-lightbox-styling"
+      },
+      "docs": {
+        "addons-lightbox-styling--docs": {
+          "id": "addons-lightbox-styling--docs",
+          "name": "Docs",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/addons-lightbox-styling.json#/components/addons-lightbox-styling/docs/addons-lightbox-styling--docs"
+          },
+          "summary": "# 🎨 Lightbox Customizing Styles Our lightbox uses modern CSS features like `@starting-sty..."
+        }
+      }
+    },
+    "stories-nav-navigation-button": {
+      "id": "stories-nav-navigation-button",
+      "name": "GalleryNavButton",
+      "docgen": {
+        "$ref": "../services/core/docgen/stories-nav-navigation-button.json#/components/stories-nav-navigation-button"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/stories-nav-navigation-button.json#/components/stories-nav-navigation-button"
+      }
+    }
+  },
+  "meta": {
+    "docgen": "angular-component-meta",
+    "durationMs": 0
+  }
+}

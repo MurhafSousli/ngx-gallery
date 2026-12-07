@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-slot": {
+      "id": "documentations-slot",
+      "name": "documentations-slot",
+      "docs": {
+        "documentations-slot--docs": {
+          "id": "documentations-slot--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/slot/Slot.mdx",
+          "title": "Documentations/Slot",
+          "content": "import { Meta, ArgTypes } from '@storybook/addon-docs/blocks';\nimport * as SlotStories from './Slot.stories';\n\n<Meta title=\"Gallery Slot\" of={SlotStories}/>\n\n# Gallery Slot\n\nUse `gallerySlot` to place custom projected content inside the gallery layout.\n\nA slot can float over the main slider or dock to one of the gallery grid areas. Slot content remains fixed in place and does not participate in slide navigation or item indexing.\n\n### Positioning Model\n\n`gallerySlot` supports three positioning inputs:\n\n  - `gallerySlot` — docking position (optional)\n  - `gallerySlotAlign` — vertical alignment\n  - `gallerySlotJustify` — horizontal alignment\n\n\n#### Default Behavior\n\nIf no explicit docking position is provided, the slot is positioned as a floating overlay above the main slider.\n\n\n#### Examples\n\n```html\n<gallery [items]=\"items\">\n  <img *galleryItemDef=\"let item\"\n       [src]=\"item.src\"\n       [alt]=\"item.alt\" />\n\n  <!-- Floating bottom-right overlay -->\n  <div gallerySlot\n       gallerySlotAlign=\"bottom\"\n       gallerySlotJustify=\"end\">\n    This is a fixed box floating in the bottom right corner.\n  </div>\n\n  <!-- Docked at the top, centered -->\n  <div gallerySlot=\"top\">\n    This is a fixed box docked in the top center above the main slider.\n  </div>\n\n  <!-- Docked at the right, vertically centered -->\n  <div gallerySlot=\"end\"\n       gallerySlotAlign=\"center\">\n    This is a fixed box docked to the right center of the main slider.\n  </div>\n</gallery>\n```\n\n\n## API\n\n<ArgTypes of={SlotStories.Slot}/>\n",
+          "summary": "# Gallery Slot Use `gallerySlot` to place custom projected content inside the gallery layo..."
+        }
+      }
+    }
+  }
+}

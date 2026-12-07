@@ -1,0 +1,18 @@
+{
+  "components": {
+    "addons-lightbox-global-options": {
+      "id": "addons-lightbox-global-options",
+      "name": "addons-lightbox-global-options",
+      "docs": {
+        "addons-lightbox-global-options--docs": {
+          "id": "addons-lightbox-global-options--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/addons/lightbox/Lightbox-global-options.mdx",
+          "title": "Addons/Lightbox/Global options",
+          "content": "import { Meta, ArgTypes } from '@storybook/addon-docs/blocks';\nimport * as OptionsStories from './Lightbox-global-options.stories';\n\n<Meta of={OptionsStories} />\n\n# Lightbox Global Options\n\nAll configuration options for the Lightbox addon can be managed globally in one place. These settings control the behavior of the overlay, the backdrop, and the dialog closing policies.\n\n## Global Configuration\n\nYou can define the default behavior for all Lightbox instances across your application using the `provideLightboxOptions` provider. This ensures consistent modal behavior without repeating configuration on every open call.\n\n```ts\nimport { provideLightboxOptions } from 'ng-gallery/lightbox';\n\nexport const appConfig = {\n  providers: [\n    provideLightboxOptions({\n      // Configure lightbox behavior in one place\n      hasBackdrop: true,\n      closedBy: 'any',\n      hideCloseButton: false\n    })\n  ]\n};\n```\n\n## Options Reference\n\nThe following table details the available configuration properties for the Lightbox addon.\n\n<ArgTypes of={OptionsStories.APIReference} />\n",
+          "summary": "# Lightbox Global Options All configuration options for the Lightbox addon can be managed ..."
+        }
+      }
+    }
+  }
+}

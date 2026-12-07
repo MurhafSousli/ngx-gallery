@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-anchor-concept--docs": {
+      "id": "documentations-anchor-concept--docs",
+      "name": "documentations-anchor-concept--docs",
+      "docs": {
+        "documentations-anchor-concept--docs": {
+          "id": "documentations-anchor-concept--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/alignment/AnchorConcept.mdx",
+          "title": "Documentations/Anchor Concept",
+          "content": "import {Meta} from '@storybook/addon-docs/blocks';\n\n<Meta title=\"Documentations/Anchor Concept\"/>\n\n![Snap align example](snapAlign.png)\n",
+          "summary": "![Snap align example](snapAlign.png)"
+        }
+      }
+    }
+  }
+}

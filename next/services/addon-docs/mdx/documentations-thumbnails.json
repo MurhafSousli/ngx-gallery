@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-thumbnails": {
+      "id": "documentations-thumbnails",
+      "name": "documentations-thumbnails",
+      "docs": {
+        "documentations-thumbnails--docs": {
+          "id": "documentations-thumbnails--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/thumbnails/Thumbnails.mdx",
+          "title": "Documentations/Thumbnails",
+          "content": "import {Canvas, Meta, ArgTypes} from '@storybook/addon-docs/blocks';\nimport * as ThumbnailsStories from './Thumbnails.stories';\n\n<Meta title=\"Thumbnails\" of={ThumbnailsStories}/>\n\n# Thumbnails\n\nThumbnails are an integral part of the gallery component, offering multiple customization options for appearance and behavior.\n\n\n## Thumbnail position\n\nThere are four positioning choices are available for thumbnails: `top`, `bottom`, `start` and `end`.\n\nThe orientation is automatically selected for the: horizontal for `top` and `bottom`, and vertical for `start` and `end`.\n\n<Canvas of={ThumbnailsStories.ThumbPositionExample}/>\n\n## Bullets appearance\n\nThumbnails can be displayed as dots as an alternative to the default thumbnail images.\n\n<Canvas of={ThumbnailsStories.ThumbDotsExample}/>\n\nBy default, the thumbnails are docked to the gallery, but it can overlap the gallery using the `floating` option.\n\n```html\n<gallery-thumbs position=\"bottom\" floating>\n```\n\n## Floating thumbnails\n\nThumbnails can float above the gallery content using the `floating` attribute.\n\n<Canvas of={ThumbnailsStories.ThumbNavFloatingExample}/>\n\n<Canvas of={ThumbnailsStories.BasicThumbExample}/>\n\n## Thumbnails Navigation\n\n<Canvas of={ThumbnailsStories.ThumbNavExample}/>\n\n\n## Thumbnails thickness\n\n\nIf the thumbnails are horizontal, `thickness` controls the height of the strip.\n\nIf the thumbnails are vertical, `thickness` controls the width of the strip.\n\n\n```html\n<gallery-thumbs [thickness]=\"80\">\n```\n\n\n## Customizing thumbnail size\n\nThumbnails can be resized using the `itemSize` and `thickness`.\n\n\n```html\n<gallery-thumbs itemSize=\"100\" thickness=\"100\">\n```\n\n\n## Automatic thumbnail sizing\n\nThe `autosize` attribute enables automatic inline thumbnail sizing, ensuring each thumbnail fits its content size.\n\n<Canvas of={ThumbnailsStories.ThumbAutosizeExample}/>\n\n\n## Centralize active thumbnail\n\nTo keep the active thumbnail centered, use the `centralized` attribute.\n\n```html\n<gallery-thumbs forceSnap>\n```\n\n## Scroll behavior\n\nTo disable smooth scrolling of thumbnails, set the `scrollBehavior` attribute to `auto`.\n\n```html\n<gallery-thumbs scrollBehavior=\"auto\">\n```\n\n## Detaching thumbnails\n\nTypically, thumbnails adjust to centralize the active item. To disable this behavior `detachThumbs` as follows:\n\n\n```html\n<gallery-thumbs detach>\n```\n\n## Disabling scrolling\n\nTo prevent scrolling using wheel, trackpad and touch, use the attribute `disableScroll`\n\n```html\n<gallery-thumbs disableScroll>\n```\n\n## Disabling mouse scrolling\n\nTo prevent dragging using the mouse, use the attribute `disableMouseScroll`\n\n```html\n<gallery-thumbs disableMouseScroll>\n```\n\n\n<ArgTypes of={ThumbnailsStories.Thumbnails}/>\n",
+          "summary": "# Thumbnails Thumbnails are an integral part of the gallery component, offering multiple c..."
+        }
+      }
+    }
+  }
+}

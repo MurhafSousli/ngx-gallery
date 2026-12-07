@@ -1,0 +1,17 @@
+{
+  "components": {
+    "project-contributions--docs": {
+      "id": "project-contributions--docs",
+      "name": "project-contributions--docs",
+      "docs": {
+        "project-contributions--docs": {
+          "id": "project-contributions--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/Contributions.mdx",
+          "title": "Project/Contributions",
+          "content": "import { Meta, Markdown } from '@storybook/addon-docs/blocks';\nimport Contributions from '../../../../Contributions.md?raw';\n\n<Meta title=\"Project/Contributions\" />\n\n<Markdown>{Contributions}</Markdown>\n"
+        }
+      }
+    }
+  }
+}

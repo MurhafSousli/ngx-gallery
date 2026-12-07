@@ -1,0 +1,18 @@
+{
+  "components": {
+    "addons-autoheight--docs": {
+      "id": "addons-autoheight--docs",
+      "name": "addons-autoheight--docs",
+      "docs": {
+        "addons-autoheight--docs": {
+          "id": "addons-autoheight--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/addons/AutoHeight.mdx",
+          "title": "Addons/AutoHeight",
+          "content": "import { Canvas, Meta } from '@storybook/addon-docs/blocks';\nimport * as GalleryStories from '../gallery/Gallery.stories';\n\n<Meta title=\"Addons/AutoHeight\"/>\n\n# AutoHeight\n\nThe **AutoHeight** feature makes the gallery container automatically adapt\nto the height of the currently active slide.\n\nThis is useful when:\n\n- Slides have different heights\n- You want to avoid fixed-height layouts\n- You want smoother, content-driven layouts\n\n\n## How it works\n\nWhen the active slide changes, the directive:\n\n1. Measures the active slide height\n2. Updates the gallery container height\n3. (Optionally) animates the height change if your gallery has transitions enabled\n\nNo manual resizing or layout hacks are needed.\n\n\n## Usage\n\nAdd the `autoHeight` attribute to the `<gallery>` component:\n\n```html\n<gallery [items]=\"items\" autoHeight>\n  <img *galleryItemDef=\"let item\" galleryImage [src]=\"item.src\" [alt]=\"item.alt\"/>\n</gallery>\n```\n\nThat’s it — height will now follow the active slide.\n\n## Example\n\n<Canvas of={GalleryStories.AutoHeightExample} />\n\nYou can adjust transition duration by setting the CSS variable\n\n```css\n@include gallery.ng-gallery-overrides((\n  size-transition-ease: 400ms\n));\n```\n\nor `--g-size-transition-ease`.\n\n## Notes\n\nWorks best when slide content has intrinsic height (e.g. images with known aspect ratio)\n\n  - If slide content loads asynchronously, height updates after content renders\n  - Can be combined with transitions for smoother resizing\n",
+          "summary": "# AutoHeight The **AutoHeight** feature makes the gallery container automatically adapt to..."
+        }
+      }
+    }
+  }
+}

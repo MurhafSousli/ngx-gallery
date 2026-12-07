@@ -8,10 +8,56 @@
         "addons-autoplay--autoplay": {
           "id": "addons-autoplay--autoplay",
           "name": "Autoplay",
-          "snippet": "import { Component } from '@angular/core';\nimport { GalleryAutoplay } from 'ng-gallery';\nimport { GalleryModule } from 'ng-gallery';\n\n@Component({\n  selector: 'app-demo',\n  imports: [GalleryAutoplay, GalleryModule],\n  template: `\n    <gallery\n        loop\n        [items]=\"items\"\n        [autoplay]=\"autoplay\"\n        [autoplayInterval]=\"autoplayInterval\"\n        [autoplayScrollBehavior]=\"autoplayScrollBehavior\"\n        [autoplayDirection]=\"autoplayDirection\"\n        [autoplayPause]=\"autoplayPause\"\n        (autoplayChange)=\"autoplayChange($event)\">\n        <img\n            *galleryItemDef=\"let item\"\n            galleryImage\n            [src]=\"item.src\"\n            [alt]=\"item.alt\" />\n        @if (showSpinner) {\n        <gallery-autoplay\n            gallerySlot\n            gallerySlotJustify=\"end\"\n            gallerySlotAlign=\"start\" />\n        }\n            @if (showProgressbar) {\n        <gallery-autoplay gallerySlot gallerySlotAlign=\"end\" mode=\"progressbar\"/>\n        }\n    </gallery>`,\n})\nexport class DemoComponent {\n  autoplay = true;\n  autoplayInterval = 3000;\n  autoplayScrollBehavior = 'smooth';\n  autoplayDirection = 'forward';\n  autoplayPause = 'hover';\n  showSpinner = true;\n  showProgressbar = true;\n  autoplayChange(event: unknown) {}\n}",
-          "warning": "Incomplete snippet: `items` could not be provided, since the story declares no such arg.\nIncomplete snippet: `uiColor` could not be bound, since GalleryAutoplay declares no such input."
+          "snippet": "import { Component } from '@angular/core';\nimport { GalleryAutoplay } from 'ng-gallery';\nimport { GalleryModule } from 'ng-gallery';\n\n@Component({\n  selector: 'app-demo',\n  imports: [GalleryAutoplay, GalleryModule],\n  template: `\n    <gallery\n      loop\n      [items]=\"items\"\n      [autoplay]=\"autoplay\"\n      [autoplayInterval]=\"autoplayInterval\"\n      [autoplayScrollBehavior]=\"autoplayScrollBehavior\"\n      [autoplayDirection]=\"autoplayDirection\"\n      [autoplayPause]=\"autoplayPause\"\n      (autoplayChange)=\"autoplayChange($event)\"\n    >\n      <img\n        *galleryItemDef=\"let item\"\n        galleryImage\n        [src]=\"item.src\"\n        [alt]=\"item.alt\"\n      />\n      @if (showSpinner) {\n      <gallery-autoplay\n        gallerySlot\n        gallerySlotJustify=\"end\"\n        gallerySlotAlign=\"start\"\n      />\n      }\n            @if (showProgressbar) {\n      <gallery-autoplay gallerySlot gallerySlotAlign=\"end\" mode=\"progressbar\"/>\n      }\n    </gallery>`,\n})\nexport class DemoComponent {\n  autoplay = true;\n  autoplayInterval = 3000;\n  autoplayScrollBehavior = 'smooth';\n  autoplayDirection = 'forward';\n  autoplayPause = 'hover';\n  showSpinner = true;\n  showProgressbar = true;\n}",
+          "warning": "Incomplete snippet: `items`, `autoplayChange` could not be provided, since the story declares no such arg.\nIncomplete snippet: `uiColor` could not be bound, since GalleryAutoplay declares no such input.",
+          "template": [
+            "import { Component } from '@angular/core';\nimport { GalleryAutoplay } from 'ng-gallery';\nimport { GalleryModule } from 'ng-gallery';\n\n@Component({\n  selector: 'app-demo',\n  imports: [GalleryAutoplay, GalleryModule],\n  template: `\n    <gallery\n      loop\n      [items]=\"items\"\n      [autoplay]=\"autoplay\"\n      [autoplayInterval]=\"autoplayInterval\"\n      [autoplayScrollBehavior]=\"autoplayScrollBehavior\"\n      [autoplayDirection]=\"autoplayDirection\"\n      [autoplayPause]=\"autoplayPause\"\n      (autoplayChange)=\"autoplayChange($event)\"\n    >\n      <img\n        *galleryItemDef=\"let item\"\n        galleryImage\n        [src]=\"item.src\"\n        [alt]=\"item.alt\"\n      />\n      @if (showSpinner) {\n      <gallery-autoplay\n        gallerySlot\n        gallerySlotJustify=\"end\"\n        gallerySlotAlign=\"start\"\n      />\n      }\n            @if (showProgressbar) {\n      <gallery-autoplay gallerySlot gallerySlotAlign=\"end\" mode=\"progressbar\"/>\n      }\n    </gallery>`,\n})\nexport class DemoComponent {\n  autoplay = ",
+            {
+              "kind": "field",
+              "arg": "autoplay",
+              "text": "true"
+            },
+            ";\n  autoplayInterval = ",
+            {
+              "kind": "field",
+              "arg": "autoplayInterval",
+              "text": "3000"
+            },
+            ";\n  autoplayScrollBehavior = ",
+            {
+              "kind": "field",
+              "arg": "autoplayScrollBehavior",
+              "text": "'smooth'"
+            },
+            ";\n  autoplayDirection = ",
+            {
+              "kind": "field",
+              "arg": "autoplayDirection",
+              "text": "'forward'"
+            },
+            ";\n  autoplayPause = ",
+            {
+              "kind": "field",
+              "arg": "autoplayPause",
+              "text": "'hover'"
+            },
+            ";\n  showSpinner = ",
+            {
+              "kind": "field",
+              "arg": "showSpinner",
+              "text": "true"
+            },
+            ";\n  showProgressbar = ",
+            {
+              "kind": "field",
+              "arg": "showProgressbar",
+              "text": "true"
+            },
+            ";\n}"
+          ]
         }
       }
     }
-  }
+  },
+  "nonManifestStories": {}
 }

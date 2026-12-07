@@ -2,8 +2,8 @@
   "components": {
     "documentations-slot": {
       "id": "documentations-slot",
-      "name": "GallerySlot",
       "path": "./projects/ng-gallery/src/stories/slot/Slot.stories.ts",
+      "name": "GallerySlot",
       "jsDocTags": {},
       "argTypes": {
         "gallerySlot": {
@@ -69,7 +69,6 @@
         }
       },
       "apiDescription": "## Inputs\n\n```\nexport type GallerySlotInputs = {\n  /**\n   * Defines the docking position of the slot inside the gallery grid.\n   * - 'center' (default): slot floats over the main slider.\n   *\n   * @default center\n   */\n  gallerySlot?: GalleryPosition | \"\";\n  /**\n   * Controls cross-axis alignment within the selected area.\n   *\n   * @default center\n   */\n  gallerySlotAlign?: GalleryAlign;\n  /**\n   * Controls main-axis justification within the selected area.\n   *\n   * @default center\n   */\n  gallerySlotJustify?: GalleryAlign;\n}\n```",
-      "renderer": "angular",
       "angularComponentMeta": {
         "name": "GallerySlot",
         "selector": "[gallerySlot]",
@@ -81,7 +80,8 @@
         ],
         "outputs": [],
         "enums": []
-      }
+      },
+      "renderer": "angular"
     }
   }
 }

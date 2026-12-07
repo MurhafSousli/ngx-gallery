@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-alignment--docs": {
+      "id": "documentations-alignment--docs",
+      "name": "documentations-alignment--docs",
+      "docs": {
+        "documentations-alignment--docs": {
+          "id": "documentations-alignment--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/alignment/Alignment.mdx",
+          "title": "Documentations/Alignment",
+          "content": "import {Meta, Canvas} from '@storybook/addon-docs/blocks';\nimport * as AlignmentStories from './Alignment.stories';\n\n<Meta title=\"Documentations/Alignment\"/>\n\n## Snap Alignment & Index Accuracy\n\nThe gallery determines the `activeIndex` based on a **Snap Anchor**. The `snapAlign` property defines where that anchor sits in the viewport.\n\n### Properties\n\n| Input       | Type                           | Default    | Description                                                              |\n|:------------|:-------------------------------|:-----------|:-------------------------------------------------------------------------|\n| `snapAlign` | `'start' \\| 'center' \\| 'end'` | `'center'` | Sets the target \"Anchor\" point in the viewport.                          |\n| `forceSnap` | `boolean`                      | `false`    | When true, adds dynamic padding to ensure every item can hit the Anchor. |\n\n---\n\n### How it Works: The \"Anchor\" Concept\n\nTo understand why `snapAlign` is necessary, imagine a physical \"Target\" or \"Anchor\" positioned in your gallery viewport (see Axv[visual diagram guide for a detailed breakdown](?path=/docs/documentations-anchor-concept--docs)).\n\n* **`start`**: The Anchor is the **left edge** (or right in RTL).\n* **`center`**: The Anchor is the **exact middle**.\n* **`end`**: The Anchor is the **right edge** (or left in RTL).\n\nAn item only becomes \"active\" (`activeIndex`) when it physically reaches that Anchor.\n\n#### The \"Edge\" Problem\nBy default, a scroll container stops as soon as the last item touches the end of the viewport.\n\n* **In `start` mode**, the last item's *start edge* may never reach the *left edge* of the screen because there is no more content to scroll.\n* **Result:** The last item can never be \"active,\" and your `activeIndex` will stay stuck on a previous item.\n\n\n\n---\n\n### The `forceSnap` Solution\n\nWhen you enable `forceSnap`, the gallery calculates the exact amount of \"ghost space\" (padding) needed at the boundaries.\n\n1.  **Start Alignment + `forceSnap`**: Adds padding to the **end** of the gallery. This allows the last item to travel all the way to the start anchor.\n2.  **End Alignment + `forceSnap`**: Adds padding to the **start** of the gallery. This allows the first item to travel all the way to the end anchor.\n3.  **Center Alignment + `forceSnap`**: Adds padding to **both** sides. This ensures every item—from first to last—can be perfectly centered.\n\n#### When should I use `forceSnap`?\n* **Use it** if you need an accurate `activeIndex` for every item (e.g., for paginators or thumbnails).\n* **Disable it** if you want a \"standard\" list feel where the scroll simply stops at the natural boundaries of the content.\n\n## Examples\n\n\nExample using `snapAlign=\"center\"` and `forceSnap`:\n\n<Canvas of={AlignmentStories.CenterAlingmentExample}/>\n\nExample using `snapAlign=\"start\"` and `forceSnap`:\n\n<Canvas of={AlignmentStories.StartAlingmentExample}/>\n\nExample using `snapAlign=\"end\"` and `forceSnap`:\n\n<Canvas of={AlignmentStories.EndAlingmentExample}/>\n",
+          "summary": "## Snap Alignment & Index Accuracy The gallery determines the `activeIndex` based on a **S..."
+        }
+      }
+    }
+  }
+}

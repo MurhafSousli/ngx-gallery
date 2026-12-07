@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-introduction--docs": {
+      "id": "documentations-introduction--docs",
+      "name": "documentations-introduction--docs",
+      "docs": {
+        "documentations-introduction--docs": {
+          "id": "documentations-introduction--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/Introduction.mdx",
+          "title": "Documentations/Introduction",
+          "content": "import { Meta } from '@storybook/addon-docs/blocks';\n\n<Meta title=\"Documentations/Introduction\" />\n\n<div className=\"logo-container\">\n  <img src=\"https://user-images.githubusercontent.com/8130692/36171173-ad0da54c-1112-11e8-85bf-843c5f70efdc.png\"\n       alt=\"Gallery Logo\"/>\n  <h1>Angular Gallery</h1>\n</div>\n\n\n[![npm](https://img.shields.io/badge/stackblitz-online-orange.svg)](https://stackblitz.com/edit/ngx-gallery)\n[![npm](https://img.shields.io/npm/v/ng-gallery.svg?maxAge=2592000?style=plastic)](https://www.npmjs.com/package/ng-gallery)\n[![CI Build](https://github.com/MurhafSousli/ngx-gallery/actions/workflows/integrate.yml/badge.svg)](https://github.com/MurhafSousli/ngx-gallery/actions/workflows/integrate.yml)\n[![codecov](https://codecov.io/gh/MurhafSousli/ngx-gallery/graph/badge.svg?token=krc4nTzgGR)](https://codecov.io/gh/MurhafSousli/ngx-gallery)\n[![npm](https://img.shields.io/npm/dt/ng-gallery.svg?maxAge=2592000?style=plastic)](https://www.npmjs.com/package/ng-gallery)\n[![npm](https://img.shields.io/npm/l/express.svg?maxAge=2592000)](https://github.com/MurhafSousli/ngx-gallery/blob/master/LICENSE)\n\n\nA flexible and extensible gallery library for Angular applications.\n\nIt provides a solid foundation for building sliders, and media viewers with high performance, reliability, and full design control.\n\n\n## Technical Overview\n\n`ng-gallery` is a modular, template-driven gallery designed for modern Angular (Signals-first, zoneless compatible).\n\n### Key Characteristics\n\n  - Extensible architecture — features can be composed and expanded without modifying core behavior\n  - High performance — built on native scrolling and reactive Signals\n  - Deterministic state management — clear separation between live and stable navigation state\n  - Template-driven rendering — structural directives define slides and UI elements explicitly\n  - Well-tested interaction model — reliable handling of dragging, scrolling, and idle states\n\n### Design Principles\n\n  - Native scroll-based behavior for accessibility and performance\n  - Reactive internal state using Angular Signals\n  - Modular directives for observation, navigation, and layout control\n  - Clear separation between presentation and state logic\n\n\n<style>\n  {`\n  .logo-container {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 24px;\n  }\n  .logo-container img {\n    height: 150px;\n  }\n  .logo-container h1 {\n    text-align: center;\n    width: 100%;\n    font-size: 36px;\n    padding-bottom: 4px;\n    margin-bottom: 24px;\n    border-bottom: 1px solid hsla(203, 50%, 30%, 0.15);\n  }\n`}\n</style>\n",
+          "summary": "Angular Gallery [![npm](https://img.shields.io/badge/stackblitz-online-orange.svg)](https:..."
+        }
+      }
+    }
+  }
+}

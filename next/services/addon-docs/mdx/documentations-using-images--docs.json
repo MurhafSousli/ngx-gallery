@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-using-images--docs": {
+      "id": "documentations-using-images--docs",
+      "name": "documentations-using-images--docs",
+      "docs": {
+        "documentations-using-images--docs": {
+          "id": "documentations-using-images--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/Images.mdx",
+          "title": "Documentations/Using Images",
+          "content": "import { Meta } from '@storybook/addon-docs/blocks';\n\n<Meta title=\"Documentations/Using Images\"/>\n\n# Using Images\n\nThe `galleryImage` directive is applied to `<img>` elements within a `galleryItemDef`. It handles layout styling and\nsynchronization between the browser's native loading events and the gallery's internal Signal-based state.\n\n### Usage\n\n\n```html\n<gallery [items]=\"items\">\n  <img *galleryItemDef=\"let item\"\n       galleryImage\n       [src]=\"item.src\"\n       [alt]=\"img.alt\"/>\n</gallery>\n```\n\n### Image Fit Customization\n\nControl the image `object-fit` via Sass overrides:\n\n\n```css\n@include gallery.ng-gallery-overrides((\n  item-image-size: 'cover',\n  thumb-image-size: 'contain'\n));\n```\n\nOr with CSS variables `--g-item-image-size` and `--g-thumb-image-size`.\n\n### The directive is also compatible with `NgOptimizedImage`\n\n```html\n<gallery [items]=\"items\" [itemSize]=\"500\" [style.height.px]=\"300\">\n  <img *galleryItemDef=\"let item\"\n       galleryImage\n       [ngSrc]=\"item.src\"\n       [placeholder]=\"item.placeholder\"\n       width=\"500\"\n       height=\"300\"\n       [alt]=\"img.alt\"/>\n</gallery>\n```\n\nOr\n\n```html\n<gallery [items]=\"items\">\n  <img *galleryItemDef=\"let item\"\n       galleryImage\n       [ngSrc]=\"item.src\"\n       [placeholder]=\"item.placeholder\"\n       fill\n       [alt]=\"img.alt\"/>\n</gallery>\n```\n",
+          "summary": "# Using Images The `galleryImage` directive is applied to `` elements within a `galleryIte..."
+        }
+      }
+    }
+  }
+}

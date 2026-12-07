@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-global-options": {
+      "id": "documentations-global-options",
+      "name": "documentations-global-options",
+      "docs": {
+        "documentations-global-options--docs": {
+          "id": "documentations-global-options--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/global options/Global-options.mdx",
+          "title": "Documentations/Global options",
+          "content": "import { Meta, ArgTypes } from '@storybook/addon-docs/blocks';\nimport * as OptionsStories from './Global-options.stories';\n\n<Meta title=\"Documentations/Global Options\" of={OptionsStories} />\n\n# Global Options\n\nAll configuration options for the gallery component and its subcomponents (such as the slider, thumbnails, navigation, and counter) can be managed globally in one place.\n\nYou can define the default behavior for all gallery instances across your application using the `provideGalleryOptions` provider.\nThis ensures a consistent experience and reduces the need for repeated property binding.\n\n```ts\nimport { provideGalleryOptions } from 'ng-gallery';\n\nexport const appConfig = {\n  providers: [\n    provideGalleryOptions({\n      // Example: Enable loop and set a custom gap\n      loop: true,\n      gap: 10,\n      thumbPosition: 'left'\n    })\n  ]\n};\n```\n\n## Options Reference\n\nThe following table details all available configuration properties, grouped by their functional area (Slider, Thumbnails, Player, etc.).\n\n<ArgTypes of={OptionsStories.APIReference} />\n",
+          "summary": "# Global Options All configuration options for the gallery component and its subcomponents..."
+        }
+      }
+    }
+  }
+}

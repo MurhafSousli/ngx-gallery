@@ -1,0 +1,18 @@
+{
+  "components": {
+    "addons-responsiveness--docs": {
+      "id": "addons-responsiveness--docs",
+      "name": "addons-responsiveness--docs",
+      "docs": {
+        "addons-responsiveness--docs": {
+          "id": "addons-responsiveness--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/addons/Responsiveness.mdx",
+          "title": "Addons/Responsiveness",
+          "content": "import { Meta } from '@storybook/addon-docs/blocks';\n\n<Meta title=\"Addons/Responsiveness\" />\n\n\n# Responsiveness\n\nTo modify the gallery configuration for smaller screens, including adjustments to thumbnail positioning and size,\n[Angular CDK Layout](https://material.angular.dev/cdk/layout/overview) provides an effective solution.\n\n\n**Example**\n\n```html\n<gallery>\n  <img *galleryItemDef=\"let item\" galleryImage [src]=\"item.src\" [alt]=\"item.alt\"/>\n\n  <gallery-thumbs [position]=\"layout().thumbPosition\"\n                  [width]=\"layout().thumbWidth\"\n                  [height]=\"layout().thumbHeight\">\n    <button *galleryItemDef=\"let item\" galleryThumbClick>\n      <img galleryImage [src]=\"item.thumb\" [alt]=\"item.alt\"/>\n    </button>\n  </gallery-thumbs>\n</gallery>\n```\n\n```ts\n@Component({ ... })\nexport class ResponsiveLayoutComponent {\n\n  private isSmallScreen$ = inject(BreakpointObserver)\n    .observe([Breakpoints.Handset, Breakpoints.TabletPortrait])\n    .pipe(map(result => result.matches));\n\n  private isSmallScreen = toSignal(this.isSmallScreen$, { initialValue: false });\n\n  layout = computed(() => {\n    if (this.isSmallScreen()) {\n      return {\n        thumbPosition: 'bottom',\n        thumbWidth: 80,\n        thumbHeight: 80\n      };\n    }\n    return {\n      thumbPosition: 'start',\n      thumbWidth: 120,\n      thumbHeight: 90\n    };\n  })\n}\n````\n\n",
+          "summary": "# Responsiveness To modify the gallery configuration for smaller screens, including adjust..."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-BysEHYfo.js";import{r as t,t as n}from"./chunk-RVCCNNTU-D3LBqYvH.js";function init_DocsRenderer_VNB4F7I7(){return(init_DocsRenderer_VNB4F7I7=e((()=>{t()})))()}init_DocsRenderer_VNB4F7I7();export{n as DocsRenderer};

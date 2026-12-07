@@ -1,0 +1,26 @@
+{
+  "components": {
+    "addons-lightbox": {
+      "id": "addons-lightbox",
+      "name": "addons-lightbox",
+      "docs": {
+        "addons-lightbox--lightbox-usage": {
+          "id": "addons-lightbox--lightbox-usage",
+          "name": "Lightbox Usage",
+          "path": "./projects/ng-gallery/src/stories/addons/lightbox/Lightbox.mdx",
+          "title": "Addons/Lightbox",
+          "content": "import { Canvas, Meta } from '@storybook/addon-docs/blocks';\nimport * as LightboxStories from './Lightbox.stories';\n\n<Meta title=\"Addons/Lightbox\" name=\"Lightbox Usage\" of={LightboxStories}/>\n\n# Lightbox\n\nBasic usage\n\n```html\n<ng-template lightbox #lightbox=\"lightbox\">\n  <gallery [items]=\"items\">\n    <img *galleryItemDef=\"let item\" galleryImage [src]=\"item.src\" [alt]=\"item.alt\"/>\n  </gallery>\n</ng-template>\n\n<button (click)=\"lightbox.showModal(initialIndex)\">Open lightbox</button>\n```\n\n<Canvas of={LightboxStories.LightboxExample} />\n\n\nReplace the default close button with a custom one\n\n```html\n<ng-template #custom lightbox>\n  <div class=\"some-content\">Hello Lightbox</div>\n</ng-template>\n```\n\nHide the close button\n\n```html\n<ng-template #custom lightbox hideCloseButton>\n  <div class=\"some-content\">Hello Lightbox</div>\n</ng-template>\n```\n\n",
+          "summary": "# Lightbox Basic usage ```html Open lightbox ``` Replace the default close button with a c..."
+        },
+        "addons-lightbox--lightboxfor-usage": {
+          "id": "addons-lightbox--lightboxfor-usage",
+          "name": "LightboxFor Usage",
+          "path": "./projects/ng-gallery/src/stories/addons/lightbox/LightboxFor.mdx",
+          "title": "Addons/Lightbox",
+          "content": "import { Canvas, Meta } from '@storybook/addon-docs/blocks';\nimport * as LightboxForStories from './LightboxFor.stories';\n\n<Meta title=\"Addons/LightboxFor\" name=\"LightboxFor Usage\" of={LightboxForStories}/>\n\n# LightboxFor directive\n\nAlternatively you can use the `lightboxFor` directive to open the lightbox programmatically.\n\n```html\n<ng-template lightbox #lightbox=\"lightbox\">\n  <gallery [items]=\"items\">\n    <img *galleryItemDef=\"let item\" galleryImage [src]=\"item.src\" [alt]=\"item.alt\"/>\n  </gallery>\n</ng-template>\n\n<button [lightboxFor]=\"lightbox\" [lightboxIndex]=\"initialIndex\">Open Lightbox</button>\n```\n\n<Canvas of={LightboxForStories.LightboxForGridExample} />\n\n## Open lightbox from gallery item\n\n<Canvas of={LightboxForStories.LightboxForGalleryExample} />\n\n",
+          "summary": "# LightboxFor directive Alternatively you can use the `lightboxFor` directive to open the ..."
+        }
+      }
+    }
+  }
+}

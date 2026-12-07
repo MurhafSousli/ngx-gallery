@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-getting-started--docs": {
+      "id": "documentations-getting-started--docs",
+      "name": "documentations-getting-started--docs",
+      "docs": {
+        "documentations-getting-started--docs": {
+          "id": "documentations-getting-started--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/Getting-started.mdx",
+          "title": "Documentations/Getting Started",
+          "content": "import { Meta } from '@storybook/addon-docs/blocks';\n\n<Meta title=\"Documentations/Getting Started\" />\n\n# Getting Started\n\n## Installation\n\nInstall the package via npm:\n\n```bash\nnpm i ng-gallery@next @angular/cdk\n```\n\n## Basic Usage\n\nTo get started, pass an array of items to the `<gallery>` component. Use `*galleryItemDef` to define the item template.\n\n```html\n<gallery [items]=\"items\">\n  <div *galleryItemDef=\"let item; index as i\">\n    Slide {{ i + 1 }}\n  </div>\n</gallery>\n```\n\n > Learn more about [Item Templates](?path=/docs/documentations-item-templates--docs).\n\n\n## Features and Layout Extensions\n\nYou can extend the gallery interface by nesting specific components and directives inside the main container\n\n**UI Components**\n\n`<gallery-nav>`: Renders next and previous navigation arrows.\n\n`<gallery-thumbs>`: Adds a thumbnail navigation track. Requires a `*galleryItemDef` to render the thumb images.\n\n`<gallery-counter>`: Displays the current slide index and total count.\n\n`gallerySlot`: Used for \"static\" content (like watermarks or static buttons) that stays in place while the slides transition.\n\n**Example:**\n\n```html\n<gallery [items]=\"items\">\n  <img *galleryItemDef=\"let item\"\n       galleryImage\n       [src]=\"item.src\"\n       [alt]=\"item.alt\"/>\n\n  <div gallerySlot>Optional Fixed Template</div>\n\n  <gallery-nav/>\n\n  <gallery-counter/>\n\n  <gallery-thumbs>\n    <img *galleryItemDef=\"let item\"\n         galleryImage\n         [src]=\"item.thumb\"\n         [alt]=\"item.alt + '_thumb'\"/>\n  </gallery-thumbs>\n</gallery>\n```\n\nYou can provide global settings for your gallery using `provideGalleryOptions` within your application providers.\n\n```ts\nimport { provideGalleryOptions } from 'ng-gallery';\n\nexport const appConfig = {\n  providers: [\n    provideGalleryOptions({\n      // Configuration options\n    })\n  ]\n};\n```\n",
+          "summary": "# Getting Started ## Installation Install the package via npm: ```bash npm i ng-gallery@ne..."
+        }
+      }
+    }
+  }
+}

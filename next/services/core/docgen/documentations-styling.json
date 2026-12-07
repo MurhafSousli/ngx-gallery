@@ -2,25 +2,10 @@
   "components": {
     "documentations-styling": {
       "id": "documentations-styling",
-      "name": "Gallery",
       "path": "./projects/ng-gallery/src/stories/styling/Styling.stories.ts",
+      "name": "Gallery",
       "jsDocTags": {},
       "argTypes": {
-        "a11y": {
-          "name": "a11y",
-          "description": "A11y options",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "GalleryA11yOptions"
-            },
-            "defaultValue": {}
-          }
-        },
         "activeIndex": {
           "name": "activeIndex",
           "description": "Stable active index - updates after scroll ends",
@@ -141,20 +126,6 @@
             "defaultValue": {}
           }
         },
-        "intersectionSensor": {
-          "name": "intersectionSensor",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<IntersectionSensorContext>"
-            },
-            "defaultValue": {}
-          }
-        },
         "isOneItemPerView": {
           "name": "isOneItemPerView",
           "description": "Whether the layout displays one item per view",
@@ -172,7 +143,7 @@
         },
         "items": {
           "name": "items",
-          "description": "Loads the items array into the gallery",
+          "description": "Loads the items into the gallery",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -202,51 +173,9 @@
             "defaultValue": {}
           }
         },
-        "liveRegion": {
-          "name": "liveRegion",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<string>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "navigationSource": {
-          "name": "navigationSource",
-          "description": "Navigation intent (WRITE-ONLY)\nAutomatically sync with native scroll (touch)",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "WritableSignal<NavigationTarget>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "navigationState": {
-          "name": "navigationState",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<NavigationTarget>"
-            },
-            "defaultValue": {}
-          }
-        },
         "renderedItems": {
           "name": "renderedItems",
+          "description": "A signal that provides access to the rendered SliderItem components",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -255,49 +184,6 @@
             "category": "properties",
             "type": {
               "summary": "Signal<readonly SliderItem[]>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "resizeSensor": {
-          "name": "resizeSensor",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<ResizeSensorContext>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "slider": {
-          "name": "slider",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<SliderContext>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "trackSize": {
-          "name": "trackSize",
-          "description": "Shared sizing logic that performs the math based on current inputs.\nReturns the value for the main axis (scroll direction).",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<string>"
             },
             "defaultValue": {}
           }
@@ -313,6 +199,21 @@
             "category": "properties",
             "type": {
               "summary": "Signal<Record<string, IntersectionObserverEntry>>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "visibleItems": {
+          "name": "visibleItems",
+          "description": "Get visible items",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<SliderItem[]>"
             },
             "defaultValue": {}
           }
@@ -503,7 +404,8 @@
           "table": {
             "category": "inputs",
             "type": {
-              "summary": "BezierEasingOptions"
+              "summary": "BezierEasingOptions",
+              "detail": "BezierEasingOptions {\n  x1: number\n  y1: number\n  x2: number\n  y2: number\n}"
             },
             "defaultValue": {}
           }
@@ -529,7 +431,7 @@
         },
         "steps": {
           "name": "steps",
-          "description": "Set navigation steps",
+          "description": "Set navigation steps\n\nCan be a number (e.g., 1, 2, 3) or the string 'page' to navigate by the number of items that fit in the viewport.\nWhen set to 'page', the gallery will calculate how many items can fit in the current viewport and navigate by that number.\nThis is useful for creating a \"page-like\" navigation experience, where each navigation action moves the user by a full set of visible items.",
           "type": {
             "name": "number"
           },
@@ -587,8 +489,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type GalleryInputs = {\n  /**\n   * Loads the items array into the gallery\n   *\n   * @default []\n   */\n  items?: GalleryItemData<any>[];\n  /** Disables sliding using the mouse */\n  disableMouseScroll?: string | boolean;\n  /** Disables sliding using mousewheel, touchpad, scroll and gestures on touch devices */\n  disableScroll?: string | boolean;\n  /**\n   * Whether to inject dynamic padding to ensure every item can reach the `snapAlign` anchor.\n   * * When `false`, the gallery stops at its natural content boundaries, which may prevent\n   * the first or last items from reaching the anchor point (causing an inaccurate `activeIndex`).\n   * * When `true`, it calculates the \"ghost space\" needed to allow every item—including\n   * those at the very edges—to be fully aligned to the 'start', 'center', or 'end'.\n   */\n  forceSnap?: string | boolean;\n  /** The space between items in pixels. */\n  gap?: string | number;\n  /**\n   * Initial active index\n   *\n   * @default null\n   */\n  initialIndex?: string | number;\n  /** Let items fit their own content size or set explicit size in px. */\n  itemSize?: number | string | \"auto\";\n  /**\n   * Sets a fixed width/height for items in pixels, or 'auto' to fit content.\n   * If undefined, calculation falls back to itemsPerView.\n   */\n  itemsPerView?: string | number;\n  /** Enables loop cycling */\n  loop?: string | boolean;\n  /** Sets the sliding direction */\n  orientation?: GalleryOrientation;\n  /** Sets the resize debounce time used in the resize observer */\n  resizeDebounceTime?: string | number;\n  /** Sets the scroll behavior of the slider. */\n  scrollBehavior?: ScrollBehavior;\n  /** Sets the duration used for smooth navigation between the items */\n  scrollDuration?: string | number;\n  /** Sets the ease function used for smooth navigation between the items */\n  scrollEase?: BezierEasingOptions;\n  /**\n   * Defines the alignment of items within the gallery viewport when scrolling stops.\n   * - `start`: Items snap to the leading edge of the container.\n   * - `center`: Items snap to the middle of the viewport.\n   * - `end`: Items snap to the trailing edge of the container.\n   * * This alignment also determines the \"Snap Anchor\"—the point an item must reach\n   * to be considered the active `activeIndex`.\n   */\n  snapAlign?: GallerySnapAlign;\n  /** Set navigation steps */\n  steps?: string | number;\n}\n```",
-      "renderer": "angular",
+      "apiDescription": "## Inputs\n\n```\nexport type GalleryInputs = {\n  /**\n   * Loads the items into the gallery\n   *\n   * @default []\n   */\n  items?: GalleryItemData<any>[];\n  /** Disables sliding using the mouse */\n  disableMouseScroll?: string | boolean;\n  /** Disables sliding using mousewheel, touchpad, scroll and gestures on touch devices */\n  disableScroll?: string | boolean;\n  /**\n   * Whether to inject dynamic padding to ensure every item can reach the `snapAlign` anchor.\n   * * When `false`, the gallery stops at its natural content boundaries, which may prevent\n   * the first or last items from reaching the anchor point (causing an inaccurate `activeIndex`).\n   * * When `true`, it calculates the \"ghost space\" needed to allow every item—including\n   * those at the very edges—to be fully aligned to the 'start', 'center', or 'end'.\n   */\n  forceSnap?: string | boolean;\n  /** The space between items in pixels. */\n  gap?: string | number;\n  /**\n   * Initial active index\n   *\n   * @default null\n   */\n  initialIndex?: string | number;\n  /** Let items fit their own content size or set explicit size in px. */\n  itemSize?: number | string | \"auto\";\n  /**\n   * Sets a fixed width/height for items in pixels, or 'auto' to fit content.\n   * If undefined, calculation falls back to itemsPerView.\n   */\n  itemsPerView?: string | number;\n  /** Enables loop cycling */\n  loop?: string | boolean;\n  /** Sets the sliding direction */\n  orientation?: GalleryOrientation;\n  /** Sets the resize debounce time used in the resize observer */\n  resizeDebounceTime?: string | number;\n  /** Sets the scroll behavior of the slider. */\n  scrollBehavior?: ScrollBehavior;\n  /** Sets the duration used for smooth navigation between the items */\n  scrollDuration?: string | number;\n  /** Sets the ease function used for smooth navigation between the items */\n  scrollEase?: BezierEasingOptions;\n  /**\n   * Defines the alignment of items within the gallery viewport when scrolling stops.\n   * - `start`: Items snap to the leading edge of the container.\n   * - `center`: Items snap to the middle of the viewport.\n   * - `end`: Items snap to the trailing edge of the container.\n   * * This alignment also determines the \"Snap Anchor\"—the point an item must reach\n   * to be considered the active `activeIndex`.\n   */\n  snapAlign?: GallerySnapAlign;\n  /**\n   * Set navigation steps\n   *\n   * Can be a number (e.g., 1, 2, 3) or the string 'page' to navigate by the number of items that fit in the viewport.\n   * When set to 'page', the gallery will calculate how many items can fit in the current viewport and navigate by that number.\n   * This is useful for creating a \"page-like\" navigation experience, where each navigation action moves the user by a full set of visible items.\n   */\n  steps?: string | number;\n}\n```",
       "angularComponentMeta": {
         "name": "Gallery",
         "selector": "gallery",
@@ -613,7 +514,8 @@
         ],
         "outputs": [],
         "enums": []
-      }
+      },
+      "renderer": "angular"
     }
   }
 }

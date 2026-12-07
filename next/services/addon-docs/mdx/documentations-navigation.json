@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-navigation": {
+      "id": "documentations-navigation",
+      "name": "documentations-navigation",
+      "docs": {
+        "documentations-navigation--docs": {
+          "id": "documentations-navigation--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/nav/Navigation.mdx",
+          "title": "Documentations/Navigation",
+          "content": "import { Canvas, Meta, ArgTypes} from '@storybook/addon-docs/blocks';\nimport * as GalleryNavStories from './Navigation.stories';\nimport * as GalleryNavButtonStories from './Navigation Button.stories';\n\n<Meta of={GalleryNavStories}/>\n\n# Navigation\n\nThe `<gallery-nav>` component adds \"Next\" and \"Previous\" controls to your gallery.\n\n## Basic Usage\n\nAdd the component inside your gallery container:\n\n```html\n<gallery [items]=\"items\">\n  <img *galleryItemDef=\"let item\" [src]=\"item.src\" [alt]=\"item.alt\">\n  <gallery-nav/>\n</gallery>\n```\n\n## Behavioral Options\n\n#### Show Disabled Buttons\n\nBy default, navigation buttons are hidden when you reach the first or last item.\nIf you prefer to keep them visible but in a `disabled` state (to prevent layout shifts), add the `showDisabledButtons` attribute.\n\n```html\n<gallery-nav showDisabledButtons/>\n```\n\n> **Note:** If the gallery has the loop attribute enabled, buttons will always stay active and visible,\nas there are no boundaries.\n\n### Basic Navigation Example\n\n<Canvas of={GalleryNavStories.NavigationExample}/>\n\n### Outside Navigation Example\n\n<Canvas of={GalleryNavStories.OutsideNavExample}/>\n\n## Customization\n\n#### Custom Templates\n\nYou can provide your own button elements using the `galleryNavButton` directive.\nThese buttons will automatically inherit the gallery's navigation logic and disabled states.\n\n```html\n<gallery [items]=\"items\">\n  <img *galleryItemDef=\"let item\" [src]=\"item.src\" [alt]=\"item.alt\">\n\n  <gallery-nav>\n    <button galleryNavButton=\"next\">Next</button>\n    <button galleryNavButton=\"prev\">Prev</button>\n  </gallery-nav>\n</gallery>\n```\n\n\n### Custom Navigation Template Example\n\n<Canvas of={GalleryNavButtonStories.CustomNavTemplateExample}/>\n\n### Custom Navigation Position Example\n\n<Canvas of={GalleryNavButtonStories.CustomNavPositionExample}/>\n\n## GalleryNav API\n\n<ArgTypes of={GalleryNavStories.NavigationExample}/>\n\n\n## GalleryNavButton API\n\n<ArgTypes of={GalleryNavButtonStories.CustomNavTemplateExample}/>\n",
+          "summary": "# Navigation The `` component adds \"Next\" and \"Previous\" controls to your gallery. ## Basi..."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-gallery": {
+      "id": "documentations-gallery",
+      "name": "documentations-gallery",
+      "docs": {
+        "documentations-gallery--docs": {
+          "id": "documentations-gallery--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/gallery/Gallery.mdx",
+          "title": "Documentations/Gallery",
+          "content": "import {ArgTypes, Canvas, Meta} from '@storybook/addon-docs/blocks';\nimport * as GalleryStories from './Gallery.stories';\n\n<Meta title=\"Usage\" of={GalleryStories}/>\n\n# Usage\n\nThe slider navigates through items using scrolling mechanism, it can be scrolled using the mouse wheel, touchpad on desktop or gestures on touch devices.\n\n\nThings to know:\n\n\nThe slider supports native navigation via touch devices, wheel and keyboard; however, dragging by mouse is supported via mouse events.\n\nTo disable native navigation, use `disableScroll` attribute. and to disable mouse dragging, use `disableMouseScroll` attribute.\n\n\n<Canvas of={GalleryStories.BasicExample}/>\n\n\n### Scroll behavior\n\nThere are two distinct navigation modes to choose from:\n\n- **Smooth:** When you opt for the `smooth` mode which is the default, the gallery will smoothly scroll to the desired item,\nwith the scrolling duration determined by the `slidingDuration`.\n- **Auto:** If you select the `auto` mode, the gallery will instantaneously transition to the desired item without any intermediate scrolling.\n\n**Example**\n\n[//]: # (<Canvas of={GalleryStories.SliderBehaviorExample}/>)\n\n\n### Layout\n\nFor layout configuration, see the [Layout](/docs/documentations-layout--docs) section.\n\n### Orientation\n\n- In `horizontal` slide direction, item's width will automatically fit its content width.\n- In `vertical` slide direction, item's height will automatically fit its content height.\n\n\n## API\n\n<ArgTypes of={GalleryStories.GalleryExample}/>\n",
+          "summary": "# Usage The slider navigates through items using scrolling mechanism, it can be scrolled u..."
+        }
+      }
+    }
+  }
+}

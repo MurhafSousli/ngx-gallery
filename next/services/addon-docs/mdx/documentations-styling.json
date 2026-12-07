@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-styling": {
+      "id": "documentations-styling",
+      "name": "documentations-styling",
+      "docs": {
+        "documentations-styling--docs": {
+          "id": "documentations-styling--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/styling/Styling.mdx",
+          "title": "Documentations/Styling",
+          "content": "import {ArgTypes, Meta} from '@storybook/addon-docs/blocks';\nimport * as StylingStories from './Styling.stories';\n\n<Meta title=\"Documentations/Styling\" of={StylingStories}/>\n\n# 🎨 Gallery Customization Guide\n\nYou can customize the appearance and behavior of the gallery using CSS variables. We provide a SCSS mixin for a clean integration, or you can override the variables directly.\n\n#### Using the SCSS Mixin\n\nThe recommended way to apply these overrides globally is by using the `ng-gallery-overrides` mixin.\n\n```css\n@use 'ng-gallery' as gallery;\n\n:root {\n  @include gallery.ng-gallery-overrides((\n    layout-gap: 4px,\n    button-size: 60px\n  ));\n}\n```\n\n\n<ArgTypes of={StylingStories.StylingExample}/>\n",
+          "summary": "# 🎨 Gallery Customization Guide You can customize the appearance and behavior of the gall..."
+        }
+      }
+    }
+  }
+}

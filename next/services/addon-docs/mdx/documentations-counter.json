@@ -1,0 +1,18 @@
+{
+  "components": {
+    "documentations-counter": {
+      "id": "documentations-counter",
+      "name": "documentations-counter",
+      "docs": {
+        "documentations-counter--docs": {
+          "id": "documentations-counter--docs",
+          "name": "Docs",
+          "path": "./projects/ng-gallery/src/stories/counter/Counter.mdx",
+          "title": "Documentations/Counter",
+          "content": "import { Canvas, Meta, ArgTypes } from '@storybook/addon-docs/blocks';\nimport * as CounterStories from './Counter.stories';\n\n<Meta of={CounterStories}/>\n\n# Gallery Counter\n\nThe `gallery-counter` displays the current slide position relative to the total items (e.g., `1 / 10`).\n\nIt automatically handles:\n\n* **Internationalization:** Numbers are formatted using the `DecimalPipe` based on the app's `LOCALE_ID`.\n* **RTL Support:** Correctly displays the index/total ratio for Right-to-Left languages.\n* **Accessibility:** The counter is marked as `aria-live=\"polite\"` internally so screen readers announce index changes.\n\n## Basic Usage\n\nSimply drop the component inside the gallery.\n\n```html\n<gallery [items]=\"items\">\n  <img *galleryItemDef=\"let item\" galleryImage [src]=\"item.src\" [alt]=\"item.alt\">\n  <gallery-counter/>\n</gallery>\n```\n\n<Canvas of={CounterStories.Counter}/>\n\nYou can toggle the vertical alignment between `top` (default) and `bottom`.\n\n```html\n<gallery-counter align=\"bottom\"/>\n```\n\n## Custom Counter Template Example\n\nWhile the default component uses the `/` separator, you may want to provide a localized text string like `Slide 1 of 12`.\n\nWhen to use a Custom Template If you need a specific text format or custom styling,\nbypass the `gallery-counter` component and use the `gallerySlot` directive directly with the gallery's public signals.\n\n\n<Canvas of={CounterStories.CustomCounter}/>\n\nFor more info about `gallerySlot`, see the [Gallery Slot](/docs/documentations-slot--docs) page.\n\n## API\n\n<ArgTypes of={CounterStories.Counter}/>\n\n",
+          "summary": "# Gallery Counter The `gallery-counter` displays the current slide position relative to th..."
+        }
+      }
+    }
+  }
+}
