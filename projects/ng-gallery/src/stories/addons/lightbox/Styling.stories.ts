@@ -26,7 +26,7 @@ const meta = preview.type<{ args: LightboxCSSVariablesArgs }>().meta({
 export const StylingExample = meta.story({
   name: 'Styling',
   loaders: [
-    async () => ({ items: await getHDImages('Boat') }),
+    async () => ({ items: await getHDImages('Game') }),
   ],
   render: (args, { loaded: { items } }) => ({
     props: {

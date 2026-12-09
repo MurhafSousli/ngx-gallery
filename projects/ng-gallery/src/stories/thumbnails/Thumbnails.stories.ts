@@ -82,7 +82,7 @@ const meta = preview.meta({
 
 export const Thumbnails = meta.story({
   loaders: [
-    async () => ({ items: await getHDImages('Diamond') }),
+    async () => ({ items: await getHDImages('Glossy') }),
   ],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
@@ -114,50 +114,34 @@ export const Thumbnails = meta.story({
   })
 });
 
-
-export const BasicThumbExample = meta.story({
+export const ThumbFloatingExample = meta.story({
   tags: ['!dev'],
   loaders: [
-    async () => ({ items: await getSlides() }),
+    async () => ({ items: await getSlides(10) }),
   ],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
-      <gallery class="gallery-example" [items]="items">
-        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">Slide {{ i + 1 }}</div>
-
-        <gallery-thumbs floating itemSize="6" thickness="6" gap="6">
-          <button *galleryItemDef="let item; index as i" galleryThumbClick class="slide dot-thumb"  [style.background]="item.src"></button>
-        </gallery-thumbs>
-      </gallery>
-    `,
-    styles: [`
-      gallery-thumbs {
-        margin: 20px;
-      }
-    `],
-  }),
-});
-
-
-export const ThumbDotsExample = meta.story({
-  tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
-  render: (args, { loaded: { items } }) => ({
-    props: { ...args, items },
-    template: `
-      <gallery class="gallery-example" style="gap: 10px" [items]="items" orientation="vertical" gap="32">
+      <gallery class="gallery-example" style="gap: 10px" [items]="items" gap="32">
         <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
 
-        <gallery-thumbs position="end" itemSize="10" thickness="10" gap="6">
-          <button *galleryItemDef="let item" galleryThumbClick class="slide dot-thumb" [style.background]="item.src"></button>
+        <gallery-thumbs floating itemSize="10" thickness="10" gap="6" style="margin: 16px">
+          <button *galleryItemDef="let item" galleryThumbClick class="slide dot-thumb"></button>
         </gallery-thumbs>
       </gallery>
-    `
+    `,
+    styles: [`
+      :host ::ng-deep .g-slider-item.g-active-item .slide.dot-thumb {
+        box-shadow: inset 0 0 0 2px #fff;
+        background-color: rgb(40, 148, 255);
+      }
+
+      :host ::ng-deep .g-slider-item .slide.dot-thumb {
+        background-color: #fff;
+      }
+    `]
   }),
 });
 
@@ -239,48 +223,30 @@ export const ThumbDetachedExample = meta.story({
 export const ThumbNavExample = meta.story({
   tags: ['!dev'],
   loaders: [
-    async () => ({ items: await getHDImages('rocket') }),
+    async () => ({ items: await getSlides(16) }),
   ],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
-      <gallery class="g-glass-theme" [items]="items">
-        <img *galleryItemDef="let item" galleryImage [ngSrc]="item.src" [placeholder]="item.placeholder" fill [alt]="item.alt"/>
+      <gallery class="gallery-example g-glass-theme" [items]="items">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
+          <span>{{ i + 1 }}</span>
+        </div>
 
         <gallery-nav/>
 
-        <gallery-thumbs>
-          <button *galleryItemDef="let item" galleryThumbClick>
-            <img galleryImage [ngSrc]="item.thumb" [placeholder]="item.placeholder"  fill [alt]="item.alt + '_thumb'"/>
+        <gallery-thumbs itemSize="90" thickness="72">
+          <button *galleryItemDef="let item; index as i"  galleryThumbClick>
+            <div class="slide-thumb" [style.background]="item.src">{{ i + 1 }}</div>
           </button>
           <gallery-nav/>
         </gallery-thumbs>
       </gallery>
     `,
-  }),
-});
-
-
-export const ThumbNavFloatingExample = meta.story({
-  tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getHDImages('rocket') }),
-  ],
-  render: (args, { loaded: { items } }) => ({
-    props: { ...args, items },
-    template: `
-      <gallery class="g-glass-theme" [items]="items">
-        <img *galleryItemDef="let item" galleryImage [ngSrc]="item.src" [placeholder]="item.placeholder" fill [alt]="item.alt"/>
-
-        <gallery-nav/>
-
-        <gallery-thumbs floating gap="16">
-          <button *galleryItemDef="let item" galleryThumbClick>
-            <img galleryImage [ngSrc]="item.thumb" [placeholder]="item.placeholder"  fill [alt]="item.alt + '_thumb'"/>
-          </button>
-          <gallery-nav outside/>
-        </gallery-thumbs>
-      </gallery>
-    `,
+    styles: [`
+      gallery {
+        height: 300px !important;
+      }
+    `]
   }),
 });

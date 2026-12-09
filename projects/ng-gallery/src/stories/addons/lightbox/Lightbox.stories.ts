@@ -18,7 +18,7 @@ export const LightboxExample = meta.story({
   name: 'Lightbox',
   loaders: [
     async () => ({
-      items: await getHDImages('Boat'),
+      items: await getHDImages('Cats'),
     }),
   ],
   render: (args, { loaded: { items } }) => ({

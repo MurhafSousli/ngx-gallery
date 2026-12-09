@@ -1,6 +1,11 @@
 import { defineMain } from '@storybook/angular-vite/node';
 import remarkGfm from 'remark-gfm';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { searchForWorkspaceRoot } from 'vite';
+
+// Fix generating a cache directory inside projects/ng-gallery/node_modules for Storybook when using Vite with a monorepo setup
+process.env.CACHE_DIR ??= resolve(dirname(fileURLToPath(import.meta.url)), '../../../node_modules/.cache');
 
 export default defineMain({
   stories: [
@@ -32,6 +37,12 @@ export default defineMain({
       ...(config.server.fs.allow || []),
       searchForWorkspaceRoot(process.cwd()),
     ];
+
+    // Browsers with native light-dark(); older targets make Lightning CSS emit a broken fallback
+    config.build = {
+      ...config.build,
+      cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
+    };
 
     // Preserve your existing custom plugin
     config.plugins = config.plugins || [];

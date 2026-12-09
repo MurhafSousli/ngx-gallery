@@ -200,7 +200,7 @@ const meta = preview.type<{ args: GalleryArgs }>().meta({
 export const Playground = meta.story({
   loaders: [
     async () => ({
-      items: await getHDImages('Boat'),
+      items: await getHDImages('Sport Car'),
     }),
   ],
   render: (args, { loaded: { items } }) => ({
