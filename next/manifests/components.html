@@ -620,7 +620,7 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">16 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">16/16 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">4/16 without API description</a><span class="filter-pill ok" aria-disabled="true">40 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">37/40 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">24 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">17 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">17/17 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">4/17 without API description</a><span class="filter-pill ok" aria-disabled="true">38 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">35/38 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">24 docs ok</a></div>
   </div>
 </header>
 <main>
@@ -3850,7 +3850,7 @@ If no explicit docking position is provided, the slot is positioned as a floatin
       <div class="badges">
         <label for="c-14-documentations-thumbnails-props" class="badge ok as-toggle">API description</label>
         <label for="c-14-documentations-thumbnails-info" class="badge info as-toggle">2 infos</label>
-        <label for="c-14-documentations-thumbnails-stories" class="badge ok as-toggle">8 stories · 8 incomplete</label>
+        <label for="c-14-documentations-thumbnails-stories" class="badge ok as-toggle">6 stories · 6 incomplete</label>
         <label for="c-14-documentations-thumbnails-docs" class="badge ok as-toggle">1 doc</label>
         
       </div>
@@ -4033,7 +4033,7 @@ Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound,
             </div>
             <div class="note ok">
               <div class="row">
-                <span class="ex-name">Basic Thumb Example</span>
+                <span class="ex-name">Thumb Floating Example</span>
                 <span class="badge info">incomplete example</span>
               </div>
               
@@ -4047,52 +4047,7 @@ import { NgOptimizedImage } from &#39;@angular/common&#39;;
   selector: &#39;app-demo&#39;,
   imports: [GalleryThumbs, GalleryModule, NgOptimizedImage],
   template: `
-    &lt;gallery class=&quot;gallery-example&quot; [items]=&quot;items&quot;&gt;
-      &lt;div
-        *galleryItemDef=&quot;let item; index as i&quot;
-        class=&quot;slide&quot;
-        [style.background]=&quot;item.src&quot;
-      &gt;
-        Slide {{ i + 1 }}
-      &lt;/div&gt;
-      &lt;gallery-thumbs floating itemSize=&quot;6&quot; thickness=&quot;6&quot; gap=&quot;6&quot;&gt;
-        &lt;button
-          *galleryItemDef=&quot;let item; index as i&quot;
-          galleryThumbClick
-          class=&quot;slide dot-thumb&quot;
-          [style.background]=&quot;item.src&quot;
-        &gt;
-        &lt;/button&gt;
-      &lt;/gallery-thumbs&gt;
-    &lt;/gallery&gt;`,
-})
-export class DemoComponent {}</code></pre>
-              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
-Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since GalleryThumbs declares no such input.</div>
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Thumb Dots Example</span>
-                <span class="badge info">incomplete example</span>
-              </div>
-              
-              
-              <pre><code>import { Component } from &#39;@angular/core&#39;;
-import { GalleryThumbs } from &#39;ng-gallery&#39;;
-import { GalleryModule } from &#39;ng-gallery&#39;;
-import { NgOptimizedImage } from &#39;@angular/common&#39;;
-
-@Component({
-  selector: &#39;app-demo&#39;,
-  imports: [GalleryThumbs, GalleryModule, NgOptimizedImage],
-  template: `
-    &lt;gallery
-      class=&quot;gallery-example&quot;
-      style=&quot;gap: 10px&quot;
-      [items]=&quot;items&quot;
-      orientation=&quot;vertical&quot;
-      gap=&quot;32&quot;
-    &gt;
+    &lt;gallery class=&quot;gallery-example&quot; style=&quot;gap: 10px&quot; [items]=&quot;items&quot; gap=&quot;32&quot;&gt;
       &lt;div
         *galleryItemDef=&quot;let item; index as i&quot;
         class=&quot;slide&quot;
@@ -4100,12 +4055,17 @@ import { NgOptimizedImage } from &#39;@angular/common&#39;;
       &gt;
         &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
       &lt;/div&gt;
-      &lt;gallery-thumbs position=&quot;end&quot; itemSize=&quot;10&quot; thickness=&quot;10&quot; gap=&quot;6&quot;&gt;
+      &lt;gallery-thumbs
+        floating
+        itemSize=&quot;10&quot;
+        thickness=&quot;10&quot;
+        gap=&quot;6&quot;
+        style=&quot;margin: 16px&quot;
+      &gt;
         &lt;button
           *galleryItemDef=&quot;let item&quot;
           galleryThumbClick
           class=&quot;slide dot-thumb&quot;
-          [style.background]=&quot;item.src&quot;
         &gt;
         &lt;/button&gt;
       &lt;/gallery-thumbs&gt;
@@ -4234,71 +4194,20 @@ import { NgOptimizedImage } from &#39;@angular/common&#39;;
   selector: &#39;app-demo&#39;,
   imports: [GalleryThumbs, GalleryModule, NgOptimizedImage],
   template: `
-    &lt;gallery class=&quot;g-glass-theme&quot; [items]=&quot;items&quot;&gt;
-      &lt;img
-        *galleryItemDef=&quot;let item&quot;
-        galleryImage
-        [ngSrc]=&quot;item.src&quot;
-        [placeholder]=&quot;item.placeholder&quot;
-        fill
-        [alt]=&quot;item.alt&quot;
-      /&gt;
+    &lt;gallery class=&quot;gallery-example g-glass-theme&quot; [items]=&quot;items&quot;&gt;
+      &lt;div
+        *galleryItemDef=&quot;let item; index as i&quot;
+        class=&quot;slide&quot;
+        [style.background]=&quot;item.src&quot;
+      &gt;
+        &lt;span&gt;{{ i + 1 }}&lt;/span&gt;
+      &lt;/div&gt;
       &lt;gallery-nav/&gt;
-      &lt;gallery-thumbs&gt;
-        &lt;button *galleryItemDef=&quot;let item&quot; galleryThumbClick&gt;
-          &lt;img
-            galleryImage
-            [ngSrc]=&quot;item.thumb&quot;
-            [placeholder]=&quot;item.placeholder&quot;
-            fill
-            [alt]=&quot;item.alt + &#39;_thumb&#39;&quot;
-          /&gt;
+      &lt;gallery-thumbs itemSize=&quot;90&quot; thickness=&quot;72&quot;&gt;
+        &lt;button *galleryItemDef=&quot;let item; index as i&quot;  galleryThumbClick&gt;
+          &lt;div class=&quot;slide-thumb&quot; [style.background]=&quot;item.src&quot;&gt;{{ i + 1 }}&lt;/div&gt;
         &lt;/button&gt;
         &lt;gallery-nav/&gt;
-      &lt;/gallery-thumbs&gt;
-    &lt;/gallery&gt;`,
-})
-export class DemoComponent {}</code></pre>
-              <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.
-Incomplete snippet: `activeIndexChange`, `anchorIndexChange` could not be bound, since GalleryThumbs declares no such input.</div>
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Thumb Nav Floating Example</span>
-                <span class="badge info">incomplete example</span>
-              </div>
-              
-              
-              <pre><code>import { Component } from &#39;@angular/core&#39;;
-import { GalleryThumbs } from &#39;ng-gallery&#39;;
-import { GalleryModule } from &#39;ng-gallery&#39;;
-import { NgOptimizedImage } from &#39;@angular/common&#39;;
-
-@Component({
-  selector: &#39;app-demo&#39;,
-  imports: [GalleryThumbs, GalleryModule, NgOptimizedImage],
-  template: `
-    &lt;gallery class=&quot;g-glass-theme&quot; [items]=&quot;items&quot;&gt;
-      &lt;img
-        *galleryItemDef=&quot;let item&quot;
-        galleryImage
-        [ngSrc]=&quot;item.src&quot;
-        [placeholder]=&quot;item.placeholder&quot;
-        fill
-        [alt]=&quot;item.alt&quot;
-      /&gt;
-      &lt;gallery-nav/&gt;
-      &lt;gallery-thumbs floating gap=&quot;16&quot;&gt;
-        &lt;button *galleryItemDef=&quot;let item&quot; galleryThumbClick&gt;
-          &lt;img
-            galleryImage
-            [ngSrc]=&quot;item.thumb&quot;
-            [placeholder]=&quot;item.placeholder&quot;
-            fill
-            [alt]=&quot;item.alt + &#39;_thumb&#39;&quot;
-          /&gt;
-        &lt;/button&gt;
-        &lt;gallery-nav outside/&gt;
       &lt;/gallery-thumbs&gt;
     &lt;/gallery&gt;`,
 })
@@ -4336,25 +4245,17 @@ The orientation is automatically selected for the: horizontal for `top` and `bot
 
 &lt;Canvas of={ThumbnailsStories.ThumbPositionExample}/&gt;
 
-## Bullets appearance
 
-Thumbnails can be displayed as dots as an alternative to the default thumbnail images.
-
-&lt;Canvas of={ThumbnailsStories.ThumbDotsExample}/&gt;
+## Floating thumbnails
 
 By default, the thumbnails are docked to the gallery, but it can overlap the gallery using the `floating` option.
 
 ```html
-&lt;gallery-thumbs position=&quot;bottom&quot; floating&gt;
+&lt;gallery-thumbs floating&gt;
 ```
 
-## Floating thumbnails
+&lt;Canvas of={ThumbnailsStories.ThumbFloatingExample}/&gt;
 
-Thumbnails can float above the gallery content using the `floating` attribute.
-
-&lt;Canvas of={ThumbnailsStories.ThumbNavFloatingExample}/&gt;
-
-&lt;Canvas of={ThumbnailsStories.BasicThumbExample}/&gt;
 
 ## Thumbnails Navigation
 
@@ -4447,22 +4348,22 @@ To prevent dragging using the mouse, use the attribute `disableMouseScroll`
   has-info
   no-story-error
   has-story-warning
-  missing-api
+  
   no-doc-error"
   role="listitem"
-  aria-label="LightboxFor">
+  aria-label="Lightbox">
   <div class="head">
     <div class="title">
-      <h2><span class="status-dot dot-ok"></span> LightboxFor</h2>
+      <h2><span class="status-dot dot-ok"></span> Lightbox</h2>
       <div class="badges">
-        <span class="badge">no API description</span>
+        <label for="c-15-addons-lightbox-props" class="badge ok as-toggle">API description</label>
         <label for="c-15-addons-lightbox-info" class="badge info as-toggle">2 infos</label>
-        <label for="c-15-addons-lightbox-stories" class="badge ok as-toggle">3 stories · 3 incomplete</label>
-        <label for="c-15-addons-lightbox-docs" class="badge ok as-toggle">2 docs</label>
+        <label for="c-15-addons-lightbox-stories" class="badge ok as-toggle">1 story · 1 incomplete</label>
+        <label for="c-15-addons-lightbox-docs" class="badge ok as-toggle">1 doc</label>
         
       </div>
     </div>
-    <div class="meta" title="./projects/ng-gallery/src/stories/addons/lightbox/LightboxFor.stories.ts">addons-lightbox · ./projects/ng-gallery/src/stories/addons/lightbox/LightboxFor.stories.ts</div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/addons/lightbox/Lightbox.stories.ts">addons-lightbox · ./projects/ng-gallery/src/stories/addons/lightbox/Lightbox.stories.ts</div>
     
     
     
@@ -4474,7 +4375,7 @@ To prevent dragging using the mouse, use the attribute `disableMouseScroll`
   <input id="c-15-addons-lightbox-stories" class="tg tg-stories" type="checkbox" hidden />
   <input id="c-15-addons-lightbox-docs" class="tg tg-docs" type="checkbox" hidden />
   
-  
+  <input id="c-15-addons-lightbox-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -4487,10 +4388,42 @@ To prevent dragging using the mouse, use the attribute `disableMouseScroll`
     </div>
     <div class="note info">
       <div class="note-title">Info</div>
-      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { LightboxFor } from &#39;my-design-system&#39;;</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Lightbox } from &#39;my-design-system&#39;;</div>
     </div>
         </div>
     
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">API description</span>
+              <span class="badge ok">angular</span>
+            </div>
+            <pre><code>## Inputs
+
+```
+export type LightboxInputs = {
+  /** Accessible label for the dialog when a visible label is not present */
+  ariaLabel?: string;
+  /** Identifies the element that labels the dialog for screen readers */
+  ariaLabelledBy?: string;
+  /** Determines if the dialog closes via backdrop click, escape key, or only via close button. */
+  closedBy?: DialogClosePolicy;
+  /**
+   * Whether to disable opening and closing animations.
+   * Respects user &#39;prefers-reduced-motion&#39; settings automatically.
+   */
+  disableAnimation?: string | boolean;
+  /**
+   * Whether to hide the default close button.
+   * If true, you must provide a custom close mechanism within the template.
+   */
+  hideCloseButton?: string | boolean;
+  /** Custom CSS classes to apply to the dialog element */
+  panelClass?: string | string[];
+}
+```</code></pre>
+          </div>
+        </div>
     
         <div class="panel panel-stories">
           
@@ -4531,6 +4464,121 @@ import { LightboxModule } from &#39;ng-gallery/lightbox&#39;;
 export class DemoComponent {}</code></pre>
               <div class="snippet-warning">Incomplete snippet: `items` could not be provided, since the story declares no such arg.</div>
             </div>
+        </div>
+    
+        <div class="panel panel-docs">
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Lightbox</span>
+                <span class="badge ok">doc ok</span>
+              </div>
+              <div class="hint">./projects/ng-gallery/src/stories/addons/lightbox/Lightbox.mdx</div>
+              <div># Lightbox Define a template with the `lightbox` directive, then call `showModal` with the...</div>
+              <div class="mdx-content"><pre><code>import { Canvas, Meta } from &#39;@storybook/addon-docs/blocks&#39;;
+import * as LightboxStories from &#39;./Lightbox.stories&#39;;
+
+&lt;Meta title=&quot;Addons/Lightbox&quot; name=&quot;Lightbox&quot; of={LightboxStories}/&gt;
+
+# Lightbox
+
+Define a template with the `lightbox` directive, then call `showModal` with the index of the item to display.
+
+```html
+&lt;ng-template lightbox #lightbox=&quot;lightbox&quot;&gt;
+  &lt;gallery [items]=&quot;items&quot;&gt;
+    &lt;img *galleryItemDef=&quot;let item&quot; galleryImage [src]=&quot;item.src&quot; [alt]=&quot;item.alt&quot;/&gt;
+  &lt;/gallery&gt;
+&lt;/ng-template&gt;
+
+&lt;button (click)=&quot;lightbox.showModal(initialIndex)&quot;&gt;Open lightbox&lt;/button&gt;
+```
+
+&lt;Canvas of={LightboxStories.LightboxExample} /&gt;
+
+
+## Define custom lightbox content
+
+```html
+&lt;ng-template #custom lightbox&gt;
+  &lt;div class=&quot;some-content&quot;&gt;Hello Lightbox&lt;/div&gt;
+&lt;/ng-template&gt;
+```
+
+## Hide the close button
+
+```html
+&lt;ng-template #custom lightbox hideCloseButton&gt;
+  &lt;div class=&quot;some-content&quot;&gt;Hello Lightbox&lt;/div&gt;
+&lt;/ng-template&gt;
+```
+
+</code></pre></div>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  id="addons-lightbox-lightboxfor"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  missing-api
+  no-doc-error"
+  role="listitem"
+  aria-label="LightboxFor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> LightboxFor</h2>
+      <div class="badges">
+        <span class="badge">no API description</span>
+        <label for="c-16-addons-lightbox-lightboxfor-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-16-addons-lightbox-lightboxfor-stories" class="badge ok as-toggle">2 stories · 2 incomplete</label>
+        <label for="c-16-addons-lightbox-lightboxfor-docs" class="badge ok as-toggle">1 doc</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./projects/ng-gallery/src/stories/addons/lightbox/LightboxFor.stories.ts">addons-lightbox-lightboxfor · ./projects/ng-gallery/src/stories/addons/lightbox/LightboxFor.stories.ts</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-16-addons-lightbox-lightboxfor-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-16-addons-lightbox-lightboxfor-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-16-addons-lightbox-lightboxfor-docs" class="tg tg-docs" type="checkbox" hidden />
+  
+  
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { LightboxFor } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
             <div class="note ok">
               <div class="row">
                 <span class="ex-name">LightboxForGrid</span>
@@ -4626,66 +4674,19 @@ export class DemoComponent {}</code></pre>
           
             <div class="note ok">
               <div class="row">
-                <span class="ex-name">Lightbox Usage</span>
-                <span class="badge ok">doc ok</span>
-              </div>
-              <div class="hint">./projects/ng-gallery/src/stories/addons/lightbox/Lightbox.mdx</div>
-              <div># Lightbox Basic usage ```html Open lightbox ``` Replace the default close button with a c...</div>
-              <div class="mdx-content"><pre><code>import { Canvas, Meta } from &#39;@storybook/addon-docs/blocks&#39;;
-import * as LightboxStories from &#39;./Lightbox.stories&#39;;
-
-&lt;Meta title=&quot;Addons/Lightbox&quot; name=&quot;Lightbox Usage&quot; of={LightboxStories}/&gt;
-
-# Lightbox
-
-Basic usage
-
-```html
-&lt;ng-template lightbox #lightbox=&quot;lightbox&quot;&gt;
-  &lt;gallery [items]=&quot;items&quot;&gt;
-    &lt;img *galleryItemDef=&quot;let item&quot; galleryImage [src]=&quot;item.src&quot; [alt]=&quot;item.alt&quot;/&gt;
-  &lt;/gallery&gt;
-&lt;/ng-template&gt;
-
-&lt;button (click)=&quot;lightbox.showModal(initialIndex)&quot;&gt;Open lightbox&lt;/button&gt;
-```
-
-&lt;Canvas of={LightboxStories.LightboxExample} /&gt;
-
-
-Replace the default close button with a custom one
-
-```html
-&lt;ng-template #custom lightbox&gt;
-  &lt;div class=&quot;some-content&quot;&gt;Hello Lightbox&lt;/div&gt;
-&lt;/ng-template&gt;
-```
-
-Hide the close button
-
-```html
-&lt;ng-template #custom lightbox hideCloseButton&gt;
-  &lt;div class=&quot;some-content&quot;&gt;Hello Lightbox&lt;/div&gt;
-&lt;/ng-template&gt;
-```
-
-</code></pre></div>
-            </div>
-            <div class="note ok">
-              <div class="row">
                 <span class="ex-name">LightboxFor Usage</span>
                 <span class="badge ok">doc ok</span>
               </div>
               <div class="hint">./projects/ng-gallery/src/stories/addons/lightbox/LightboxFor.mdx</div>
-              <div># LightboxFor directive Alternatively you can use the `lightboxFor` directive to open the ...</div>
+              <div># `lightboxFor` directive Use the `lightboxFor` directive to open the lightbox programmati...</div>
               <div class="mdx-content"><pre><code>import { Canvas, Meta } from &#39;@storybook/addon-docs/blocks&#39;;
 import * as LightboxForStories from &#39;./LightboxFor.stories&#39;;
 
 &lt;Meta title=&quot;Addons/LightboxFor&quot; name=&quot;LightboxFor Usage&quot; of={LightboxForStories}/&gt;
 
-# LightboxFor directive
+# `lightboxFor` directive
 
-Alternatively you can use the `lightboxFor` directive to open the lightbox programmatically.
+Use the `lightboxFor` directive to open the lightbox programmatically.
 
 ```html
 &lt;ng-template lightbox #lightbox=&quot;lightbox&quot;&gt;
@@ -4699,7 +4700,9 @@ Alternatively you can use the `lightboxFor` directive to open the lightbox progr
 
 &lt;Canvas of={LightboxForStories.LightboxForGridExample} /&gt;
 
-## Open lightbox from gallery item
+## Open the lightbox from a gallery item
+
+Add `lightboxFor` to a gallery item to open the lightbox at the corresponding index when the item is clicked.
 
 &lt;Canvas of={LightboxForStories.LightboxForGalleryExample} /&gt;
 

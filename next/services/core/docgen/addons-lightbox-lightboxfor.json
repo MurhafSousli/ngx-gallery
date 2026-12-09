@@ -1,0 +1,23 @@
+{
+  "components": {
+    "addons-lightbox-lightboxfor": {
+      "id": "addons-lightbox-lightboxfor",
+      "path": "./projects/ng-gallery/src/stories/addons/lightbox/LightboxFor.stories.ts",
+      "name": "LightboxFor",
+      "jsDocTags": {},
+      "argTypes": {},
+      "angularComponentMeta": {
+        "name": "LightboxFor",
+        "selector": "[lightboxFor]",
+        "standalone": true,
+        "inputs": [
+          "lightboxFor",
+          "lightboxIndex"
+        ],
+        "outputs": [],
+        "enums": []
+      },
+      "renderer": "angular"
+    }
+  }
+}

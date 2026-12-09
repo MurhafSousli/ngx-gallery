@@ -2,17 +2,170 @@
   "components": {
     "addons-lightbox": {
       "id": "addons-lightbox",
-      "path": "./projects/ng-gallery/src/stories/addons/lightbox/LightboxFor.stories.ts",
-      "name": "LightboxFor",
+      "path": "./projects/ng-gallery/src/stories/addons/lightbox/Lightbox.stories.ts",
+      "name": "Lightbox",
       "jsDocTags": {},
-      "argTypes": {},
+      "argTypes": {
+        "initialIndex": {
+          "name": "initialIndex",
+          "description": "Initial index of the gallery.",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<number>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "lightboxRef": {
+          "name": "lightboxRef",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "ComponentRef<LightboxDialog>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "description": "Accessible label for the dialog when a visible label is not present",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabelledBy": {
+          "name": "ariaLabelledBy",
+          "description": "Identifies the element that labels the dialog for screen readers",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "closedBy": {
+          "name": "closedBy",
+          "description": "Determines if the dialog closes via backdrop click, escape key, or only via close button.",
+          "type": {
+            "name": "enum",
+            "value": [
+              "any",
+              "closerequest",
+              "none"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DialogClosePolicy"
+            },
+            "defaultValue": {}
+          }
+        },
+        "disableAnimation": {
+          "name": "disableAnimation",
+          "description": "Whether to disable opening and closing animations.\nRespects user 'prefers-reduced-motion' settings automatically.",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | boolean"
+            },
+            "defaultValue": {}
+          }
+        },
+        "hideCloseButton": {
+          "name": "hideCloseButton",
+          "description": "Whether to hide the default close button.\nIf true, you must provide a custom close mechanism within the template.",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | boolean"
+            },
+            "defaultValue": {}
+          }
+        },
+        "panelClass": {
+          "name": "panelClass",
+          "description": "Custom CSS classes to apply to the dialog element",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | string[]"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ngOnDestroy": {
+          "name": "ngOnDestroy",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "showModal": {
+          "name": "showModal",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(i: number) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type LightboxInputs = {\n  /** Accessible label for the dialog when a visible label is not present */\n  ariaLabel?: string;\n  /** Identifies the element that labels the dialog for screen readers */\n  ariaLabelledBy?: string;\n  /** Determines if the dialog closes via backdrop click, escape key, or only via close button. */\n  closedBy?: DialogClosePolicy;\n  /**\n   * Whether to disable opening and closing animations.\n   * Respects user 'prefers-reduced-motion' settings automatically.\n   */\n  disableAnimation?: string | boolean;\n  /**\n   * Whether to hide the default close button.\n   * If true, you must provide a custom close mechanism within the template.\n   */\n  hideCloseButton?: string | boolean;\n  /** Custom CSS classes to apply to the dialog element */\n  panelClass?: string | string[];\n}\n```",
       "angularComponentMeta": {
-        "name": "LightboxFor",
-        "selector": "[lightboxFor]",
+        "name": "Lightbox",
+        "selector": "[lightbox]",
         "standalone": true,
         "inputs": [
-          "lightboxFor",
-          "lightboxIndex"
+          "ariaLabel",
+          "ariaLabelledBy",
+          "closedBy",
+          "disableAnimation",
+          "hideCloseButton",
+          "panelClass"
         ],
         "outputs": [],
         "enums": []

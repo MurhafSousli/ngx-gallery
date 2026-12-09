@@ -1,0 +1,18 @@
+{
+  "components": {
+    "addons-lightbox-lightboxfor": {
+      "id": "addons-lightbox-lightboxfor",
+      "name": "addons-lightbox-lightboxfor",
+      "docs": {
+        "addons-lightbox-lightboxfor--lightboxfor-usage": {
+          "id": "addons-lightbox-lightboxfor--lightboxfor-usage",
+          "name": "LightboxFor Usage",
+          "path": "./projects/ng-gallery/src/stories/addons/lightbox/LightboxFor.mdx",
+          "title": "Addons/Lightbox/LightboxFor",
+          "content": "import { Canvas, Meta } from '@storybook/addon-docs/blocks';\nimport * as LightboxForStories from './LightboxFor.stories';\n\n<Meta title=\"Addons/LightboxFor\" name=\"LightboxFor Usage\" of={LightboxForStories}/>\n\n# `lightboxFor` directive\n\nUse the `lightboxFor` directive to open the lightbox programmatically.\n\n```html\n<ng-template lightbox #lightbox=\"lightbox\">\n  <gallery [items]=\"items\">\n    <img *galleryItemDef=\"let item\" galleryImage [src]=\"item.src\" [alt]=\"item.alt\"/>\n  </gallery>\n</ng-template>\n\n<button [lightboxFor]=\"lightbox\" [lightboxIndex]=\"initialIndex\">Open Lightbox</button>\n```\n\n<Canvas of={LightboxForStories.LightboxForGridExample} />\n\n## Open the lightbox from a gallery item\n\nAdd `lightboxFor` to a gallery item to open the lightbox at the corresponding index when the item is clicked.\n\n<Canvas of={LightboxForStories.LightboxForGalleryExample} />\n\n",
+          "summary": "# `lightboxFor` directive Use the `lightboxFor` directive to open the lightbox programmati..."
+        }
+      }
+    }
+  }
+}

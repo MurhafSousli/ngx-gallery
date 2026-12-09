@@ -207,7 +207,7 @@
     },
     "addons-lightbox": {
       "id": "addons-lightbox",
-      "name": "LightboxFor",
+      "name": "Lightbox",
       "docgen": {
         "$ref": "../services/core/docgen/addons-lightbox.json#/components/addons-lightbox"
       },
@@ -215,21 +215,13 @@
         "$ref": "../services/core/story-docs/addons-lightbox.json#/components/addons-lightbox"
       },
       "docs": {
-        "addons-lightbox--lightbox-usage": {
-          "id": "addons-lightbox--lightbox-usage",
-          "name": "Lightbox Usage",
+        "addons-lightbox--lightbox": {
+          "id": "addons-lightbox--lightbox",
+          "name": "Lightbox",
           "mdx": {
-            "$ref": "../services/addon-docs/mdx/addons-lightbox.json#/components/addons-lightbox/docs/addons-lightbox--lightbox-usage"
+            "$ref": "../services/addon-docs/mdx/addons-lightbox.json#/components/addons-lightbox/docs/addons-lightbox--lightbox"
           },
-          "summary": "# Lightbox Basic usage ```html Open lightbox ``` Replace the default close button with a c..."
-        },
-        "addons-lightbox--lightboxfor-usage": {
-          "id": "addons-lightbox--lightboxfor-usage",
-          "name": "LightboxFor Usage",
-          "mdx": {
-            "$ref": "../services/addon-docs/mdx/addons-lightbox.json#/components/addons-lightbox/docs/addons-lightbox--lightboxfor-usage"
-          },
-          "summary": "# LightboxFor directive Alternatively you can use the `lightboxFor` directive to open the ..."
+          "summary": "# Lightbox Define a template with the `lightbox` directive, then call `showModal` with the..."
         }
       }
     },
@@ -247,6 +239,26 @@
             "$ref": "../services/addon-docs/mdx/addons-lightbox-global-options.json#/components/addons-lightbox-global-options/docs/addons-lightbox-global-options--docs"
           },
           "summary": "# Lightbox Global Options All configuration options for the Lightbox addon can be managed ..."
+        }
+      }
+    },
+    "addons-lightbox-lightboxfor": {
+      "id": "addons-lightbox-lightboxfor",
+      "name": "LightboxFor",
+      "docgen": {
+        "$ref": "../services/core/docgen/addons-lightbox-lightboxfor.json#/components/addons-lightbox-lightboxfor"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/addons-lightbox-lightboxfor.json#/components/addons-lightbox-lightboxfor"
+      },
+      "docs": {
+        "addons-lightbox-lightboxfor--lightboxfor-usage": {
+          "id": "addons-lightbox-lightboxfor--lightboxfor-usage",
+          "name": "LightboxFor Usage",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/addons-lightbox-lightboxfor.json#/components/addons-lightbox-lightboxfor/docs/addons-lightbox-lightboxfor--lightboxfor-usage"
+          },
+          "summary": "# `lightboxFor` directive Use the `lightboxFor` directive to open the lightbox programmati..."
         }
       }
     },

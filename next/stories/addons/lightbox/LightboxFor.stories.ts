@@ -4,7 +4,7 @@ import { LightboxModule, LightboxFor } from 'ng-gallery/lightbox';
 import { getHDImages } from '#.storybook/mocks/images.service';
 
 const meta = preview.meta({
-  title: 'Addons/Lightbox',
+  title: 'Addons/Lightbox/LightboxFor',
   component: LightboxFor,
   decorators: [
     moduleMetadata({
@@ -16,9 +16,10 @@ const meta = preview.meta({
 
 export const LightboxForGridExample = meta.story({
   name: 'LightboxForGrid',
+  tags: ['!dev'],
   loaders: [
     async () => ({
-      items: await getHDImages('Nature'),
+      items: await getHDImages('Dogs'),
     }),
   ],
   render: (args, { loaded: { items } }) => ({
@@ -85,6 +86,7 @@ export const LightboxForGridExample = meta.story({
 
 export const LightboxForGalleryExample = meta.story({
   name: 'LightboxForGallery',
+  tags: ['!dev'],
   loaders: [
     async () => ({
       items: await getHDImages('Ship'),
