@@ -55,19 +55,20 @@ html {
   .g-slider-item {
     .slide {
       background-color: #e3ebe8;
-      box-shadow: inset 0 0 0 1px rgb(35 52 55 / 14%);
     }
 
     &.g-active-item .slide {
-      box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #176b69;
     }
 
   }
 
   .slide.dot-thumb {
     border-radius: 50%;
-    opacity: 0.5; /* Slightly dimmer when inactive */
   }
+}
+
+.gallery-example .g-nav-button {
+  line-height: 1.2;
 }
 
 .g-slider-item.g-active-item .dot-thumb {

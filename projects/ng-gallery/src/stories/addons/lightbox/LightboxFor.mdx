@@ -3,9 +3,9 @@ import * as LightboxForStories from './LightboxFor.stories';
 
 <Meta title="Addons/LightboxFor" name="LightboxFor Usage" of={LightboxForStories}/>
 
-# LightboxFor directive
+# `lightboxFor` directive
 
-Alternatively you can use the `lightboxFor` directive to open the lightbox programmatically.
+Use the `lightboxFor` directive to open the lightbox programmatically.
 
 ```html
 <ng-template lightbox #lightbox="lightbox">
@@ -19,7 +19,9 @@ Alternatively you can use the `lightboxFor` directive to open the lightbox progr
 
 <Canvas of={LightboxForStories.LightboxForGridExample} />
 
-## Open lightbox from gallery item
+## Open the lightbox from a gallery item
+
+Add `lightboxFor` to a gallery item to open the lightbox at the corresponding index when the item is clicked.
 
 <Canvas of={LightboxForStories.LightboxForGalleryExample} />
 

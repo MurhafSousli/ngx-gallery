@@ -1,11 +1,11 @@
 import { Canvas, Meta } from '@storybook/addon-docs/blocks';
 import * as LightboxStories from './Lightbox.stories';
 
-<Meta title="Addons/Lightbox" name="Lightbox Usage" of={LightboxStories}/>
+<Meta title="Addons/Lightbox" name="Lightbox" of={LightboxStories}/>
 
 # Lightbox
 
-Basic usage
+Define a template with the `lightbox` directive, then call `showModal` with the index of the item to display.
 
 ```html
 <ng-template lightbox #lightbox="lightbox">
@@ -20,7 +20,7 @@ Basic usage
 <Canvas of={LightboxStories.LightboxExample} />
 
 
-Replace the default close button with a custom one
+## Define custom lightbox content
 
 ```html
 <ng-template #custom lightbox>
@@ -28,7 +28,7 @@ Replace the default close button with a custom one
 </ng-template>
 ```
 
-Hide the close button
+## Hide the close button
 
 ```html
 <ng-template #custom lightbox hideCloseButton>
