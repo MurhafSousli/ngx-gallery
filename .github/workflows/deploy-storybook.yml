@@ -115,6 +115,8 @@ jobs:
         run: |
           mkdir -p "./deploy-staging/${{ steps.target-env.outputs.dir }}"
           cp -r ./dist/storybook/ng-gallery/* "./deploy-staging/${{ steps.target-env.outputs.dir }}/"
+          # Local placeholder; the real manifest is generated at the site root below
+          rm -f "./deploy-staging/${{ steps.target-env.outputs.dir }}/versions.json"
           touch ./deploy-staging/.nojekyll
 
       ######################################################################

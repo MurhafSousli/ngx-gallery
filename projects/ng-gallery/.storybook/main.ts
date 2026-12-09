@@ -38,6 +38,12 @@ export default defineMain({
       searchForWorkspaceRoot(process.cwd()),
     ];
 
+    // Browsers with native light-dark(); older targets make Lightning CSS emit a broken fallback
+    config.build = {
+      ...config.build,
+      cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
+    };
+
     // Preserve your existing custom plugin
     config.plugins = config.plugins || [];
     config.plugins.push({

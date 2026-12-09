@@ -8,7 +8,8 @@ import { buildVersionItems, ManifestEntry, VersionItem } from './versions-builde
 const activeFolderOnServer = window.location.pathname.split('/')[2] || 'latest';
 const isLocalhost = window.location.hostname === 'localhost';
 const repoName = 'ngx-gallery';
-const versionsUrl = '/versions.json';
+// Deployed at /ngx-gallery/<version>/, while the manifest lives at /ngx-gallery/versions.json
+const versionsUrl = '../versions.json';
 
 export const VersionSwitcher: React.FC = () => {
   const [globals, updateGlobals] = useGlobals();
