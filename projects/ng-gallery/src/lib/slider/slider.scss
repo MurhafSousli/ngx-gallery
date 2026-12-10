@@ -4,6 +4,7 @@
 :host[orientation='horizontal'] {
   --_slider-overflow: auto hidden;
   --_slider-flex-direction: row;
+  --_slider-timeline-axis: inline;
 
   // Content wrapper size
   --_slider-content-width: initial;
@@ -17,6 +18,7 @@
 :host[orientation='vertical'] {
   --_slider-overflow: hidden auto;
   --_slider-flex-direction: column;
+  --_slider-timeline-axis: block;
   height: var(--_override-slider-height, auto);
 
   // Content wrapper size
