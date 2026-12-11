@@ -1,0 +1,46 @@
+import { Meta, ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as InfiniteScrollStories from './InfiniteScroll.stories';
+
+<Meta title="Addons/Infinite Scroll" of={InfiniteScrollStories}/>
+
+# Infinite Scroll
+
+Lets the gallery scroll endlessly in both directions, the last item is followed by the first one and vice versa.
+
+### Behavior
+
+* Built on [virtual scroll](?path=/docs/addons-virtual-scroll--docs): the track is made of slots that repeat the items, and only the slots near the viewport are rendered.
+* Slots outside the rendered window are kept as track padding, so the scroll position is never corrected while scrolling. Native scrolling (trackpad, touch momentum, scroll-snap) is untouched.
+* The rendered window follows the scroll using an `IntersectionObserver`.
+* When there are fewer items than the rendered window, the same item is rendered more than once.
+* Navigation (`next`, `prev`, `goTo`) moves to the nearest slot of the target item, so it always continues in the same direction.
+* Items must share the same size, so `itemSize="auto"` is not supported.
+* The directive is standalone and not part of `GalleryModule`, so it is tree-shaken when unused.
+
+### Quick Start
+
+```ts
+import { Gallery, GalleryInfiniteScroll } from 'ng-gallery';
+
+@Component({
+  imports: [Gallery, GalleryInfiniteScroll]
+})
+```
+
+```html
+<gallery infiniteScroll [items]="items" />
+```
+
+<Canvas of={InfiniteScrollStories.InfiniteScroll}/>
+
+### Multiple items per view
+
+<Canvas of={InfiniteScrollStories.MultipleItemsPerView}/>
+
+### Few items
+
+<Canvas of={InfiniteScrollStories.FewItems}/>
+
+## API
+
+<ArgTypes of={InfiniteScrollStories.InfiniteScroll}/>

@@ -1,0 +1,92 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ScrollAnimationsStories from './ScrollAnimations.stories';
+
+<Meta of={ScrollAnimationsStories}/>
+
+# Scroll Animations
+
+The gallery slides with native scrolling (`scroll-snap-type`), so every item can drive a
+[scroll-driven animation](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations)
+while the user drags, swipes, scrolls or navigates.
+
+Each slider item declares a named view timeline called `--g-item-timeline`. Its axis follows the
+gallery `orientation` (inline for horizontal, block for vertical), so the same keyframes work in both.
+Bind any animation in your item template to it:
+
+```html
+<gallery [items]="items" gap="24" itemsPerView="1.6" snapAlign="center" forceSnap>
+  <img *galleryItemDef="let item" galleryImage class="fx-fade" [src]="item.src" [alt]="item.alt"/>
+</gallery>
+```
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .fx-fade {
+      animation: fx-fade linear both;
+      /* Set after the `animation` shorthand, which resets it */
+      animation-timeline: --g-item-timeline;
+    }
+  }
+}
+
+@keyframes fx-fade {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 1; }
+}
+```
+
+### How the progress maps
+
+By default the animation range is `cover`:
+
+| Progress | Item position                         |
+|----------|---------------------------------------|
+| `0%`     | Starts entering the viewport          |
+| `50%`    | Centered in the viewport              |
+| `100%`   | Fully left the viewport               |
+
+Use `animation-range` (`entry`, `exit`, `contain`, `cover`) to run an animation on a specific phase only.
+
+### Guidelines
+
+- **Animate the item content, not `.g-slider-item`.** The gallery measures the items to detect the
+  active item and to snap. Transforming the item itself would skew those measurements.
+- **Use the named timeline, not `view()`.** Items clip their content (`overflow: hidden`), which makes
+  them the nearest scroller of their content, so an anonymous `view()` timeline would never progress.
+- **Use the `gap` input** to add room between items when an effect (scale, rotation) changes how much
+  space the content appears to take.
+- Show neighbours (`itemsPerView="1.6"` with `snapAlign="center"` and `forceSnap`) for effects that
+  depend on the centered item.
+- Wrap the animations in `@supports (animation-timeline: view())` and `prefers-reduced-motion`; browsers
+  without support show the static gallery.
+
+## Examples
+
+### Fade
+
+<Canvas of={ScrollAnimationsStories.FadeExample}/>
+
+### Scale
+
+<Canvas of={ScrollAnimationsStories.ScaleExample}/>
+
+### Coverflow
+
+<Canvas of={ScrollAnimationsStories.CoverflowExample}/>
+
+### Parallax
+
+The image is enlarged and slides inside the item, which clips it.
+
+<Canvas of={ScrollAnimationsStories.ParallaxExample}/>
+
+### Entry Reveal
+
+Two animations on the same timeline, each limited to a range with `animation-range`.
+
+<Canvas of={ScrollAnimationsStories.EntryRevealExample}/>
+
+### Vertical
+
+<Canvas of={ScrollAnimationsStories.VerticalExample}/>
