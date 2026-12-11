@@ -13,7 +13,6 @@ import { Subject, takeUntil, tap } from 'rxjs';
 import { Gestures } from './gestures';
 import { SliderAdapter } from '../adapters';
 import { GalleryRef } from '../gallery-ref';
-import { IntersectionSensor } from '../observers/intersection-sensor';
 import { SmoothScroll } from '../smooth-scroll/smooth-scroll.directive';
 import { SliderContext } from '../slider/slider.token';
 
@@ -25,8 +24,6 @@ export class MouseSliding {
   private readonly galleryRef: GalleryRef = inject(GalleryRef);
 
   private readonly smoothScroll: SmoothScroll = inject(SmoothScroll);
-
-  private readonly intersectionSensor: IntersectionSensor = inject(IntersectionSensor);
 
   private readonly nativeElement: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement
 
@@ -80,8 +77,8 @@ export class MouseSliding {
                   this.galleryRef.prev({ behavior: 'smooth', steps: 1, loop: false });
                   break;
                 default: {
-                  const index: number = this.intersectionSensor.anchorIndex();
-                  this.galleryRef.goTo({ index, behavior: 'smooth' });
+                  const slot: number = this.galleryRef.anchorSlot();
+                  this.galleryRef.goTo({ index: this.galleryRef.slotToIndex(slot), slot, behavior: 'smooth' });
                   // const element: HTMLElement = untracked(this.slider.items)[index].nativeElement;
                   // element.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
                 }

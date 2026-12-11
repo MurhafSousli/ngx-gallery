@@ -37,7 +37,8 @@ export class SmoothScrollManager {
     let cancelled: boolean = false;
 
     return new Promise(resolve => {
-      const { startX, startY, x, y, duration, easing } = context;
+      const { duration, easing } = context;
+      let { startX, startY, x, y } = context;
 
       const animation: Animation = el.animate([], {
         duration,
@@ -71,6 +72,23 @@ export class SmoothScrollManager {
       const dx: number = x - startX;
       const dy: number = y - startY;
 
+      let lastX: number = startX;
+      let lastY: number = startY;
+
+      // Follow external offset shifts (e.g. items reordered by infinite scroll) instead of overriding them
+      const syncDrift = () => {
+        const driftX: number = el.scrollLeft - lastX;
+        const driftY: number = el.scrollTop - lastY;
+        if (Math.abs(driftX) >= 1) {
+          startX += driftX;
+          x += driftX;
+        }
+        if (Math.abs(driftY) >= 1) {
+          startY += driftY;
+          y += driftY;
+        }
+      };
+
       const update = () => {
         if (cancelled || animation.playState !== 'running') {
           return;
@@ -79,8 +97,12 @@ export class SmoothScrollManager {
         const timing: ComputedEffectTiming = animation.effect!.getComputedTiming();
         const progress: number = timing.progress ?? 0;
 
+        syncDrift();
         el.scrollLeft = startX + dx * progress;
         el.scrollTop = startY + dy * progress;
+        // Read back the applied (clamped/rounded) values so they are not mistaken for drift
+        lastX = el.scrollLeft;
+        lastY = el.scrollTop;
 
         if (progress < 1) {
           requestAnimationFrame(update);
@@ -93,6 +115,7 @@ export class SmoothScrollManager {
           return;
         }
 
+        syncDrift();
         this.scrollElement(el, x, y);
         cleanup();
       };
@@ -136,7 +159,7 @@ export class SmoothScrollManager {
     return this.applyScroll(el, options);
   }
 
-  scrollToElement(target: HTMLElement, customOptions: SmoothScrollToElementOptions = {}): Promise<void> {
+  scrollToElement(target: Pick<HTMLElement, 'offsetLeft' | 'offsetTop' | 'offsetWidth' | 'offsetHeight'>, customOptions: SmoothScrollToElementOptions = {}): Promise<void> {
     const isRtl: boolean = this.dir === 'rtl';
 
     const targetTop: number = target.offsetTop;

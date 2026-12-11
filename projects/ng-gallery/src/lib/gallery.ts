@@ -58,16 +58,20 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
       @let loaderTemplate = itemLoaderDef()?.templateRef;
       @let errorTemplate = itemErrorDef()?.templateRef;
       @let visibleEntries = sensor.visibleEntries();
-      @let active = activeIndex();
-      @let anchor = anchorIndex();
-      @for (item of items(); track i; let i = $index; let count = $count) {
+      @let active = activeSlot();
+      @let anchor = anchorSlot();
+      @let data = items();
+      @let count = itemsCount();
+      @for (slot of renderedSlots(); track slot) {
+        @let i = slotToIndex(slot);
         <li sliderItem
-            [data]="item"
+            [data]="data[i]"
             [index]="i"
+            [slot]="slot"
             [count]="count"
-            [active]="active === i"
-            [anchor]="anchor === i"
-            [visible]="!!visibleEntries[i]"
+            [active]="active === slot"
+            [anchor]="anchor === slot"
+            [visible]="!!visibleEntries[slot]"
             [template]="template"
             [loaderTemplate]="loaderTemplate"
             [errorTemplate]="errorTemplate">
@@ -116,7 +120,7 @@ export class Gallery extends GalleryRef {
     // We track both the starting point and the 'live' truth from the observer
     source: () => ({
       initial: this.resolvedInitialIndex(),
-      current: this.activeIndex()
+      current: this.activeSlot()
     }),
     computation: (src, previous): NavigationTarget => {
       // 1. If we have no previous state, we are at 'init'
@@ -125,8 +129,11 @@ export class Gallery extends GalleryRef {
       }
       // 2. If activeIndex changed (e.g., via touchpad), sync the state
       // scroll directive will ignore source 'sync' in the main slider, but will update thumbnails navigation source
-      if (src.current !== previous.value.index) {
-        return { source: 'sync', index: src.current };
+      if (src.current !== untracked(() => this.resolveSlot(previous.value))) {
+        const index: number = untracked(() => this.slotToIndex(src.current));
+        return untracked(this.isCyclic)
+          ? { source: 'sync', index, slot: src.current }
+          : { source: 'sync', index };
       }
       // 3. Otherwise, keep the previous intent (prevents unnecessary emissions)
       return previous.value;

@@ -28,6 +28,7 @@ export class Gestures {
         // Initialize with mousedown values as a fallback
         let startScrollValue: number = this.adapter.scrollValue;
         let startDraggingProperty: number = this.adapter.getDraggingProperty(startEvent);
+        let lastScrollValue: number = startScrollValue;
 
         let isDragging: boolean = false;
 
@@ -53,6 +54,7 @@ export class Gestures {
                * coordinates where the user first clicked.
                */
               startScrollValue = this.adapter.scrollValue;
+              lastScrollValue = startScrollValue;
               /**
                * We also update the 'zero point' for the mouse. By setting this to the
                * current moveEvent, we ensure the 'delta' starts at 0 from this frame.
@@ -78,9 +80,16 @@ export class Gestures {
               }
               lastMoveEvent = moveEvent; // Update the reference for the next frame
 
+              // Follow external offset shifts (e.g. items reordered by infinite scroll) instead of overriding them
+              const drift: number = this.adapter.scrollValue - lastScrollValue;
+              if (Math.abs(drift) >= 1) {
+                startScrollValue += drift;
+              }
+
               // Apply scroll: (Current Scroll Position at Drag Start) - (Mouse Movement since Drag Start)
               const delta: number = this.adapter.getDraggingProperty(moveEvent) - startDraggingProperty;
               this.panMove.next(startScrollValue - delta);
+              lastScrollValue = this.adapter.scrollValue;
             }
           }),
           takeUntil(mouseUp$),

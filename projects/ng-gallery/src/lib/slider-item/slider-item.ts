@@ -29,6 +29,7 @@ import { GALLERY_A11Y_OPTIONS } from '../a11y/a11y.token';
     '[attr.inert]': '!visible() ? "" : null',
     '[attr.state]': 'state()',
     '[attr.galleryIndex]': 'index()',
+    '[attr.gallerySlot]': 'slot()',
     '[class.g-slider-item]': 'true',
     '[class.g-active-item]': 'active()',
     '[class.g-anchor-item]': 'anchor()',
@@ -64,6 +65,12 @@ export class SliderItem implements AfterViewInit {
 
   /** Item's index in the gallery */
   readonly index: InputSignal<number> = input<number>();
+
+  /** @internal Item's position in the track, it differs from the index only when a scroll addon is used */
+  readonly slotInput: InputSignal<number | undefined> = input<number | undefined>(undefined, { alias: 'slot' });
+
+  /** @internal */
+  readonly slot: Signal<number> = computed(() => this.slotInput() ?? this.index());
 
   /** Item's data, this object contains the data required to display the content (e.g. src path) */
   readonly data: InputSignal<GalleryItemData> = input<GalleryItemData>();
