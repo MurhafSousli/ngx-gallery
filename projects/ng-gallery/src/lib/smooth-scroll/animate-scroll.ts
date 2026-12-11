@@ -136,7 +136,7 @@ export class SmoothScrollManager {
     return this.applyScroll(el, options);
   }
 
-  scrollToElement(target: HTMLElement, customOptions: SmoothScrollToElementOptions = {}): Promise<void> {
+  scrollToElement(target: Pick<HTMLElement, 'offsetLeft' | 'offsetTop' | 'offsetWidth' | 'offsetHeight'>, customOptions: SmoothScrollToElementOptions = {}): Promise<void> {
     const isRtl: boolean = this.dir === 'rtl';
 
     const targetTop: number = target.offsetTop;

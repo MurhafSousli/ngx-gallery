@@ -12,6 +12,8 @@ export * from './lib/directives/gallery-slot';
 export * from './lib/autoplay/gallery-autoplay';
 export * from './lib/autoplay/gallery-autoplay-ui';
 export * from './lib/auto-height/auto-height';
+export * from './lib/infinite-scroll/infinite-scroll';
+export * from './lib/virtual-scroll/virtual-scroll';
 export * from './lib/models/item.model';
 export * from './lib/models/config.model';
 export * from './lib/models/gallery.token';

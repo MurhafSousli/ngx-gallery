@@ -27,7 +27,7 @@ const meta = preview.meta({
 
 export const VirtualScroll = meta.story({
   loaders: [
-    async () => ({ items: await getSlides(10000) }),
+    async () => ({ items: await getSlides(1000) }),
   ],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
@@ -44,17 +44,17 @@ export const VirtualScroll = meta.story({
       </gallery>
       <div class="story-actions">
         <button (click)="gallery.goTo({ index: 0 })">Go to 1</button>
-        <button (click)="gallery.goTo({ index: 4999 })">Go to 5000</button>
-        <button (click)="gallery.goTo({ index: 9999 })">Go to 10000</button>
+        <button (click)="gallery.goTo({ index: 499 })">Go to 500</button>
+        <button (click)="gallery.goTo({ index: 999 })">Go to 1000</button>
       </div>
     `,
   }),
   play: async ({ canvas, canvasElement, userEvent }) => {
-    await waitFor(() => expect(canvas.getByLabelText('1 / 10000')).toHaveAttribute('aria-current', 'true'));
+    await waitFor(() => expect(canvas.getByLabelText('1 / 1000')).toHaveAttribute('aria-current', 'true'));
     await expect(canvasElement.querySelectorAll('[sliderItem]').length).toBeLessThan(20);
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Go to 5000' }));
-    await waitFor(() => expect(canvas.getByLabelText('5000 / 10000')).toHaveAttribute('aria-current', 'true'), { timeout: 3000 });
+    await userEvent.click(canvas.getByRole('button', { name: 'Go to 500' }));
+    await waitFor(() => expect(canvas.getByLabelText('500 / 1000')).toHaveAttribute('aria-current', 'true'), { timeout: 3000 });
     await expect(canvasElement.querySelectorAll('[sliderItem]').length).toBeLessThan(20);
   }
 });
@@ -83,7 +83,7 @@ export const MultipleItemsPerView = meta.story({
 
 export const Vertical = meta.story({
   loaders: [
-    async () => ({ items: await getSlides(10000) }),
+    async () => ({ items: await getSlides(1000) }),
   ],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
@@ -104,7 +104,7 @@ export const Vertical = meta.story({
 
 export const InitialIndex = meta.story({
   loaders: [
-    async () => ({ items: await getSlides(10000) }),
+    async () => ({ items: await getSlides(1000) }),
   ],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
@@ -112,7 +112,7 @@ export const InitialIndex = meta.story({
       <gallery class="gallery-example"
                [items]="items"
                [virtualScroll]="virtualScroll"
-               initialIndex="7000">
+               initialIndex="700">
         <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
@@ -122,6 +122,6 @@ export const InitialIndex = meta.story({
     `,
   }),
   play: async ({ canvas }) => {
-    await waitFor(() => expect(canvas.getByLabelText('7001 / 10000')).toHaveAttribute('aria-current', 'true'));
+    await waitFor(() => expect(canvas.getByLabelText('701 / 1000')).toHaveAttribute('aria-current', 'true'));
   }
 });

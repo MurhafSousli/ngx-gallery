@@ -40,7 +40,14 @@ export const InfiniteScroll = meta.story({
         <gallery-counter/>
       </gallery>
     `,
-  }),
+  })
+});
+
+// Test only: hidden from the sidebar and docs, so the demo doesn't move on its own
+export const WrapsAround = meta.story({
+  tags: ['!dev', '!autodocs'],
+  loaders: InfiniteScroll.input.loaders,
+  render: InfiniteScroll.input.render,
   play: async ({ canvas, userEvent }) => {
     const prev = await canvas.findByRole('button', { name: 'Go to previous slide' });
     await waitFor(() => expect(canvas.getByLabelText('1 / 8')).toHaveAttribute('aria-current', 'true'));

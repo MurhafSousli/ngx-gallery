@@ -84,23 +84,30 @@ export class IntersectionSensor implements IntersectionSensorContext {
   /**
    * Signal that tracks the current set of visible items.
    */
-  readonly visibleEntries: Signal<Record<string, IntersectionObserverEntry>> = linkedSignal<IntersectionObserverEntry[], Record<string, IntersectionObserverEntry>>({
-    source: this.visibleEntriesResource.value,
-    computation: (newEntries: IntersectionObserverEntry[], previous: {
+  readonly visibleEntries: Signal<Record<string, IntersectionObserverEntry>> = linkedSignal<{
+    entries: IntersectionObserverEntry[];
+    elements: HTMLElement[]
+  }, Record<string, IntersectionObserverEntry>>({
+    source: () => ({ entries: this.visibleEntriesResource.value(), elements: this.itemsElements() }),
+    computation: ({ entries: newEntries, elements }, previous: {
       value: Record<string, IntersectionObserverEntry>
     }) => {
-      // Preserve existing visible entries
-      const baseState: Record<string, IntersectionObserverEntry> = { ...previous?.value };
+      // Preserve existing visible entries of the elements that are still rendered
+      const rendered = new Set<Element>(elements);
+      const baseState: Record<string, IntersectionObserverEntry> = {};
+      for (const [slot, entry] of Object.entries(previous?.value ?? {})) {
+        if (rendered.has(entry.target)) baseState[slot] = entry;
+      }
 
       if (!newEntries) return baseState;
 
       // Update the state with new changes
       return newEntries.reduce((state: Record<string, IntersectionObserverEntry>, entry: IntersectionObserverEntry) => {
-        const index: string = entry.target.getAttribute('galleryIndex');
-        if (entry.isIntersecting) {
-          state[index] = entry;
-        } else {
-          delete state[index];
+        const slot: string = entry.target.getAttribute('gallerySlot');
+        if (entry.isIntersecting && rendered.has(entry.target)) {
+          state[slot] = entry;
+        } else if (state[slot]?.target === entry.target) {
+          delete state[slot];
         }
         return state;
       }, baseState);
@@ -164,15 +171,16 @@ export class IntersectionSensor implements IntersectionSensorContext {
   private readonly initialHydration: Signal<boolean> = computed(() => !!this.activeEntryResource.value());
 
   /**
-   * The "Live" Index: updates immediately as items pass the center
+   * The "Live" Index: updates immediately as items pass the center.
+   * It is the item's track slot, which equals its index unless a scroll addon is used.
    */
   readonly anchorIndex: Signal<number> = linkedSignal<IntersectionObserverEntry, number>({
     source: this.activeEntryResource.value,
     computation: (entry: IntersectionObserverEntry, previous: { value: number }) => {
       if (entry) {
-        return Number(entry.target.getAttribute('galleryIndex'));
+        return Number(entry.target.getAttribute('gallerySlot'));
       }
-      return previous?.value ?? untracked(this.galleryRef.resolvedInitialIndex);
+      return previous?.value ?? untracked(this.galleryRef.initialSlot);
     }
   });
 

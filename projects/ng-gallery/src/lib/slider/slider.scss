@@ -115,6 +115,25 @@
       flex-basis: var(--_slider-padding-end-size);
     }
   }
+
+  /* Scroll addons: unrendered slots are kept as padding, so the track geometry never changes while scrolling */
+  :host[virtual] {
+    overflow-anchor: none;
+
+    .g-slider-content {
+      --_slider-slot-size: calc(var(--_slider-track-size) + var(--_slider-track-gap));
+      --_slider-space-before: calc(var(--_slider-slots-before) * var(--_slider-slot-size));
+      --_slider-space-after: calc(var(--_slider-slots-after) * var(--_slider-slot-size));
+    }
+  }
+
+  :host[virtual][orientation='horizontal'] .g-slider-content {
+    padding-inline: var(--_slider-space-before) var(--_slider-space-after);
+  }
+
+  :host[virtual][orientation='vertical'] .g-slider-content {
+    padding-block: var(--_slider-space-before) var(--_slider-space-after);
+  }
 }
 
 /* =========================================================

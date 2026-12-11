@@ -1,10 +1,12 @@
-import { Directive, inject, effect, untracked, afterRenderEffect, ElementRef } from '@angular/core';
+import { Directive, inject, effect, untracked, afterNextRender, afterRenderEffect, ElementRef, Injector } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { GalleryRef } from '../gallery-ref';
 import { SmoothScrollManager } from './animate-scroll';
-import { NavigationTarget } from '../models/slider.model';
+import { NavigationTarget, GallerySlotStrategy } from '../models/slider.model';
+import { GallerySnapAlign } from '../models/config.model';
 import { SliderContext } from '../slider/slider.token';
 import { ResizeSensorContext } from '../resize-sensor/resize-sensor.token';
+import { SliderItem } from '../slider-item/slider-item';
 
 @Directive({
   selector: '[smoothScroll]'
@@ -21,6 +23,8 @@ export class SmoothScroll {
 
   private readonly resizeSensor: ResizeSensorContext = inject(ResizeSensorContext, { self: true });
 
+  private readonly injector: Injector = inject(Injector);
+
   private scrollTaskCount: number = 0;
 
   private activeManager: SmoothScrollManager;
@@ -31,7 +35,8 @@ export class SmoothScroll {
       read: () => {
         const state: NavigationTarget = this.galleryRef.navigationState();
         if (state.source !== 'init' || !this.resizeSensor.isScrollable()) return;
-        this.scrollToIndex(state.index, { duration: 0 });
+        // Untracked, otherwise the anchor and window changes of the first scroll re-run the initial scroll
+        untracked(() => this.scrollToSlot(this.galleryRef.resolveSlot(state), { duration: 0 }));
       }
     });
 
@@ -52,20 +57,32 @@ export class SmoothScroll {
       const scrollBehavior: ScrollBehavior = state.behavior || this.galleryRef.scrollBehavior();
 
       untracked(() => {
+        const slot: number = this.galleryRef.resolveSlot(state);
         if (scrollBehavior === 'auto') {
-          this.scrollToIndex(state.index, { duration: 0 });
+          this.scrollToSlot(slot, { duration: 0 });
           return;
         }
 
-        this.scrollToIndex(state.index, {
+        this.scrollToSlot(slot, {
           duration: this.galleryRef.scrollDuration()
         });
       });
     });
   }
 
-  async scrollToIndex(index: number, options: { duration: number }): Promise<void> {
-    const el: HTMLElement = this.galleryRef.renderedItems()[index]?.nativeElement;
+  async scrollToSlot(slot: number, options: { duration: number }): Promise<void> {
+    // An instant jump would be snapped back to a rendered item, so the target slot is rendered first
+    const strategy: GallerySlotStrategy | null = this.galleryRef.slotStrategy();
+    if (!options.duration && strategy && !this.galleryRef.getSlotItem(slot)) {
+      strategy.reveal(slot);
+      afterNextRender({ write: () => this.scrollToSlotElement(slot, options) }, { injector: this.injector });
+      return;
+    }
+    return this.scrollToSlotElement(slot, options);
+  }
+
+  private async scrollToSlotElement(slot: number, options: { duration: number }): Promise<void> {
+    const el: ScrollTarget | undefined = this.getScrollTarget(slot);
     if (!el) return;
 
     // Cancel any existing scroll immediately
@@ -92,10 +109,32 @@ export class SmoothScroll {
     } finally {
       // Only set idle if no other scroll task has started since
       if (taskId === this.scrollTaskCount) {
+        // Render the target before scroll-snap is re-enabled, otherwise it snaps to the nearest rendered item
+        const strategy: GallerySlotStrategy | null = this.galleryRef.slotStrategy();
+        if (strategy && !this.galleryRef.getSlotItem(slot)) {
+          strategy.reveal(slot);
+        }
         this.slider.scrolling.set(false);
         this.activeManager = null;
+        if (strategy) {
+          afterNextRender({ write: () => this.realign(slot, taskId) }, { injector: this.injector });
+        }
       }
     }
+  }
+
+  /** WebKit may re-snap to another rendered item once scroll-snap is re-enabled, it is moved back to the target */
+  private realign(slot: number, taskId: number): void {
+    if (taskId !== this.scrollTaskCount || this.slider.status() !== 'idle') return;
+    const target: SliderItem | undefined = this.galleryRef.getSlotItem(slot);
+    if (!target) return;
+    const snapAlign: GallerySnapAlign = this.galleryRef.snapAlign();
+    new SmoothScrollManager(this.nativeElement, this.dir.valueSignal(), this.galleryRef.scrollEase()).scrollToElement(target.nativeElement, {
+      duration: 0,
+      start: snapAlign === 'start' ? 0 : undefined,
+      end: snapAlign === 'end' ? 0 : undefined,
+      center: snapAlign === 'center'
+    });
   }
 
   stop(): void {
@@ -104,4 +143,27 @@ export class SmoothScroll {
       this.activeManager = null;
     }
   }
+
+  private getScrollTarget(slot: number): ScrollTarget | undefined {
+    const target: SliderItem | undefined = this.galleryRef.getSlotItem(slot);
+    if (target) return target.nativeElement;
+
+    // A slot outside the virtual window is not rendered, all slots share the same size so it is placed from a rendered one
+    const reference: SliderItem | undefined = this.galleryRef.getSlotItem(this.galleryRef.anchorSlot()) ?? this.galleryRef.renderedItems()[0];
+    if (!reference) return undefined;
+
+    const el: HTMLElement = reference.nativeElement;
+    const isHorizontal: boolean = this.galleryRef.orientation() === 'horizontal';
+    const rect: DOMRect = el.getBoundingClientRect();
+    const distance: number = (slot - reference.slot()) * ((isHorizontal ? rect.width : rect.height) + this.galleryRef.gap());
+    const direction: number = isHorizontal && this.dir.valueSignal() === 'rtl' ? -1 : 1;
+    return {
+      offsetLeft: el.offsetLeft + (isHorizontal ? distance * direction : 0),
+      offsetTop: el.offsetTop + (isHorizontal ? 0 : distance),
+      offsetWidth: el.offsetWidth,
+      offsetHeight: el.offsetHeight
+    };
+  }
 }
+
+type ScrollTarget = Pick<HTMLElement, 'offsetLeft' | 'offsetTop' | 'offsetWidth' | 'offsetHeight'>;

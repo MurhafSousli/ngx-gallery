@@ -187,7 +187,7 @@ describe('Mouse slider directive', () => {
         clientX: orientation === 'horizontal' ? up : 150,
         clientY: orientation === 'vertical' ? up : 150,
       }));
-      expect(goToSpy).toHaveBeenCalledWith({ index: expectedIndex, behavior: 'smooth' });
+      expect(goToSpy).toHaveBeenCalledWith({ index: expectedIndex, slot: expectedIndex, behavior: 'smooth' });
 
       // Wait until IntersectionObserver detect it
       await vi.waitFor(() => {
