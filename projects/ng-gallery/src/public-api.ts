@@ -14,6 +14,7 @@ export * from './lib/autoplay/gallery-autoplay-ui';
 export * from './lib/auto-height/auto-height';
 export * from './lib/infinite-scroll/infinite-scroll';
 export * from './lib/virtual-scroll/virtual-scroll';
+export * from './lib/load-more/load-more';
 export * from './lib/models/item.model';
 export * from './lib/models/config.model';
 export * from './lib/models/gallery.token';

@@ -1,0 +1,73 @@
+import { Meta, ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as LoadMoreStories from './LoadMore.stories';
+
+<Meta title="Addons/Load More" of={LoadMoreStories}/>
+
+# Load More (Pagination)
+
+Loads the items page by page, e.g. from an API: the gallery starts with the first page, and the `loadMore` event asks for the next one when the user gets close to the last item.
+
+### Behavior
+
+* `loadMore` is emitted when the last visible item is within `loadMoreThreshold` items of the end, with the current items count, which is the offset of the next page.
+* It is emitted once per items count, so no request is repeated while the user stays near the end. Append the next page to `items` to continue.
+* It is emitted again right away when the appended page does not move the end away (e.g. a small page), and when the user leaves the end and comes back, which retries a failed request.
+* Appending items keeps the scroll position.
+* Set `loadMoreDisabled` once the last page is loaded.
+* It works with [virtual scroll](?path=/docs/addons-virtual-scroll--docs) to handle a large amount of items. It is never emitted with [infinite scroll](?path=/docs/addons-infinite-scroll--docs), which has no end.
+* The directive is standalone and not part of `GalleryModule`, so it is tree-shaken when unused.
+
+### Quick Start
+
+```ts
+import { Gallery, GalleryLoadMore, GalleryItemData } from 'ng-gallery';
+
+@Component({
+  imports: [Gallery, GalleryLoadMore],
+  template: `
+    <gallery [items]="items()"
+             [loadMoreDisabled]="lastPageLoaded()"
+             (loadMore)="loadPage($event)">
+      <img *galleryItemDef="let item" galleryImage [src]="item.src"/>
+    </gallery>
+  `
+})
+export class PhotosComponent {
+  private readonly api = inject(PhotosApi);
+
+  readonly items = signal<GalleryItemData[]>([]);
+  readonly lastPageLoaded = signal(false);
+
+  constructor() {
+    this.loadPage(0);
+  }
+
+  async loadPage(offset: number): Promise<void> {
+    const page: GalleryItemData[] = await this.api.getPhotos({ offset, limit: 20 });
+    this.items.update(items => [...items, ...page]);
+    this.lastPageLoaded.set(page.length < 20);
+  }
+}
+```
+
+<Canvas of={LoadMoreStories.LoadMore}/>
+
+### Multiple items per view
+
+<Canvas of={LoadMoreStories.MultipleItemsPerView}/>
+
+### Vertical
+
+<Canvas of={LoadMoreStories.Vertical}/>
+
+### With virtual scroll
+
+<Canvas of={LoadMoreStories.WithVirtualScroll}/>
+
+### All pages loaded
+
+<Canvas of={LoadMoreStories.AllPagesLoaded}/>
+
+## API
+
+<ArgTypes of={LoadMoreStories.LoadMore}/>

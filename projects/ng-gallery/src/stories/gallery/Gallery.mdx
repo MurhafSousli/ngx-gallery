@@ -32,6 +32,20 @@ with the scrolling duration determined by the `slidingDuration`.
 [//]: # (<Canvas of={GalleryStories.SliderBehaviorExample}/>)
 
 
+### Programmatic navigation
+
+`goTo()`, `next()` and `prev()` return a promise that resolves when the scroll is completed, or when it is interrupted (by another navigation or by dragging).
+
+```ts
+const gallery = viewChild.required(Gallery);
+
+async showLast(): Promise<void> {
+  await this.gallery().goTo({ index: this.gallery().itemsCount() - 1 });
+  // The scroll is completed
+}
+```
+
+
 ### Layout
 
 For layout configuration, see the [Layout](/docs/documentations-layout--docs) section.

@@ -13,6 +13,7 @@ import {
   InputSignal,
   WritableSignal,
   InjectionToken,
+  DestroyRef,
   InputSignalWithTransform
 } from '@angular/core';
 import { outputFromObservable, toObservable } from '@angular/core/rxjs-interop';
@@ -255,6 +256,12 @@ export abstract class GalleryRef {
 
   protected abstract navigationSource: WritableSignal<NavigationTarget>;
 
+  private readonly pendingNavigations: PendingNavigation[] = [];
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.settleNavigation(null));
+  }
+
   /** @internal */
   get navigationState(): Signal<NavigationTarget> {
     return this.navigationSource.asReadonly();
@@ -485,32 +492,47 @@ export abstract class GalleryRef {
   });
 
   /**
-   * Navigate to a slide by index
+   * Navigate to a slide by index.
+   * Resolves when the scroll is completed, or interrupted (e.g. by another navigation or by dragging).
    */
-  goTo({ index, behavior, source, slot }: NavigationTarget): void {
+  goTo({ index, behavior, source, slot }: NavigationTarget): Promise<void> {
     if (index < 0 || index >= this.itemsCount()) {
       console.error(`[NgGallery]: Unable to set the active item because the given index (${ index }) is outside the items range!`);
-      return;
+      return Promise.resolve();
     }
-    this.navigationSource.set({
+    const target: NavigationTarget = {
       index,
       behavior: behavior || this.scrollBehavior(),
       source: source || 'api',
       ...(slot !== undefined && this.isCyclic() ? { slot } : {})
-    });
-  }
-
-  private goToSlot(slot: number, behavior: ScrollBehavior | undefined): void {
-    this.goTo({ index: this.slotToIndex(slot), slot, behavior, source: 'nav' });
+    };
+    const done: Promise<void> = new Promise<void>((resolve: () => void) => this.pendingNavigations.push({ target, resolve }));
+    this.navigationSource.set(target);
+    return done;
   }
 
   /**
-   * Navigate to the next item
+   * @internal
+   * Resolves the navigation of the target and the ones it replaced.
+   * An unknown target (e.g. a native scroll sync) replaced all of them.
    */
-  next({ loop = this.loop(), steps = this.steps(), behavior }: NavigationShift = {}): void {
+  settleNavigation(target: NavigationTarget | null): void {
+    const index: number = this.pendingNavigations.findIndex((pending: PendingNavigation) => pending.target === target);
+    const settled: PendingNavigation[] = this.pendingNavigations.splice(0, index === -1 ? this.pendingNavigations.length : index + 1);
+    settled.forEach((pending: PendingNavigation) => pending.resolve());
+  }
+
+  private goToSlot(slot: number, behavior: ScrollBehavior | undefined): Promise<void> {
+    return this.goTo({ index: this.slotToIndex(slot), slot, behavior, source: 'nav' });
+  }
+
+  /**
+   * Navigate to the next item, resolves when the scroll is completed or interrupted
+   */
+  next({ loop = this.loop(), steps = this.steps(), behavior }: NavigationShift = {}): Promise<void> {
     if (!this.hasVisibleItems()) {
       console.error('[NgGallery]: Unable to navigate because there is no items!');
-      return;
+      return Promise.resolve();
     }
 
     // Compute the intended target slot for the navigation action
@@ -532,20 +554,19 @@ export abstract class GalleryRef {
 
     // If we can't move forward and loop is enabled, wrap to the first item
     if (!this.hasNext() && loop) {
-      this.goTo({ index: this.firstItemIndex(), behavior, source: 'nav' });
-      return;
+      return this.goTo({ index: this.firstItemIndex(), behavior, source: 'nav' });
     }
 
-    this.goToSlot(targetSlot, behavior);
+    return this.goToSlot(targetSlot, behavior);
   }
 
   /**
-   * Navigate to the previous item
+   * Navigate to the previous item, resolves when the scroll is completed or interrupted
    */
-  prev({ loop = this.loop(), steps = this.steps(), behavior }: NavigationShift = {}): void {
+  prev({ loop = this.loop(), steps = this.steps(), behavior }: NavigationShift = {}): Promise<void> {
     if (!this.hasVisibleItems()) {
       console.error('[NgGallery]: Unable to navigate because there is no items!');
-      return;
+      return Promise.resolve();
     }
 
     // Compute the intended target slot for the navigation action
@@ -566,11 +587,10 @@ export abstract class GalleryRef {
 
     // If we can't move backward and loop is enabled, wrap to the last item
     if (!this.hasPrev() && loop) {
-      this.goTo({ index: this.lastItemIndex(), behavior, source: 'nav' });
-      return;
+      return this.goTo({ index: this.lastItemIndex(), behavior, source: 'nav' });
     }
 
-    this.goToSlot(targetSlot, behavior);
+    return this.goToSlot(targetSlot, behavior);
   }
 
   /** Returns the slot of the page target */
@@ -634,6 +654,11 @@ export abstract class GalleryRef {
     // Default to 'start' alignment
     return ctx.isForward ? ctx.targetIndex : lastFitIndex;
   }
+}
+
+interface PendingNavigation {
+  target: NavigationTarget;
+  resolve: () => void;
 }
 
 interface PageCalculationContext {
