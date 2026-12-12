@@ -17,8 +17,23 @@ const TRACK_SLOTS: number = 2000;
 
 /**
  * Lets the gallery scroll endlessly in both directions.
- * It is built on virtual scroll: the track is made of repeating slots and only the ones near the viewport are rendered.
  * Items must share the same size, which is the case unless `itemSize` is set to `auto`.
+ *
+ * ## How it works
+ * It is a virtual scroll (see `VirtualScrollBase`) over a long track that repeats the items, e.g. 5 items:
+ *
+ * ```
+ *   slot:   0 1 2 3 4 5 6 7 8 9 ... 1000 1001 ... 1999
+ *   index:  0 1 2 3 4 0 1 2 3 4 ...    0    1 ...    4
+ *                                       ^ home slot
+ * ```
+ *
+ * - The track has about `TRACK_SLOTS` slots (a multiple of the items count), only the window near the viewport is rendered.
+ * - The gallery starts at the home slot, in the middle of the track, so both ends are hundreds of items away.
+ * - Navigation targets the nearest slot of an index (`GalleryRef.indexToSlot`), so `next` on the last item
+ *   moves forward to the next copy of the first item, instead of jumping back.
+ * - When the active slot gets within the first or last quarter of the track while idle, `recenter()` moves the window
+ *   by whole cycles back to the middle, which renders the same items, and restores the scroll position.
  */
 @Directive({
   selector: 'gallery[infiniteScroll]'

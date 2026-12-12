@@ -29,10 +29,35 @@ interface WindowSource {
 const MIN_BUFFER: number = 1000;
 
 /**
- * Renders only the track slots near the viewport, the unrendered slots are kept as track padding.
- * Since the padding replaces the removed items exactly, the scroll position never needs to be corrected,
- * which keeps native scrolling (momentum, scroll-snap) untouched.
- * The rendered window follows the scroll using an IntersectionObserver with a buffer of at least one viewport on each side.
+ * Base of the scroll addons (virtual scroll and infinite scroll).
+ *
+ * ## Slots
+ * The track is made of `total` fixed-size slots, an item is rendered in each slot (`slot % itemsCount` is its index).
+ * Virtual scroll has one slot per item, infinite scroll repeats the items over many slots.
+ *
+ * ## Window
+ * Only the slots in the window `[start, end)` are rendered, the others are replaced by an equal track padding
+ * (`--_slider-slots-before` / `--_slider-slots-after` x slot size, see `slider.scss`):
+ *
+ * ```
+ *   slot:   0        start-1 | start          end-1 | end      total-1
+ *          [ padding before  ][ rendered items      ][ padding after  ]
+ *                       <---- buffer ---[ viewport ]--- buffer ---->
+ * ```
+ *
+ * The track keeps the same size and every rendered item keeps its position, so moving the window
+ * never changes the scroll offset, native scrolling (momentum, touch, scroll-snap) is left untouched.
+ *
+ * ## Following the scroll
+ * 1. After each render, an IntersectionObserver watches the rendered items, its root is the slider
+ *    extended by a buffer (one viewport, at least `MIN_BUFFER`) on each side.
+ * 2. When an item enters or leaves that area, its position and size tell which slots are inside the area
+ *    (all slots share the same size), that range becomes the new window.
+ * 3. The new observer created after the render re-measures the window, until it is stable.
+ *
+ * ## Navigation
+ * Programmatic navigation to an unrendered slot calls `reveal(slot)` to center the window on it first,
+ * otherwise an instant scroll into the padding would be snapped back to a rendered item.
  */
 @Directive()
 export abstract class VirtualScrollBase {
@@ -149,7 +174,6 @@ export abstract class VirtualScrollBase {
    * which now belongs to another item. Restoring a visible item's position undoes it (no-op in other browsers).
    */
   private setWindowInPlace(next: SlotWindow, isHorizontal: boolean): void {
-    console.log('setWindowInPlace called with next window:', next);
     const current: SlotWindow = untracked(this.window);
     const slot: number = Math.floor((Math.max(current.start, next.start) + Math.min(current.end, next.end) - 1) / 2);
     const reference: HTMLElement | undefined = slot >= next.start && slot < next.end
