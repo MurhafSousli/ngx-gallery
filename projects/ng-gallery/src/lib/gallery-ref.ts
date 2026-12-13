@@ -378,18 +378,10 @@ export abstract class GalleryRef {
   });
 
   /**
-   * Returns the visible entry of the given slot
+   * Whether the item at the given slot fits in the viewport
    */
-  private getVisibleEntry(slot: number | null): IntersectionObserverEntry | null {
-    if (slot === null) return null;
-    return this.intersectionSensor().visibleEntries()[String(slot)] ?? null;
-  }
-
-  /**
-   * Validates if the item at the given index is fully visible (100% intersection)
-   */
-  private isFullyVisible(entry: IntersectionObserverEntry | null): boolean {
-    return !!entry && entry.intersectionRatio >= 0.999;
+  private isFullyVisible(slot: number): boolean {
+    return this.intersectionSensor().fullyVisibleSlots().includes(slot);
   }
 
   /**
@@ -439,7 +431,7 @@ export abstract class GalleryRef {
   }
 
   private getFullyVisibleSlots(): number[] {
-    return this.visibleSlots().filter((slot: number) => this.isFullyVisible(this.getVisibleEntry(slot)));
+    return this.intersectionSensor().fullyVisibleSlots();
   }
 
   /**
@@ -457,8 +449,7 @@ export abstract class GalleryRef {
       return !!this.slotWindow() && this.anchorSlot() < lastSlot;
     }
 
-    const lastVisibleEntry: IntersectionObserverEntry | null = this.getVisibleEntry(lastVisibleSlot);
-    return !this.isFullyVisible(lastVisibleEntry) || lastVisibleSlot < lastSlot;
+    return !this.isFullyVisible(lastVisibleSlot) || lastVisibleSlot < lastSlot;
   });
 
   /**
@@ -474,8 +465,7 @@ export abstract class GalleryRef {
       return !!this.slotWindow() && this.anchorSlot() > 0;
     }
 
-    const firstVisibleEntry: IntersectionObserverEntry | null = this.getVisibleEntry(firstVisibleSlot);
-    return !this.isFullyVisible(firstVisibleEntry) || firstVisibleSlot > 0;
+    return !this.isFullyVisible(firstVisibleSlot) || firstVisibleSlot > 0;
   });
 
   /**

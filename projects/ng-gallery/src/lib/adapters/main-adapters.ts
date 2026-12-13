@@ -6,6 +6,8 @@ export class HorizontalAdapter extends SliderAdapter {
 
   readonly startProperty: 'left' | 'top' = 'left';
 
+  readonly endProperty: 'right' | 'bottom' = 'right';
+
   readonly sizeProperty: 'width' | 'height' = 'width';
 
   readonly offsetSize: 'offsetWidth' | 'offsetHeight' = 'offsetWidth';
@@ -42,6 +44,8 @@ export class HorizontalAdapter extends SliderAdapter {
 export class VerticalAdapter extends SliderAdapter {
 
   readonly startProperty: 'left' | 'top' = 'top';
+
+  readonly endProperty: 'right' | 'bottom' = 'bottom';
 
   readonly scrollSnapType: string = 'block mandatory';
 

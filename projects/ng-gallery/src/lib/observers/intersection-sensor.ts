@@ -202,6 +202,31 @@ export class IntersectionSensor implements IntersectionSensorContext {
   );
 
   /**
+   * Sorted slots of the visible items that fit in the viewport, measured when visibility, scroll end or layout changes.
+   * Not derived from intersection ratios: Chrome pixel-snaps the observed target position,
+   * so a fitting item with a fractional position can report a ratio below 1.
+   */
+  readonly fullyVisibleSlots: Signal<number[]> = computed(() => {
+    const entries: [string, IntersectionObserverEntry][] = Object.entries(this.visibleEntries());
+    this.scrollEndTrigger();
+    this.slider.status();
+    this.resizeSensor.viewportSize();
+    this.resizeSensor.contentSize();
+    if (!entries.length) return [];
+
+    const { startProperty, endProperty } = this.slider.adapter();
+    const root: DOMRect = this.nativeElement.getBoundingClientRect();
+    return entries
+      .filter(([, entry]: [string, IntersectionObserverEntry]) => {
+        const rect: DOMRect = entry.target.getBoundingClientRect();
+        // Scroll offsets are whole pixels while item positions are fractional, so a resting item can be clipped by a sub-pixel
+        return rect[startProperty] > root[startProperty] - 1 && rect[endProperty] < root[endProperty] + 1;
+      })
+      .map(([slot]: [string, IntersectionObserverEntry]) => Number(slot))
+      .sort((a: number, b: number) => a - b);
+  });
+
+  /**
    * The stableIndex is derived through a three-stage logic:
    * 1. Initial Hydration: Set anchorIndex on the first active item render.
    * 2. Movement Lock: Remains frozen during active dragging/scrolling.

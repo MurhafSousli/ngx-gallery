@@ -4,6 +4,8 @@ export abstract class SliderAdapter {
 
   readonly abstract startProperty: 'left' | 'top';
 
+  readonly abstract endProperty: 'right' | 'bottom';
+
   abstract readonly sizeProperty: 'width' | 'height';
 
   abstract readonly offsetSize: 'offsetWidth' | 'offsetHeight';

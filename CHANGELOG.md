@@ -1,5 +1,12 @@
 # Changelog
 
+## 13.0.0-next.4
+
+- feat(gallery): Add a virtual scroll directive.
+- feat(gallery): Add an infinite scroll directive.
+- feat(gallery): Add native scroll engine as default and refactor the existing animtion scroll engine.
+- feat(gallery): Add load more directive for pagination.
+
 ## 13.0.0-next.3
 
 - Upgrade to Angular 22.3.0
