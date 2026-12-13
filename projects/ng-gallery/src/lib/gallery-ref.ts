@@ -441,7 +441,8 @@ export abstract class GalleryRef {
   readonly hasNext: Signal<boolean> = computed(() => {
     const lastSlot: number = this.slotsCount() - 1;
     if (this.forceSnap()) {
-      return this.activeSlot() < lastSlot;
+      // The live anchor, the stable active slot only updates once the scroll ends
+      return this.anchorSlot() < lastSlot;
     }
     const lastVisibleSlot: number | undefined = this.lastVisibleSlot();
     if (lastVisibleSlot === undefined) {
@@ -458,7 +459,7 @@ export abstract class GalleryRef {
    */
   readonly hasPrev: Signal<boolean> = computed(() => {
     if (this.forceSnap()) {
-      return this.activeSlot() > 0;
+      return this.anchorSlot() > 0;
     }
     const firstVisibleSlot: number | undefined = this.firstVisibleSlot();
     if (firstVisibleSlot === undefined) {

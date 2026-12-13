@@ -145,10 +145,14 @@ describe('Navigation', () => {
 
       gallery.goTo({ index: gallery.itemsCount() - 1 });
       const slider: HTMLElement = fixture.nativeElement.querySelector('g-slider');
-      await vi.waitFor(() => expect(slider.scrollLeft).toBe(slider.scrollWidth - slider.clientWidth));
+      // scrollWidth is rounded while scrollLeft keeps device pixels, e.g. 286.5 on a 2x display
+      await vi.waitFor(() => expect(Math.abs(slider.scrollLeft - (slider.scrollWidth - slider.clientWidth))).toBeLessThan(1));
 
       const lastItem: Element = slider.querySelector(`[gallerySlot="${ gallery.itemsCount() - 1 }"]`);
-      expect(lastItem.getBoundingClientRect().right).toBeGreaterThan(slider.getBoundingClientRect().right);
+      // A 2x display scrolls by half pixels, so the item fits there
+      if (devicePixelRatio === 1) {
+        expect(lastItem.getBoundingClientRect().right).toBeGreaterThan(slider.getBoundingClientRect().right);
+      }
       await vi.waitFor(() => expect(gallery.hasNext()).toBe(false));
     });
 
