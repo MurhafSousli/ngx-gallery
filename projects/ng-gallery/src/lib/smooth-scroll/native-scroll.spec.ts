@@ -58,6 +58,32 @@ describe('NativeScrollEngine', () => {
     expect(el.scrollLeft).toBe(300);
   });
 
+  it('should reach the position when replaced by a scroll to the same position', async () => {
+    const first: Promise<boolean> = engine.scrollTo({ left: 1600, top: 0 });
+    await vi.waitUntil(() => el.scrollLeft > 0);
+    const second: Promise<boolean> = engine.scrollTo({ left: 1600, top: 0 });
+
+    expect(await first).toBe(false);
+    expect(await second).toBe(true);
+    expect(el.scrollLeft).toBe(1600);
+  });
+
+  it('should stop the replaced scroll when the new position is already reached', async () => {
+    const first: Promise<boolean> = engine.scrollTo({ left: 1600, top: 0 });
+    await vi.waitUntil(() => el.scrollLeft > 0);
+    const position: number = el.scrollLeft;
+
+    expect(await engine.scrollTo({ left: position, top: 0 })).toBe(true);
+    expect(await first).toBe(false);
+    await nextFrame();
+    await nextFrame();
+    const settled: number = el.scrollLeft;
+    await nextFrame();
+    await nextFrame();
+    expect(el.scrollLeft).toBe(settled);
+    expect(settled).toBeLessThan(1600);
+  });
+
   it('should resolve false when the scroll ends elsewhere, e.g. interrupted by the user', async () => {
     const done: Promise<boolean> = engine.scrollTo({ left: 1600, top: 0 });
     await vi.waitUntil(() => el.scrollLeft > 0);

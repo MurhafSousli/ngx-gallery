@@ -132,6 +132,44 @@ describe('GalleryVirtualScroll', () => {
     expect(gallery.hasPrev()).toBe(true);
   });
 
+  describe('smooth navigation outside the window', () => {
+    let scrollSpy: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(async () => {
+      await vi.waitUntil(() => gallery.hasVisibleItems());
+      scrollSpy = vi.spyOn(sliderEl, 'scrollTo');
+    });
+
+    it('should jump to one viewport before the target, then scroll smoothly', async () => {
+      expect(await gallery.goTo({ index: 80, behavior: 'smooth' })).toBe(true);
+      expect(gallery.activeIndex()).toBe(80);
+      expect(scrollSpy.mock.calls.slice(0, 2)).toEqual([
+        [{ left: 79 * 400, top: 0, behavior: 'instant' }],
+        [{ left: 80 * 400, top: 0, behavior: 'smooth' }]
+      ]);
+    });
+
+    it('should jump to one viewport after the target when navigating backward', async () => {
+      await gallery.goTo({ index: 80 });
+      scrollSpy.mockClear();
+
+      expect(await gallery.goTo({ index: 0, behavior: 'smooth' })).toBe(true);
+      expect(gallery.activeIndex()).toBe(0);
+      expect(scrollSpy.mock.calls.slice(0, 2)).toEqual([
+        [{ left: 400, top: 0, behavior: 'instant' }],
+        [{ left: 0, top: 0, behavior: 'smooth' }]
+      ]);
+    });
+
+    it('should resolve false when replaced during the jump', async () => {
+      sliderEl.addEventListener('scroll', () => gallery.goTo({ index: 1 }), { once: true });
+
+      expect(await gallery.goTo({ index: 80, behavior: 'smooth' })).toBe(false);
+      await vi.waitFor(() => expect(gallery.activeIndex()).toBe(1));
+      expect(scrollSpy).toHaveBeenCalledWith({ left: 79 * 400, top: 0, behavior: 'instant' });
+    });
+  });
+
   /** Mimics a momentum scroll, scroll-snap would pull an instant jump into the unrendered padding back to a rendered item */
   async function nativeScroll(options: ScrollToOptions): Promise<void> {
     await vi.waitUntil(() => gallery.hasVisibleItems());

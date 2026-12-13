@@ -16,10 +16,16 @@ export class NativeScrollEngine implements GalleryScrollEngine {
   }
 
   scrollTo(position: ScrollPosition): Promise<boolean> {
-    this.stop();
+    // The browser replaces an ongoing smooth scroll by itself. Cancelling it with a jump first would fire a `scrollend`
+    // that ends the new scroll, and a smooth scroll to the same target right after the jump is ignored
+    const replacing: boolean = !!this.settle;
+    this.settle?.(false);
 
-    // No scroll happens, so no `scrollend` would be fired
-    if (isScrolledTo(this.el, position)) return Promise.resolve(true);
+    if (isScrolledTo(this.el, position)) {
+      // Stops the replaced scroll here, no scroll happens so no `scrollend` would be fired
+      if (replacing) jumpTo(this.el, position);
+      return Promise.resolve(true);
+    }
 
     return new Promise<boolean>((resolve: (reached: boolean) => void) => {
       let timeout: ReturnType<typeof setTimeout>;

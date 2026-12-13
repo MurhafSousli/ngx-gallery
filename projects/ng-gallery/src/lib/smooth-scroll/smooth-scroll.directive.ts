@@ -2,7 +2,7 @@ import { Directive, inject, effect, untracked, afterNextRender, afterRenderEffec
 import { Directionality } from '@angular/cdk/bidi';
 import { GalleryRef } from '../gallery-ref';
 import { NativeScrollEngine } from './native-scroll';
-import { getAlignedScrollPosition, jumpTo } from './scroll-position';
+import { getAlignedScrollPosition, isScrolledTo, jumpTo } from './scroll-position';
 import {
   ScrollTarget,
   ScrollPosition,
@@ -40,6 +40,8 @@ export class SmoothScroll {
     .createScrollEngine(this.nativeElement);
 
   private scrollTaskCount: number = 0;
+
+  private revealCount: number = 0;
 
   constructor() {
     // The normal effect doesn't work with the initial index, because it runs before the right conditions are met
@@ -87,14 +89,23 @@ export class SmoothScroll {
   scrollToSlot(slot: number, behavior: ScrollBehavior = this.galleryRef.scrollBehavior()): Promise<boolean> {
     const smooth: boolean = behavior === 'smooth';
 
-    // An instant jump would be snapped back to a rendered item, so the target slot is rendered first
+    // An unrendered slot is rendered first: an instant jump would be snapped back to a rendered item,
+    // and a smooth scroll would pass over unrendered slots faster than they are rendered
     const strategy: GallerySlotStrategy | null = this.galleryRef.slotStrategy();
-    if (!smooth && strategy && !this.galleryRef.getSlotItem(slot)) {
+    if (strategy && !this.galleryRef.getSlotItem(slot)) {
+      const requestId: number = ++this.revealCount;
       strategy.reveal(slot);
-      return new Promise<boolean>((resolve: (value: Promise<boolean>) => void) => {
-        afterNextRender({ write: () => resolve(this.scrollToSlotElement(slot, smooth)) }, { injector: this.injector });
+      return new Promise<boolean>((resolve: (value: boolean | Promise<boolean>) => void) => {
+        afterNextRender({
+          write: () => {
+            if (requestId !== this.revealCount) return resolve(false);
+            const ready: Promise<void> = smooth ? this.jumpNear(slot) : Promise.resolve();
+            resolve(ready.then(() => requestId === this.revealCount && this.scrollToSlotElement(slot, smooth)));
+          }
+        }, { injector: this.injector });
       });
     }
+    this.revealCount++;
     return this.scrollToSlotElement(slot, smooth);
   }
 
@@ -142,6 +153,29 @@ export class SmoothScroll {
     this.engine.stop();
     jumpTo(this.nativeElement, position);
     return Promise.resolve(true);
+  }
+
+  /** Jumps to one viewport before the slot, so only the last viewport is scrolled smoothly */
+  private jumpNear(slot: number): Promise<void> {
+    const target: SliderItem | undefined = this.galleryRef.getSlotItem(slot);
+    if (!target) return Promise.resolve();
+    const { scrollLeft, scrollTop, clientWidth, clientHeight } = this.nativeElement;
+    const { left, top } = this.getAlignedPosition(target.nativeElement);
+    const near = (from: number, to: number, size: number): number => {
+      return Math.abs(to - from) > size ? to - Math.sign(to - from) * size : from;
+    };
+    const position: ScrollPosition = { left: near(scrollLeft, left, clientWidth), top: near(scrollTop, top, clientHeight) };
+    this.engine.stop();
+    if (isScrolledTo(this.nativeElement, position)) return Promise.resolve();
+
+    // Otherwise the jump is synced as a user scroll, which replaces the navigation
+    this.slider.scrolling.set(true);
+    jumpTo(this.nativeElement, position);
+    if (!('onscrollend' in HTMLElement.prototype)) return Promise.resolve();
+    // The jump fires a `scrollend` too, it would end the smooth scroll that follows
+    return new Promise<void>((resolve: () => void) => {
+      this.nativeElement.addEventListener('scrollend', () => resolve(), { once: true });
+    });
   }
 
   /** WebKit may re-snap to another rendered item once scroll-snap is re-enabled, it is moved back to the target */
