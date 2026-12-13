@@ -42,6 +42,7 @@ export const defaultOptions: GalleryOptions = {
   thumbPosition: 'bottom',
   thumbScrollBehavior: 'smooth',
   navOutside: false,
+  navAutoHide: false,
   counterText: (active: string, total: string) => {
     return `${ active } / ${ total }`;
   },

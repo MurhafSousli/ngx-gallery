@@ -33,6 +33,17 @@ If you prefer to keep them visible but in a `disabled` state (to prevent layout 
 > **Note:** If the gallery has the loop attribute enabled, buttons will always stay active and visible,
 as there are no boundaries.
 
+#### Auto Hide
+
+Add the `autoHide` attribute to show the buttons only while the gallery is hovered or has keyboard focus.
+On devices without hover support (e.g. touch screens), the buttons always stay visible.
+
+```html
+<gallery-nav autoHide/>
+```
+
+The fade transition can be customized with the `--g-nav-auto-hide-transition` CSS variable.
+
 ### Basic Navigation Example
 
 <Canvas of={GalleryNavStories.NavigationExample}/>
@@ -40,6 +51,10 @@ as there are no boundaries.
 ### Outside Navigation Example
 
 <Canvas of={GalleryNavStories.OutsideNavExample}/>
+
+### Auto Hide Navigation Example
+
+<Canvas of={GalleryNavStories.AutoHideNavExample}/>
 
 ## Customization
 

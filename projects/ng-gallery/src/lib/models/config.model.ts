@@ -71,6 +71,7 @@ export interface ThumbOptions {
 interface NavOptions {
   showNavDisabledButtons?: boolean;
   navOutside?: boolean;
+  navAutoHide?: boolean;
 }
 
 interface CounterOptions {

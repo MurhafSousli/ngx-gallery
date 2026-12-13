@@ -28,6 +28,17 @@
   }
 }
 
+@media (hover: hover) {
+  :host(.g-nav-auto-hide) .g-nav-container {
+    opacity: 0;
+    transition: opacity var(--g-nav-auto-hide-transition, 0.2s ease);
+  }
+
+  :host-context(gallery:is(:hover, :focus-within)) .g-nav-container {
+    opacity: 1;
+  }
+}
+
 .g-nav-next {
   transform: var(--_nav-next-transform);
 }

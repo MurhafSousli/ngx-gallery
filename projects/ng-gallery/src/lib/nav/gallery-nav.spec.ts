@@ -24,7 +24,8 @@ import { img1, img2, img3 } from '../tests/test-images';
       <div *galleryItemDef="let item"></div>
 
       <gallery-nav [showDisabledButtons]="showDisabledButtons()"
-                   [outside]="outside()"/>
+                   [outside]="outside()"
+                   [autoHide]="autoHide()"/>
     </gallery>
   `
 })
@@ -43,6 +44,7 @@ export class TestComponent {
   orientation: WritableSignal<GalleryOrientation> = signal('horizontal');
   loop: WritableSignal<boolean> = signal(false);
   outside: WritableSignal<boolean> = signal(false);
+  autoHide: WritableSignal<boolean> = signal(false);
 
   gallery: Signal<Gallery> = viewChild(Gallery);
 }
@@ -70,6 +72,13 @@ describe('Gallery nav component', () => {
 
   it('should create gallery-nav component', () => {
     expect(navComponent).toBeDefined();
+  });
+
+  it('should toggle the auto hide class', () => {
+    expect(navElement).not.toHaveClass('g-nav-auto-hide');
+    component.autoHide.set(true);
+    fixture.detectChanges();
+    expect(navElement).toHaveClass('g-nav-auto-hide');
   });
 
   it('should place inside', async () => {

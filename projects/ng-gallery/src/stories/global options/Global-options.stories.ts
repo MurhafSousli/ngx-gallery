@@ -126,6 +126,11 @@ const meta: Meta = {
       table: { category: 'Navigation', type: { summary: 'boolean' }, defaultValue: { summary: 'false' } },
       control: 'boolean'
     },
+    navAutoHide: {
+      description: 'Show navigation buttons only while the gallery is hovered or focused.',
+      table: { category: 'Navigation', type: { summary: 'boolean' }, defaultValue: { summary: 'false' } },
+      control: 'boolean'
+    },
     counterAlign: {
       description: 'Alignment of the counter text.',
       options: ['top', 'bottom'],
