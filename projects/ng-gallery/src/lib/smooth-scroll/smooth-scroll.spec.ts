@@ -17,7 +17,6 @@ import { Slider } from '../slider/slider';
              [items]="items"
              [gap]="0"
              [orientation]="orientation()"
-             scrollDuration="200"
              virtualScroll>
       <div *galleryItemDef="let item" style="width: 100%; height: 100%"></div>
     </gallery>
@@ -45,7 +44,7 @@ describe('Smooth scroll directive with virtual scroll', () => {
     await vi.waitUntil(() => gallery.hasVisibleItems());
     expect(gallery.getSlotItem(60)).toBeUndefined();
 
-    await gallery.goTo({ index: 60, behavior: 'smooth' });
+    expect(await gallery.goTo({ index: 60, behavior: 'smooth' })).toBe(true);
 
     expect(gallery.getSlotItem(60)).toBeTruthy();
     await vi.waitFor(() => expect(gallery.activeIndex()).toBe(60));
@@ -74,13 +73,13 @@ describe('Smooth scroll directive with virtual scroll', () => {
     });
 
     it('should not realign a scroll replaced before the next render', async () => {
-      const first: Promise<void> = smoothScroll.scrollToSlot(1, 'instant');
+      const first: Promise<boolean> = smoothScroll.scrollToSlot(1, 'instant');
       // Lets the first scroll complete and wait for the render, then replaces it
       await Promise.resolve();
       await Promise.resolve();
-      const second: Promise<void> = smoothScroll.scrollToSlot(2, 'instant');
+      const second: Promise<boolean> = smoothScroll.scrollToSlot(2, 'instant');
 
-      await Promise.all([first, second]);
+      expect(await Promise.all([first, second])).toEqual([false, true]);
       expect(gallery.slider().nativeElement.scrollLeft).toBe(800);
     });
   });
@@ -107,21 +106,27 @@ describe('Smooth scroll directive', () => {
     sliderElement = sliderComponent.nativeElement;
   });
 
+  function drag(): void {
+    sliderElement.dispatchEvent(new MouseEvent('mousedown', { clientX: 500, buttons: 1 }));
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 400, buttons: 1 }));
+  }
+
   async function testSmoothScrollTo(index: number, position: number, orientation: GalleryOrientation, dir: Direction = 'ltr'): Promise<void> {
     component.orientation.set(orientation);
     component.dir.set(dir);
     await vi.waitUntil(() => gallery.hasVisibleItems());
 
-    // Trigger index change
-    gallery.goTo({ index });
+    const scrollSpy = vi.spyOn(sliderElement, 'scrollTo');
+    const done: Promise<boolean> = gallery.goTo({ index });
     fixture.detectChanges();
     expect(sliderComponent.status()).toBe('scrolling');
+    // The default smooth scroll is native
+    expect(scrollSpy).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
 
-    await vi.waitFor(() => {
-      expect(gallery.activeIndex()).toBe(index);
-    });
+    expect(await done).toBe(true);
     expect(sliderComponent.status()).toBe('idle');
     expect(orientation === 'horizontal' ? sliderElement.scrollLeft : sliderElement.scrollTop).toBe(position);
+    await vi.waitFor(() => expect(gallery.activeIndex()).toBe(index));
   }
 
   it('should create [smoothScroll] directive', async () => {
@@ -131,19 +136,16 @@ describe('Smooth scroll directive', () => {
 
   it('should scroll instantly to target item on gallery index changes', async () => {
     await vi.waitUntil(() => gallery.hasVisibleItems());
-    // Trigger index change
     gallery.goTo({ index: 1, behavior: 'auto' });
     fixture.detectChanges();
 
-    // Verify the scrolling signal is set to true
     expect(sliderComponent.status()).toBe('scrolling');
 
     await vi.waitFor(() => {
       expect(gallery.activeIndex()).toBe(1);
     });
     expect(sliderComponent.status()).toBe('idle');
-    const scrollPosition: number = component.width();
-    expect(sliderElement.scrollLeft).toBe(scrollPosition);
+    expect(sliderElement.scrollLeft).toBe(component.width());
   });
 
   it('should scroll smoothly to target item on gallery index changes', async () => {
@@ -158,48 +160,34 @@ describe('Smooth scroll directive', () => {
     await testSmoothScrollTo(1, component.height(), 'vertical');
   });
 
-  it('should not set status signal to "idle" if another scroll is triggered before the first animation is done', async () => {
+  it('should not set status signal to "idle" if another scroll is triggered before the first one is done', async () => {
     await vi.waitUntil(() => gallery.hasVisibleItems());
 
-    // Trigger index change
-    gallery.goTo({ index: 1 });
+    gallery.goTo({ index: 4 });
     fixture.detectChanges();
-
-    // Verify status is set to scrolling
     expect(sliderComponent.status()).toBe('scrolling');
 
-    // Wait a bit but before the scroll animation ends
-    await afterTimeout(200);
-    // Trigger another scroll
+    await afterTimeout(50);
     gallery.goTo({ index: 2 });
     fixture.detectChanges();
-
-    // Verify status is still scrolling
     expect(sliderComponent.status()).toBe('scrolling');
 
     await vi.waitFor(() => {
       expect(gallery.activeIndex()).toBe(2);
     });
     expect(sliderComponent.status()).toBe('idle');
-    const scrollPosition: number = component.width() * 2;
-    expect(sliderElement.scrollLeft).toBe(scrollPosition);
+    expect(sliderElement.scrollLeft).toBe(component.width() * 2);
   });
-
 
   it('should cancel any ongoing scroll if user interrupted the scroll with sliding', async () => {
     await vi.waitUntil(() => gallery.hasVisibleItems());
 
-    // Trigger index change
-    gallery.goTo({ index: 1 });
+    gallery.goTo({ index: 4 });
     fixture.detectChanges();
-
     expect(sliderComponent.status()).toBe('scrolling');
 
-    // Wait a bit but before the scroll animation ends
-    await afterTimeout(200);
-
-    sliderElement.dispatchEvent(new MouseEvent('mousedown', { clientX: 500, buttons: 1 }));
-    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 400, buttons: 1 }));
+    await afterTimeout(50);
+    drag();
 
     fixture.detectChanges();
     expect(sliderComponent.status()).toBe('dragging');
@@ -210,85 +198,83 @@ describe('Smooth scroll directive', () => {
       await vi.waitUntil(() => gallery.hasVisibleItems());
     });
 
-    it('should resolve goTo() when the smooth scroll is completed', async () => {
-      await gallery.goTo({ index: 2 });
+    it('should resolve true when the smooth scroll reaches the item', async () => {
+      expect(await gallery.goTo({ index: 2 })).toBe(true);
       expect(sliderComponent.status()).toBe('idle');
       expect(sliderElement.scrollLeft).toBe(component.width() * 2);
     });
 
-    it('should resolve goTo() when the instant scroll is completed', async () => {
-      await gallery.goTo({ index: 3, behavior: 'instant' });
+    it('should resolve true when the instant scroll reaches the item', async () => {
+      expect(await gallery.goTo({ index: 3, behavior: 'instant' })).toBe(true);
       expect(sliderComponent.status()).toBe('idle');
       expect(sliderElement.scrollLeft).toBe(component.width() * 3);
     });
 
-    it('should resolve next() and prev() when the scroll is completed', async () => {
-      await gallery.next();
+    it('should resolve next() and prev() with true when the item is reached', async () => {
+      expect(await gallery.next()).toBe(true);
       expect(sliderElement.scrollLeft).toBe(component.width());
 
-      await gallery.prev();
+      expect(await gallery.prev()).toBe(true);
       expect(sliderElement.scrollLeft).toBe(0);
     });
 
-    it('should resolve a navigation replaced by another one', async () => {
-      const first: Promise<void> = gallery.goTo({ index: 1 });
-      await afterTimeout(100);
-      const second: Promise<void> = gallery.goTo({ index: 3 });
+    it('should resolve false for a navigation replaced by another one', async () => {
+      const first: Promise<boolean> = gallery.goTo({ index: 4 });
+      await afterTimeout(50);
+      const second: Promise<boolean> = gallery.goTo({ index: 1 });
 
-      await first;
+      expect(await first).toBe(false);
       expect(sliderComponent.status()).toBe('scrolling');
-      await second;
-      expect(sliderElement.scrollLeft).toBe(component.width() * 3);
+      expect(await second).toBe(true);
+      expect(sliderElement.scrollLeft).toBe(component.width());
     });
 
-    it('should resolve both navigations requested at once', async () => {
-      const first: Promise<void> = gallery.goTo({ index: 1 });
-      const second: Promise<void> = gallery.goTo({ index: 4 });
+    it('should resolve false for the navigations replaced before they started', async () => {
+      const first: Promise<boolean> = gallery.goTo({ index: 1 });
+      const second: Promise<boolean> = gallery.goTo({ index: 4 });
 
-      await Promise.all([first, second]);
+      expect(await Promise.all([first, second])).toEqual([false, true]);
       expect(sliderElement.scrollLeft).toBe(component.width() * 4);
     });
 
-    it('should resolve a navigation interrupted by dragging', async () => {
-      const done: Promise<void> = gallery.goTo({ index: 3 });
-      await afterTimeout(100);
+    it('should resolve false for a navigation interrupted by dragging', async () => {
+      const done: Promise<boolean> = gallery.goTo({ index: 4 });
+      await afterTimeout(50);
+      drag();
 
-      sliderElement.dispatchEvent(new MouseEvent('mousedown', { clientX: 500, buttons: 1 }));
-      document.dispatchEvent(new MouseEvent('mousemove', { clientX: 400, buttons: 1 }));
-
-      await done;
+      expect(await done).toBe(false);
       expect(sliderComponent.status()).toBe('dragging');
-      expect(sliderElement.scrollLeft).toBeLessThan(component.width() * 3);
+      expect(sliderElement.scrollLeft).toBeLessThan(component.width() * 4);
     });
 
-    it('should resolve immediately for an invalid index', async () => {
+    it('should resolve false for an invalid index', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => { /* empty */ });
-      await gallery.goTo({ index: 99 });
+      expect(await gallery.goTo({ index: 99 })).toBe(false);
       expect(sliderComponent.status()).toBe('idle');
     });
 
-    it('should resolve when the gallery is not scrollable', async () => {
+    it('should resolve true when the gallery is not scrollable', async () => {
       component.items.set([component.items()[0]]);
       await vi.waitUntil(() => gallery.itemsCount() === 1 && gallery.hasVisibleItems());
 
-      await gallery.goTo({ index: 0 });
+      expect(await gallery.goTo({ index: 0 })).toBe(true);
       expect(sliderComponent.status()).toBe('idle');
     });
 
-    it('should resolve next() and prev() when there are no items', async () => {
+    it('should resolve next() and prev() with false when there are no items', async () => {
       const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => { /* empty */ });
       component.items.set([]);
       await vi.waitUntil(() => !gallery.hasVisibleItems());
 
-      await gallery.next();
-      await gallery.prev();
+      expect(await gallery.next()).toBe(false);
+      expect(await gallery.prev()).toBe(false);
       expect(errorSpy).toHaveBeenCalledWith('[NgGallery]: Unable to navigate because there is no items!');
     });
 
-    it('should resolve the pending navigation when the gallery is destroyed', async () => {
-      const done: Promise<void> = gallery.goTo({ index: 3 });
+    it('should resolve false when the gallery is destroyed', async () => {
+      const done: Promise<boolean> = gallery.goTo({ index: 3 });
       fixture.destroy();
-      await done;
+      expect(await done).toBe(false);
     });
   });
 
@@ -301,15 +287,15 @@ describe('Smooth scroll directive', () => {
       component.scrollBehavior.set('auto');
       fixture.detectChanges();
 
-      const done: Promise<void> = smoothScrollDirective.scrollToSlot(2);
+      const done: Promise<boolean> = smoothScrollDirective.scrollToSlot(2);
       expect(sliderElement.scrollLeft).toBe(component.width() * 2);
-      await done;
+      expect(await done).toBe(true);
     });
 
-    it('should animate a smooth scroll and resolve when completed', async () => {
-      const done: Promise<void> = smoothScrollDirective.scrollToSlot(2, 'smooth');
+    it('should scroll smoothly and resolve true when completed', async () => {
+      const done: Promise<boolean> = smoothScrollDirective.scrollToSlot(2, 'smooth');
       expect(sliderComponent.status()).toBe('scrolling');
-      await done;
+      expect(await done).toBe(true);
       expect(sliderComponent.status()).toBe('idle');
       expect(sliderElement.scrollLeft).toBe(component.width() * 2);
     });
@@ -328,23 +314,21 @@ describe('Smooth scroll directive', () => {
       expect(sliderElement.scrollLeft).toBe(component.width() / 2);
     });
 
-    it('should resolve without scrolling when there is no rendered item', async () => {
+    it('should resolve false when there is no rendered item', async () => {
       component.items.set([]);
       await vi.waitUntil(() => gallery.renderedItems().length === 0);
 
-      await smoothScrollDirective.scrollToSlot(1, 'smooth');
+      expect(await smoothScrollDirective.scrollToSlot(1, 'smooth')).toBe(false);
       expect(sliderComponent.status()).toBe('idle');
     });
 
-    it('should stop the ongoing scroll', async () => {
-      const done: Promise<void> = smoothScrollDirective.scrollToSlot(3, 'smooth');
-      await afterTimeout(100);
+    it('should stop the ongoing scroll and resolve false', async () => {
+      const done: Promise<boolean> = smoothScrollDirective.scrollToSlot(4, 'smooth');
+      await vi.waitUntil(() => sliderElement.scrollLeft > 0);
 
       smoothScrollDirective.stop();
-      await done;
-      const position: number = sliderElement.scrollLeft;
-      expect(position).toBeGreaterThan(0);
-      expect(position).toBeLessThan(component.width() * 3);
+      expect(await done).toBe(false);
+      expect(sliderElement.scrollLeft).toBeLessThan(component.width() * 4);
     });
   });
 

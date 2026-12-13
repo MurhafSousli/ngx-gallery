@@ -23,7 +23,6 @@ import { GALLERY_INITIAL_INDEX } from './models/gallery.token';
 import { ResizeSensorContext } from './resize-sensor/resize-sensor.token';
 import { IntersectionSensorContext } from './observers/intersection-sensor.token';
 import { GalleryItemData } from './models/item.model';
-import { BezierEasingOptions } from './smooth-scroll/smooth-scroll.model';
 import { NavigationTarget, NavigationShift, SlotWindow, GallerySlotStrategy } from './models/slider.model';
 import { GallerySnapAlign, GalleryOrientation } from './models/config.model';
 import { GalleryItemDef, GalleryItemErrorDef, GalleryItemLoaderDef } from './directives/gallery-item-def';
@@ -41,7 +40,6 @@ export interface BaseSliderOptions {
   forceSnap: boolean;
   disableScroll: boolean;
   disableMouseScroll: boolean
-  scrollDuration: number;
   scrollBehavior: ScrollBehavior;
 }
 
@@ -122,11 +120,6 @@ export abstract class GalleryRef {
   abstract resizeDebounceTime: Signal<number>;
 
   /**
-   * Sets the ease function used for smooth navigation between the items
-   */
-  abstract scrollEase: Signal<BezierEasingOptions>;
-
-  /**
    * Defines the alignment of items within the gallery viewport when scrolling stops.
    * - `start`: Items snap to the leading edge of the container.
    * - `center`: Items snap to the middle of the viewport.
@@ -182,14 +175,8 @@ export abstract class GalleryRef {
   });
 
   /**
-   * Sets the duration used for smooth navigation between the items
-   */
-  readonly scrollDuration: InputSignalWithTransform<number, string | number> = input<number, string | number>(this.defaultOptions.scrollDuration, {
-    transform: numberAttribute
-  });
-
-  /**
    * Sets the scroll behavior of the slider.
+   * The `smooth` scroll is native, use the `scrollAnimation` directive for a custom duration and easing.
    */
   readonly scrollBehavior: InputSignal<ScrollBehavior> = input<ScrollBehavior>(this.defaultOptions.scrollBehavior);
 
@@ -259,7 +246,7 @@ export abstract class GalleryRef {
   private readonly pendingNavigations: PendingNavigation[] = [];
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.settleNavigation(null));
+    inject(DestroyRef).onDestroy(() => this.settleNavigation(null, false));
   }
 
   /** @internal */
@@ -493,12 +480,13 @@ export abstract class GalleryRef {
 
   /**
    * Navigate to a slide by index.
-   * Resolves when the scroll is completed, or interrupted (e.g. by another navigation or by dragging).
+   * Resolves `true` when the item is reached, `false` when the navigation is invalid or interrupted
+   * (e.g. by another navigation, by dragging, or by destroying the gallery).
    */
-  goTo({ index, behavior, source, slot }: NavigationTarget): Promise<void> {
+  goTo({ index, behavior, source, slot }: NavigationTarget): Promise<boolean> {
     if (index < 0 || index >= this.itemsCount()) {
       console.error(`[NgGallery]: Unable to set the active item because the given index (${ index }) is outside the items range!`);
-      return Promise.resolve();
+      return Promise.resolve(false);
     }
     const target: NavigationTarget = {
       index,
@@ -506,33 +494,35 @@ export abstract class GalleryRef {
       source: source || 'api',
       ...(slot !== undefined && this.isCyclic() ? { slot } : {})
     };
-    const done: Promise<void> = new Promise<void>((resolve: () => void) => this.pendingNavigations.push({ target, resolve }));
+    const done: Promise<boolean> = new Promise<boolean>((resolve: (reached: boolean) => void) => {
+      this.pendingNavigations.push({ target, resolve });
+    });
     this.navigationSource.set(target);
     return done;
   }
 
   /**
    * @internal
-   * Resolves the navigation of the target and the ones it replaced.
+   * Resolves the navigation of the target with `reached`, and the ones it replaced with `false`.
    * An unknown target (e.g. a native scroll sync) replaced all of them.
    */
-  settleNavigation(target: NavigationTarget | null): void {
+  settleNavigation(target: NavigationTarget | null, reached: boolean): void {
     const index: number = this.pendingNavigations.findIndex((pending: PendingNavigation) => pending.target === target);
     const settled: PendingNavigation[] = this.pendingNavigations.splice(0, index === -1 ? this.pendingNavigations.length : index + 1);
-    settled.forEach((pending: PendingNavigation) => pending.resolve());
+    settled.forEach((pending: PendingNavigation, i: number) => pending.resolve(i === index && reached));
   }
 
-  private goToSlot(slot: number, behavior: ScrollBehavior | undefined): Promise<void> {
+  private goToSlot(slot: number, behavior: ScrollBehavior | undefined): Promise<boolean> {
     return this.goTo({ index: this.slotToIndex(slot), slot, behavior, source: 'nav' });
   }
 
   /**
-   * Navigate to the next item, resolves when the scroll is completed or interrupted
+   * Navigate to the next item, resolves `true` when it is reached, `false` when interrupted
    */
-  next({ loop = this.loop(), steps = this.steps(), behavior }: NavigationShift = {}): Promise<void> {
+  next({ loop = this.loop(), steps = this.steps(), behavior }: NavigationShift = {}): Promise<boolean> {
     if (!this.hasVisibleItems()) {
       console.error('[NgGallery]: Unable to navigate because there is no items!');
-      return Promise.resolve();
+      return Promise.resolve(false);
     }
 
     // Compute the intended target slot for the navigation action
@@ -561,12 +551,12 @@ export abstract class GalleryRef {
   }
 
   /**
-   * Navigate to the previous item, resolves when the scroll is completed or interrupted
+   * Navigate to the previous item, resolves `true` when it is reached, `false` when interrupted
    */
-  prev({ loop = this.loop(), steps = this.steps(), behavior }: NavigationShift = {}): Promise<void> {
+  prev({ loop = this.loop(), steps = this.steps(), behavior }: NavigationShift = {}): Promise<boolean> {
     if (!this.hasVisibleItems()) {
       console.error('[NgGallery]: Unable to navigate because there is no items!');
-      return Promise.resolve();
+      return Promise.resolve(false);
     }
 
     // Compute the intended target slot for the navigation action
@@ -658,7 +648,7 @@ export abstract class GalleryRef {
 
 interface PendingNavigation {
   target: NavigationTarget;
-  resolve: () => void;
+  resolve: (reached: boolean) => void;
 }
 
 interface PageCalculationContext {

@@ -15,6 +15,8 @@ export * from './lib/auto-height/auto-height';
 export * from './lib/infinite-scroll/infinite-scroll';
 export * from './lib/virtual-scroll/virtual-scroll';
 export * from './lib/load-more/load-more';
+export * from './lib/scroll-animation/scroll-animation';
+export type { BezierEasingOptions } from './lib/smooth-scroll/smooth-scroll.model';
 export * from './lib/models/item.model';
 export * from './lib/models/config.model';
 export * from './lib/models/gallery.token';

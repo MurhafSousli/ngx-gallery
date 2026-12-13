@@ -27,9 +27,7 @@ const meta = preview.meta({
     itemSize: null,
     orientation: 'horizontal',
     scrollBehavior: 'smooth',
-    scrollDuration: 468,
     resizeDebounceTime: 468,
-    scrollEase: { x1: 0.42, y1: 0, x2: 0.58, y2: 1 },
     activeIndexChange: fn() as any,
     anchorIndexChange: fn() as any,
   },
@@ -62,7 +60,6 @@ export const GalleryExample = meta.story({
                [forceSnap]="forceSnap"
                [resizeDebounceTime]="resizeDebounceTime"
                [orientation]="orientation"
-               [scrollDuration]="scrollDuration"
                [scrollBehavior]="scrollBehavior"
                [disableScroll]="disableScroll"
                [disableMouseScroll]="disableMouseScroll"

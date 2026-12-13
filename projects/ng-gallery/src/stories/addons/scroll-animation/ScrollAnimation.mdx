@@ -1,0 +1,80 @@
+import { Meta, ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as ScrollAnimationStories from './ScrollAnimation.stories';
+
+<Meta title="Addons/Scroll Animation" of={ScrollAnimationStories}/>
+
+# Scroll Animation
+
+The gallery navigates (`next`, `prev`, `goTo`, nav buttons, thumbnails) with a smooth scroll when `scrollBehavior` is `smooth`, which is the default.
+There are two ways to animate it:
+
+| | Native smooth scroll (default) | `scrollAnimation` directive |
+|---|---|---|
+| Animated by | The browser, mostly off the main thread | The [Web Animations API](https://developer.mozilla.org/docs/Web/API/Web_Animations_API) timing, the scroll position is written on each frame |
+| Duration and easing | Chosen by the browser | `scrollDuration` and `scrollEase` |
+| Bundle size | Nothing extra | A standalone directive, tree-shaken when unused |
+
+Both keep the real scroll position moving, so scroll-driven animations, virtual scroll and the active item tracking follow the scroll.
+
+### Native smooth scroll
+
+The default, nothing to add.
+
+```html
+<gallery [items]="items" />
+```
+
+<Canvas of={ScrollAnimationStories.NativeSmoothScroll}/>
+
+### Custom duration and easing
+
+Add the `scrollAnimation` directive. It applies to the gallery and its thumbnails.
+
+```ts
+import { Gallery, GalleryScrollAnimation } from 'ng-gallery';
+
+@Component({
+  imports: [Gallery, GalleryScrollAnimation]
+})
+```
+
+```html
+<gallery scrollAnimation
+         [scrollDuration]="600"
+         [scrollEase]="{ x1: 0.42, y1: 0, x2: 0.58, y2: 1 }"
+         [items]="items" />
+```
+
+Use the controls to try other durations and easings, or turn `scrollAnimation` off to compare with the native smooth scroll.
+
+<Canvas of={ScrollAnimationStories.ScrollAnimation}/>
+
+### With thumbnails
+
+<Canvas of={ScrollAnimationStories.WithThumbnails}/>
+
+### Global defaults
+
+The default `scrollDuration` and `scrollEase` of the directive can be set with the global options.
+
+```ts
+provideGalleryOptions({
+  scrollDuration: 600,
+  scrollEase: { x1: 0.42, y1: 0, x2: 0.58, y2: 1 }
+})
+```
+
+### Waiting for the navigation
+
+`goTo()`, `next()` and `prev()` return a promise that resolves when the navigation ends, with either scroll:
+
+* `true` when the item is reached, or when all the items are already in view.
+* `false` when the index is invalid, or when the navigation is interrupted by another navigation, by dragging, by a native scroll, or by destroying the gallery.
+
+```ts
+const reached: boolean = await this.gallery().goTo({ index: 5 });
+```
+
+## API
+
+<ArgTypes of={ScrollAnimationStories.ScrollAnimation}/>

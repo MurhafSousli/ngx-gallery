@@ -18,7 +18,6 @@ import { GalleryOptions, GalleryOrientation } from '../models/config.model';
 import { GalleryDock } from '../models/config.model';
 import { NavigationTarget } from '../models/slider.model';
 import { GalleryThumbContext } from './gallery-thumb.token';
-import { BezierEasingOptions } from '../smooth-scroll/smooth-scroll.model';
 import { GALLERY_OPTIONS } from '../models/gallery.token';
 import { BASE_SLIDER_OPTIONS, BaseSliderOptions, GalleryRef } from '../gallery-ref';
 
@@ -33,7 +32,6 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
     forceSnap: globalConfig.thumbForceSnap,
     snapAlign: globalConfig.thumbSnapAlign,
     itemsPerView: globalConfig.thumbPerView,
-    scrollDuration: globalConfig.scrollDuration,
     disableScroll: globalConfig.disableThumbScroll,
     scrollBehavior: globalConfig.thumbScrollBehavior,
     disableMouseScroll: globalConfig.disableThumbMouseScroll
@@ -110,9 +108,6 @@ export class GalleryThumbs extends GalleryRef {
   set items(value: Signal<any[]>) {
     // This setter is intentionally left empty to prevent external modification of the items signal.
   }
-
-  /** @internal */
-  override scrollEase: Signal<BezierEasingOptions> = this.gallery.scrollEase;
 
   /** @internal */
   override resizeDebounceTime: Signal<number> = this.gallery.resizeDebounceTime;

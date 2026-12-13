@@ -22,7 +22,6 @@ const meta = preview.meta({
     itemsPerView: 1,
     gap: 1,
     scrollBehavior: 'smooth',
-    scrollDuration: 268,
     steps: 'page',
     loop: false,
     detach: false,
@@ -73,10 +72,6 @@ const meta = preview.meta({
       control: false,
       table: { disable: true }
     },
-    scrollEase: {
-      control: false,
-      table: { disable: true }
-    },
   },
 });
 
@@ -99,7 +94,6 @@ export const Thumbnails = meta.story({
                         [snapAlign]="snapAlign"
                         [forceSnap]="forceSnap"
                         [scrollBehavior]="scrollBehavior"
-                        [scrollDuration]="scrollDuration"
                         [disableMouseScroll]="disableMouseScroll"
                         [disableScroll]="disableScroll"
                         [detach]="detach"

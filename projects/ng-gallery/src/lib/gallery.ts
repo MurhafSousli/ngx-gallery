@@ -19,7 +19,6 @@ import { SliderItem } from './slider-item/slider-item';
 import { NavigationTarget } from './models/slider.model';
 import { GalleryItemData } from './models/item.model';
 import { GalleryOptions, GalleryOrientation } from './models/config.model';
-import { BezierEasingOptions } from './smooth-scroll/smooth-scroll.model';
 import { GALLERY_OPTIONS } from './models/gallery.token';
 import { BASE_SLIDER_OPTIONS, BaseSliderOptions, GalleryRef } from './gallery-ref';
 
@@ -36,7 +35,6 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
     itemsPerView: globalConfig.itemsPerView,
     disableScroll: globalConfig.disableScroll,
     scrollBehavior: globalConfig.scrollBehavior,
-    scrollDuration: globalConfig.scrollDuration,
     disableMouseScroll: globalConfig.disableMouseScroll
   };
 }
@@ -155,11 +153,6 @@ export class Gallery extends GalleryRef {
   override resizeDebounceTime: InputSignalWithTransform<number, string | number> = input<number, string | number>(this.defaultConfig.resizeDebounceTime, {
     transform: numberAttribute
   });
-
-  /**
-   * Sets the ease function used for smooth navigation between the items
-   */
-  override scrollEase: InputSignal<BezierEasingOptions> = input<BezierEasingOptions>(this.defaultConfig.scrollEase);
 
   /**
    * Sets the sliding direction
