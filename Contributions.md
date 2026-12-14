@@ -21,11 +21,18 @@ npx playwright install chromium
 
 ### 2. Local Development
 
-We use Storybook 10 for component documentation and interactive guides.
+We use Storybook 11 for component documentation and interactive guides.
 
  * Storybook: npm run storybook-serve
 
-### 3. The Demo App (ng-gallery-demo)
+### 3. PR Storybook Preview
+
+Pull requests targeting `master` are published to Chromatic. Add the project's
+Chromatic project token as the repository Actions secret `CHROMATIC_PROJECT_TOKEN`;
+the Chromatic check on each pull request provides a link to its preview. Forked
+pull requests cannot access repository secrets, so their Chromatic preview is skipped.
+
+### 4. The Demo App (ng-gallery-demo)
 
 The demo app is a standalone Angular application used specifically to test the library within a real Angular environment and to verify Server-Side Rendering (SSR) compatibility.
 

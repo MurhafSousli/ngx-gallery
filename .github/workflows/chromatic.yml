@@ -1,0 +1,54 @@
+name: Chromatic PR Preview
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  chromatic:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Chromatic project token
+        id: chromatic-token
+        env:
+          CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+        run: |
+          if [ -n "$CHROMATIC_PROJECT_TOKEN" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::CHROMATIC_PROJECT_TOKEN is not configured; skipping the Chromatic preview."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout Code
+        if: steps.chromatic-token.outputs.configured == 'true'
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        if: steps.chromatic-token.outputs.configured == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install Dependencies
+        if: steps.chromatic-token.outputs.configured == 'true'
+        run: npm ci
+
+      - name: Build Storybook
+        if: steps.chromatic-token.outputs.configured == 'true'
+        run: npm run storybook-build
+
+      - name: Publish to Chromatic
+        if: steps.chromatic-token.outputs.configured == 'true'
+        uses: chromaui/action@v13
+        with:
+          projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          storybookBuildDir: dist/storybook/ng-gallery
