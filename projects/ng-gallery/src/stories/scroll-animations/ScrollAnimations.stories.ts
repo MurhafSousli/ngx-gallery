@@ -61,8 +61,15 @@ export const FadeExample = meta.story({
     `)]
   }),
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Go to next slide' }));
-    await waitFor(() => expect(canvas.getByLabelText('2 / 10')).toHaveAttribute('aria-current', 'true'));
+    const nextButton = canvas.getByRole('button', { name: 'Go to next slide' });
+    // Wait for two animation frames (render + layout).
+    await new Promise<void>(resolve => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => resolve());
+      });
+    });
+    await userEvent.click(nextButton);
+    await waitFor(() =>expect(canvas.getByLabelText('2 / 10')).toHaveAttribute('aria-current', 'true'));
   }
 });
 
