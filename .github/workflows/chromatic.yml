@@ -48,7 +48,7 @@ jobs:
 
       - name: Publish to Chromatic
         if: steps.chromatic-token.outputs.configured == 'true'
-        uses: chromaui/action@v13
+        uses: chromaui/action@v19
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           storybookBuildDir: dist/storybook/ng-gallery
