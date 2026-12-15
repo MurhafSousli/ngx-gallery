@@ -17,9 +17,11 @@ function createItems(count: number): GalleryItemData[] {
              [gap]="0"
              [itemsPerView]="itemsPerView()"
              [initialIndex]="initialIndex()"
+             [loop]="loop()"
              scrollBehavior="auto"
              [infiniteScroll]="infiniteScroll()">
       <div *galleryItemDef="let item" style="width: 100%; height: 100%"></div>
+      <gallery-nav/>
     </gallery>
   `
 })
@@ -28,6 +30,7 @@ class InfiniteScrollTestComponent {
   infiniteScroll: WritableSignal<boolean> = signal(true);
   itemsPerView: WritableSignal<number> = signal(1);
   initialIndex: WritableSignal<number> = signal(0);
+  loop: WritableSignal<boolean> = signal(false);
   gallery: Signal<Gallery> = viewChild(Gallery);
 }
 
@@ -93,6 +96,36 @@ describe('GalleryInfiniteScroll', () => {
     gallery.next({ loop: false });
     await vi.waitFor(() => expect(gallery.activeIndex()).toBe(0));
     expect(gallery.activeSlot()).toBe(slot + 1);
+  });
+
+  it('should ignore loop=false for navigation buttons and repeated navigation', async () => {
+    component.loop.set(false);
+    await vi.waitUntil(() => gallery.hasVisibleItems());
+    await vi.waitFor(() => expect(gallery.activeSlot()).toBe(1000));
+
+    const prev: HTMLButtonElement = fixture.nativeElement.querySelector('.g-nav-prev');
+    const next: HTMLButtonElement = fixture.nativeElement.querySelector('.g-nav-next');
+    expect(prev.disabled).toBe(false);
+    expect(next.disabled).toBe(false);
+
+    await gallery.prev();
+    await vi.waitFor(() => expect(gallery.activeIndex()).toBe(4));
+    await gallery.next();
+    await vi.waitFor(() => expect(gallery.activeIndex()).toBe(0));
+  });
+
+  it('should keep the same cyclic behavior when loop=true', async () => {
+    component.loop.set(true);
+    await vi.waitUntil(() => gallery.hasVisibleItems());
+    await vi.waitFor(() => expect(gallery.activeSlot()).toBe(1000));
+
+    await gallery.prev();
+    await vi.waitFor(() => expect(gallery.activeIndex()).toBe(4));
+    await gallery.next();
+    await vi.waitFor(() => expect(gallery.activeIndex()).toBe(0));
+
+    await gallery.next();
+    await vi.waitFor(() => expect(gallery.activeIndex()).toBe(1));
   });
 
   it('should navigate to the nearest slot of an index', async () => {

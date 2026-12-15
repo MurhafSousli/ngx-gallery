@@ -117,12 +117,12 @@ export class GalleryNav {
 
   /** @internal */
   protected readonly prevVisible: Signal<'visible' | 'hidden'> = computed(() => {
-    return (this.showDisabledButtons() || this.galleryRef.loop() || this.galleryRef.hasPrev()) ? 'visible' : 'hidden';
+    return (this.galleryRef.isCyclic() || this.showDisabledButtons() || this.galleryRef.loop() || this.galleryRef.hasPrev()) ? 'visible' : 'hidden';
   });
 
   /** @internal */
   protected readonly nextVisible: Signal<'visible' | 'hidden'> = computed(() => {
-    return (this.showDisabledButtons() || this.galleryRef.loop() || this.galleryRef.hasNext()) ? 'visible' : 'hidden';
+    return (this.galleryRef.isCyclic() || this.showDisabledButtons() || this.galleryRef.loop() || this.galleryRef.hasNext()) ? 'visible' : 'hidden';
   });
 
   /** @internal */

@@ -63,6 +63,7 @@ export class GalleryNavButton {
   /** @internal */
   protected readonly isDisabled: Signal<boolean> = computed(() => {
     if (this.userDisabled()) return true;
+    if (this.galleryRef.isCyclic()) return false;
     if (this.galleryRef.loop()) return false;
     return this.type() === 'next'
       ? !this.galleryRef.hasNext()

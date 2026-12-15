@@ -147,7 +147,8 @@ export abstract class GalleryRef {
   });
 
   /**
-   * Enables loop cycling
+   * Enables loop cycling for a finite track.
+   * Ignored when `infiniteScroll` makes the track cyclic.
    */
   readonly loop: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultOptions.loop, {
     transform: booleanAttribute
