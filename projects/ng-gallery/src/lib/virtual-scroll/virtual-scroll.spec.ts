@@ -143,10 +143,11 @@ describe('GalleryVirtualScroll', () => {
     it('should jump to one viewport before the target, then scroll smoothly', async () => {
       expect(await gallery.goTo({ index: 80, behavior: 'smooth' })).toBe(true);
       expect(gallery.activeIndex()).toBe(80);
-      expect(scrollSpy.mock.calls.slice(0, 2)).toEqual([
-        [{ left: 79 * 400, top: 0, behavior: 'instant' }],
-        [{ left: 80 * 400, top: 0, behavior: 'smooth' }]
-      ]);
+      expect(scrollSpy.mock.calls[0]).toEqual([{ left: 79 * 400, top: 0, behavior: 'instant' }]);
+      expect(scrollSpy.mock.calls.some(([position]: [ScrollToOptions]) =>
+        position.left > 79 * 400 && position.left < 80 * 400 && position.behavior === 'instant'
+      )).toBe(true);
+      expect(sliderEl.scrollLeft).toBe(80 * 400);
     });
 
     it('should jump to one viewport after the target when navigating backward', async () => {
@@ -155,10 +156,11 @@ describe('GalleryVirtualScroll', () => {
 
       expect(await gallery.goTo({ index: 0, behavior: 'smooth' })).toBe(true);
       expect(gallery.activeIndex()).toBe(0);
-      expect(scrollSpy.mock.calls.slice(0, 2)).toEqual([
-        [{ left: 400, top: 0, behavior: 'instant' }],
-        [{ left: 0, top: 0, behavior: 'smooth' }]
-      ]);
+      expect(scrollSpy.mock.calls[0]).toEqual([{ left: 400, top: 0, behavior: 'instant' }]);
+      expect(scrollSpy.mock.calls.some(([position]: [ScrollToOptions]) =>
+        position.left > 0 && position.left < 400 && position.behavior === 'instant'
+      )).toBe(true);
+      expect(sliderEl.scrollLeft).toBe(0);
     });
 
     it('should resolve false when replaced during the jump', async () => {

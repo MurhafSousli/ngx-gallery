@@ -5,7 +5,7 @@ import { GalleryModule, GalleryThumbs } from 'ng-gallery';
 import { getHDImages } from '#.storybook/mocks/images.service';
 import { getSlides } from '#.storybook/mocks/slides.service';
 import { galleryArgTypes } from '#src/stories/gallery/helper';
-import { fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 
 const meta = preview.meta({
   title: 'Documentations/Thumbnails',
@@ -106,6 +106,34 @@ export const Thumbnails = meta.story({
       </gallery>
     `,
   })
+});
+
+export const CustomScrollTiming = meta.story({
+  loaders: [
+    async () => ({ items: await getSlides(20) }),
+  ],
+  render: (args, { loaded: { items } }) => ({
+    props: { items },
+    template: `
+      <gallery #gallery="gallery" class="gallery-example" [items]="items" [scrollDuration]="1200">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
+          <span>{{ i + 1 }}</span>
+        </div>
+        <gallery-nav/>
+        <gallery-thumbs itemSize="80" thickness="60" scrollDuration="250"
+                        [scrollEase]="{ x1: 0, y1: 0, x2: 0.58, y2: 1 }">
+          <button *galleryItemDef="let item; index as i" galleryThumbClick class="slide" [style.background]="item.src">
+            {{ i + 1 }}
+          </button>
+        </gallery-thumbs>
+      </gallery>
+      <button (click)="gallery.goTo({ index: 15 })">Navigate to slide 16</button>
+    `,
+  }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Navigate to slide 16' }));
+    await waitFor(() => expect(canvas.getAllByLabelText('16 / 20')[0]).toHaveAttribute('aria-current', 'true'), { timeout: 3000 });
+  }
 });
 
 export const ThumbFloatingExample = meta.story({

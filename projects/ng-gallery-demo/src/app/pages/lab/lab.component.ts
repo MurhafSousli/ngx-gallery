@@ -16,8 +16,7 @@ import {
   GalleryOrientation,
   GalleryDock,
   GallerySnapAlign,
-  GalleryCounterPosition, GalleryAutoplayDirection,
-  GalleryScrollAnimation
+  GalleryCounterPosition, GalleryAutoplayDirection
 } from 'ng-gallery';
 import { LightboxModule } from 'ng-gallery/lightbox';
 import { Picsum } from '../../service/picsum.service';
@@ -42,7 +41,6 @@ import { FooterComponent } from '../../shared/footer/footer.component';
     MatInputModule,
     FooterComponent,
     GalleryModule,
-    GalleryScrollAnimation,
     LightboxModule
   ]
 })

@@ -116,17 +116,17 @@ describe('Smooth scroll directive', () => {
     component.dir.set(dir);
     await vi.waitUntil(() => gallery.hasVisibleItems());
 
-    const scrollSpy = vi.spyOn(sliderElement, 'scrollTo');
+    const playSpy = vi.spyOn(Animation.prototype, 'play');
     const done: Promise<boolean> = gallery.goTo({ index });
     fixture.detectChanges();
     expect(sliderComponent.status()).toBe('scrolling');
-    // The default smooth scroll is native
-    expect(scrollSpy).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
+    expect(playSpy).toHaveBeenCalled();
 
     expect(await done).toBe(true);
     expect(sliderComponent.status()).toBe('idle');
     expect(orientation === 'horizontal' ? sliderElement.scrollLeft : sliderElement.scrollTop).toBe(position);
     await vi.waitFor(() => expect(gallery.activeIndex()).toBe(index));
+    playSpy.mockRestore();
   }
 
   it('should create [smoothScroll] directive', async () => {

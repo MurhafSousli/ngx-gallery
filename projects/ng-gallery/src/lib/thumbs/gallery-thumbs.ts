@@ -20,6 +20,7 @@ import { NavigationTarget } from '../models/slider.model';
 import { GalleryThumbContext } from './gallery-thumb.token';
 import { GALLERY_OPTIONS } from '../models/gallery.token';
 import { BASE_SLIDER_OPTIONS, BaseSliderOptions, GalleryRef } from '../gallery-ref';
+import { BezierEasingOptions } from '../smooth-scroll/smooth-scroll.model';
 
 function baseSliderOptionsFactory(): BaseSliderOptions {
   const globalConfig: GalleryOptions = inject(GALLERY_OPTIONS);
@@ -111,6 +112,23 @@ export class GalleryThumbs extends GalleryRef {
 
   /** @internal */
   override resizeDebounceTime: Signal<number> = this.gallery.resizeDebounceTime;
+
+  /** Duration of thumbnail smooth scrolling in milliseconds; inherits the gallery duration when omitted. */
+  readonly scrollDurationInput: InputSignalWithTransform<number | undefined, string | number | undefined> =
+    input<number | undefined, string | number | undefined>(undefined, {
+      alias: 'scrollDuration',
+      transform: (value: string | number | undefined) => value == null ? undefined : numberAttribute(value)
+    });
+
+  /** Cubic-bezier easing of thumbnail smooth scrolling; inherits the gallery easing when omitted. */
+  readonly scrollEaseInput: InputSignal<BezierEasingOptions | undefined> =
+    input<BezierEasingOptions | undefined>(undefined, { alias: 'scrollEase' });
+
+  /** @internal */
+  override readonly scrollDuration: Signal<number> = computed(() => this.scrollDurationInput() ?? this.gallery.scrollDuration());
+
+  /** @internal */
+  override readonly scrollEase: Signal<BezierEasingOptions> = computed(() => this.scrollEaseInput() ?? this.gallery.scrollEase());
 
   readonly floating: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultConfig.thumbFloating, {
     transform: booleanAttribute

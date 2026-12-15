@@ -38,14 +38,14 @@ interface SliderOptions {
   forceSnap?: boolean;
   itemsPerView?: number;
   steps?: number | 'page';
-  /** Default duration of the `scrollAnimation` directive */
+  /** Default duration of smooth navigation in milliseconds */
   scrollDuration?: number;
   disableScroll?: boolean;
   orientation?: GalleryOrientation;
   itemSize?: number | 'auto';
   disableMouseScroll?: boolean;
   snapAlign?: GallerySnapAlign;
-  /** Default easing of the `scrollAnimation` directive */
+  /** Default cubic-bezier easing of smooth navigation */
   scrollEase?: BezierEasingOptions;
   resizeTransitionDuration?: number;
 }

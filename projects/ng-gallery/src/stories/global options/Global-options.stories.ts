@@ -48,12 +48,12 @@ const meta: Meta = {
       table: { category: 'Slider', type: { summary: 'GallerySnapAlign' }, defaultValue: { summary: 'center' } }
     },
     scrollDuration: {
-      description: 'Default duration in ms of the `scrollAnimation` directive.',
+      description: 'Default duration in ms of smooth navigation.',
       table: { category: 'Slider', type: { summary: 'number' }, defaultValue: { summary: '268' } },
       control: 'number'
     },
     scrollEase: {
-      description: 'Default cubic-bezier easing of the `scrollAnimation` directive.',
+      description: 'Default cubic-bezier easing of smooth navigation.',
       table: { category: 'Slider', type: { summary: 'BezierEasingOptions' }, defaultValue: { summary: '{ x1: 0.42, y1: 0, x2: 0.58, y2: 1 }' } },
       control: 'object'
     },

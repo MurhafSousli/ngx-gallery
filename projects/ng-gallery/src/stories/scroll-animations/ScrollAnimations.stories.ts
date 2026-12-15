@@ -21,7 +21,7 @@ const baseStyles = `
 `;
 
 const meta = preview.meta({
-  title: 'Documentations/Scroll Animations',
+  title: 'Documentations/Scroll-Driven Animations',
   component: Gallery,
   decorators: [
     moduleMetadata({

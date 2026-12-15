@@ -1,5 +1,5 @@
 import { BezierEasingOptions, ScrollPosition } from './smooth-scroll.model';
-import { jumpTo } from './scroll-position';
+import { isScrolledTo, jumpTo } from './scroll-position';
 
 /**
  * Animates the scroll position of an element with a custom duration and easing.
@@ -16,6 +16,8 @@ export class ScrollAnimator {
   /** Resolves `true` when the position is reached, `false` when stopped */
   scrollTo(position: ScrollPosition, duration: number, easing: BezierEasingOptions): Promise<boolean> {
     this.stop();
+
+    if (isScrolledTo(this.el, position)) return Promise.resolve(true);
 
     if (!duration) {
       jumpTo(this.el, position);

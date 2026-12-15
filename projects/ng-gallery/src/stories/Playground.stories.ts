@@ -1,10 +1,9 @@
 import preview from '#.storybook/preview';
 import { moduleMetadata } from '@storybook/angular-vite';
-import { Gallery, GalleryModule, GalleryOptions, GalleryScrollAnimation } from 'ng-gallery';
+import { Gallery, GalleryModule, GalleryOptions } from 'ng-gallery';
 import { getHDImages } from '#.storybook/mocks/images.service';
 
 type GalleryArgs = GalleryOptions & {
-  scrollAnimation: boolean;
   imageSize: 'cover' | 'contain';
   thumbImageSize: 'cover' | 'contain';
   thumbs: boolean;
@@ -17,7 +16,7 @@ const meta = preview.type<{ args: GalleryArgs }>().meta({
   component: Gallery,
   decorators: [
     moduleMetadata({
-      imports: [GalleryModule, GalleryScrollAnimation],
+      imports: [GalleryModule],
     }),
   ],
   args: {
@@ -32,7 +31,6 @@ const meta = preview.type<{ args: GalleryArgs }>().meta({
     orientation: 'horizontal',
     snapAlign: 'center',
     forceSnap: false,
-    scrollAnimation: false,
     scrollEase: { x1: 0.42, y1: 0, x2: 0.58, y2: 1 },
     scrollDuration: 468,
     resizeTransitionDuration: 468,
@@ -97,23 +95,16 @@ const meta = preview.type<{ args: GalleryArgs }>().meta({
         defaultValue: { summary: "468" },
       }
     },
-    scrollAnimation: {
-      control: 'boolean',
-      description: 'Uses the `scrollAnimation` directive instead of the native smooth scroll',
-      table: {
-        defaultValue: { summary: "false" },
-      }
-    },
     scrollDuration: {
       control: { type: 'number', min: 0, step: 50 },
-      description: 'Applies with `scrollAnimation`',
+      description: 'Duration of smooth navigation in milliseconds',
       table: {
         defaultValue: { summary: "268" },
       }
     },
     scrollEase: {
       control: 'object',
-      description: 'Applies with `scrollAnimation`',
+      description: 'Cubic-bezier easing of smooth navigation',
       table: {
         defaultValue: { summary: "{ x1: 0.42, y1: 0, x2: 0.58, y2: 1 }" },
       }
@@ -226,7 +217,6 @@ export const Playground = meta.story({
              [resizeDebounceTime]="resizeDebounceTime"
              [loop]="loop"
              [orientation]="orientation"
-             [scrollAnimation]="scrollAnimation"
              [scrollDuration]="scrollDuration"
              [scrollEase]="scrollEase"
              [scrollBehavior]="scrollBehavior"

@@ -1,23 +1,16 @@
-import { Directive, inject, effect, untracked, afterNextRender, afterRenderEffect, ElementRef, Injector } from '@angular/core';
+import { Directive, inject, effect, untracked, afterNextRender, afterRenderEffect, DestroyRef, ElementRef, Injector } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { GalleryRef } from '../gallery-ref';
-import { NativeScrollEngine } from './native-scroll';
+import { ScrollAnimator } from './animate-scroll';
 import { getAlignedScrollPosition, isScrolledTo, jumpTo } from './scroll-position';
 import {
   ScrollTarget,
-  ScrollPosition,
-  GalleryScrollEngine,
-  GALLERY_SCROLL_ENGINE,
-  GalleryScrollEngineFactory
+  ScrollPosition
 } from './smooth-scroll.model';
 import { NavigationTarget, GallerySlotStrategy } from '../models/slider.model';
 import { SliderContext } from '../slider/slider.token';
 import { ResizeSensorContext } from '../resize-sensor/resize-sensor.token';
 import { SliderItem } from '../slider-item/slider-item';
-
-const nativeScrollEngineFactory: GalleryScrollEngineFactory = {
-  createScrollEngine: (el: HTMLElement) => new NativeScrollEngine(el)
-};
 
 @Directive({
   selector: '[smoothScroll]'
@@ -36,14 +29,14 @@ export class SmoothScroll {
 
   private readonly injector: Injector = inject(Injector);
 
-  private readonly engine: GalleryScrollEngine = (inject(GALLERY_SCROLL_ENGINE, { optional: true }) ?? nativeScrollEngineFactory)
-    .createScrollEngine(this.nativeElement);
+  private readonly animator: ScrollAnimator = new ScrollAnimator(this.nativeElement);
 
   private scrollTaskCount: number = 0;
 
   private revealCount: number = 0;
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.animator.stop());
     // The normal effect doesn't work with the initial index, because it runs before the right conditions are met
     afterRenderEffect({
       read: () => {
@@ -113,7 +106,7 @@ export class SmoothScroll {
    * Stops the ongoing smooth scroll
    */
   stop(): void {
-    this.engine.stop();
+    this.animator.stop();
   }
 
   private async scrollToSlotElement(slot: number, smooth: boolean): Promise<boolean> {
@@ -125,7 +118,9 @@ export class SmoothScroll {
     this.slider.scrolling.set(true);
 
     const position: ScrollPosition = this.getAlignedPosition(target);
-    const reached: boolean = await (smooth ? this.engine.scrollTo(position) : this.jumpTo(position));
+    const reached: boolean = await (smooth
+      ? this.animator.scrollTo(position, this.galleryRef.scrollDuration(), this.galleryRef.scrollEase())
+      : this.jumpTo(position));
 
     if (taskId !== this.scrollTaskCount) return false;
 
@@ -150,7 +145,7 @@ export class SmoothScroll {
   }
 
   private jumpTo(position: ScrollPosition): Promise<boolean> {
-    this.engine.stop();
+    this.animator.stop();
     jumpTo(this.nativeElement, position);
     return Promise.resolve(true);
   }
@@ -165,7 +160,7 @@ export class SmoothScroll {
       return Math.abs(to - from) > size ? to - Math.sign(to - from) * size : from;
     };
     const position: ScrollPosition = { left: near(scrollLeft, left, clientWidth), top: near(scrollTop, top, clientHeight) };
-    this.engine.stop();
+    this.animator.stop();
     if (isScrolledTo(this.nativeElement, position)) return Promise.resolve();
 
     // Otherwise the jump is synced as a user scroll, which replaces the navigation

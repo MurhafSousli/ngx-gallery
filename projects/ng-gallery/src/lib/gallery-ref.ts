@@ -29,6 +29,7 @@ import { GalleryItemDef, GalleryItemErrorDef, GalleryItemLoaderDef } from './dir
 import { gapTransform, itemSizeTransform, itemsPerViewTransform, stepsTransform } from './utils/utils';
 import { GALLERY_A11Y_OPTIONS } from './a11y/a11y.token';
 import { GalleryA11yOptions } from './a11y/a11y.model';
+import { BezierEasingOptions } from './smooth-scroll/smooth-scroll.model';
 
 export interface BaseSliderOptions {
   itemsPerView: number;
@@ -119,6 +120,11 @@ export abstract class GalleryRef {
    */
   abstract resizeDebounceTime: Signal<number>;
 
+  /** @internal Smooth scrolling settings for this slider */
+  abstract scrollDuration: Signal<number>;
+  /** @internal */
+  abstract scrollEase: Signal<BezierEasingOptions>;
+
   /**
    * Defines the alignment of items within the gallery viewport when scrolling stops.
    * - `start`: Items snap to the leading edge of the container.
@@ -176,7 +182,7 @@ export abstract class GalleryRef {
 
   /**
    * Sets the scroll behavior of the slider.
-   * The `smooth` scroll is native, use the `scrollAnimation` directive for a custom duration and easing.
+   * Smooth scrolling uses the slider's duration and easing settings.
    */
   readonly scrollBehavior: InputSignal<ScrollBehavior> = input<ScrollBehavior>(this.defaultOptions.scrollBehavior);
 

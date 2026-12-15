@@ -21,6 +21,7 @@ import { GalleryItemData } from './models/item.model';
 import { GalleryOptions, GalleryOrientation } from './models/config.model';
 import { GALLERY_OPTIONS } from './models/gallery.token';
 import { BASE_SLIDER_OPTIONS, BaseSliderOptions, GalleryRef } from './gallery-ref';
+import { BezierEasingOptions } from './smooth-scroll/smooth-scroll.model';
 
 function baseSliderOptionsFactory(): BaseSliderOptions {
   const globalConfig: GalleryOptions = inject(GALLERY_OPTIONS);
@@ -158,6 +159,14 @@ export class Gallery extends GalleryRef {
    * Sets the sliding direction
    */
   override orientation: InputSignal<GalleryOrientation> = input<GalleryOrientation>(this.defaultConfig.orientation);
+
+  /** Duration of smooth navigation in milliseconds; inherited by thumbnails unless overridden. */
+  override readonly scrollDuration: InputSignalWithTransform<number, string | number> = input<number, string | number>(this.defaultConfig.scrollDuration, {
+    transform: numberAttribute
+  });
+
+  /** Cubic-bezier easing of smooth navigation; inherited by thumbnails unless overridden. */
+  override readonly scrollEase: InputSignal<BezierEasingOptions> = input<BezierEasingOptions>(this.defaultConfig.scrollEase);
 
   /** @internal */
   protected readonly liveRegion: Signal<string> = computed(() => {

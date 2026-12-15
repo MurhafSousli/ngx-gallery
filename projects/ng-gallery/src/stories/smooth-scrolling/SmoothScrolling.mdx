@@ -1,0 +1,67 @@
+import { Meta, ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as SmoothScrollingStories from './SmoothScrolling.stories';
+
+<Meta of={SmoothScrollingStories}/>
+
+# Smooth Scrolling
+
+The gallery navigates (`next`, `prev`, `goTo`, nav buttons, thumbnails) with a smooth scroll when `scrollBehavior` is `smooth`, which is the default.
+The [Web Animations API](https://developer.mozilla.org/docs/Web/API/Web_Animations_API) controls its timing, and the scroll position is updated on each frame.
+This keeps [scroll-driven item animations](?path=/docs/documentations-scroll-driven-animations--docs), virtual scroll and active item tracking in sync.
+
+### Default smooth scrolling
+
+The default, nothing to add.
+
+```html
+<gallery [items]="items" />
+```
+
+<Canvas of={SmoothScrollingStories.DefaultSmoothScrolling}/>
+
+### Custom duration and easing
+
+Set `scrollDuration` and `scrollEase` on the gallery. Thumbnails inherit these settings unless
+overridden individually on `gallery-thumbs`.
+
+If migrating from the former `GalleryScrollAnimation` addon, remove its import and the
+`scrollAnimation` attribute; keep `scrollDuration` and `scrollEase` on the gallery.
+
+```html
+<gallery
+         [scrollDuration]="600"
+         [scrollEase]="{ x1: 0.42, y1: 0, x2: 0.58, y2: 1 }"
+         [items]="items" />
+```
+
+Use the controls to try other durations and easings.
+
+<Canvas of={SmoothScrollingStories.CustomSmoothScrolling}/>
+
+### With thumbnails
+
+<Canvas of={SmoothScrollingStories.WithThumbnails}/>
+
+See [thumbnail scroll behavior](?path=/docs/documentations-thumbnails--docs) for independent duration and easing.
+
+### Global defaults
+
+The default `scrollDuration` and `scrollEase` can be set with the global options.
+
+```ts
+provideGalleryOptions({
+  scrollDuration: 600,
+  scrollEase: { x1: 0.42, y1: 0, x2: 0.58, y2: 1 }
+})
+```
+
+### Waiting for the navigation
+
+`goTo()`, `next()` and `prev()` return a promise that resolves when navigation ends:
+
+* `true` when the item is reached, or when all the items are already in view.
+* `false` when the index is invalid, or when the navigation is interrupted by another navigation, by dragging, by a native scroll, or by destroying the gallery.
+
+```ts
+const reached: boolean = await this.gallery().goTo({ index: 5 });
+```

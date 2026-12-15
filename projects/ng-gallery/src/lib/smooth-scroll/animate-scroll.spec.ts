@@ -38,6 +38,16 @@ describe('ScrollAnimator', () => {
     expect(el.scrollTop).toBe(200);
   });
 
+  it('should complete immediately when already at the target, cancelling the previous scroll', async () => {
+    const playSpy = vi.spyOn(Animation.prototype, 'play');
+    const previous = animator.scrollTo({ left: 500, top: 0 }, 1000, linear);
+    const result = animator.scrollTo({ left: 0, top: 0 }, 1000, linear);
+
+    expect(await previous).toBe(false);
+    expect(await result).toBe(true);
+    expect(playSpy).toHaveBeenCalledTimes(1);
+  });
+
   it('should animate the scroll and resolve true at the target position', async () => {
     const done: Promise<boolean> = animator.scrollTo({ left: 1000, top: 500 }, 100, linear);
 
