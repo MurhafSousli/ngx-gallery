@@ -12,15 +12,32 @@ const meta = preview.meta({
     }),
   ],
   args: {
-    align: 'top',
+    position: 'top',
+    placement: 'center',
+    docked: false,
   },
   argTypes: {
-    align: {
+    position: {
       control: 'radio',
-      options: ['top', 'bottom'],
+      options: ['top', 'bottom', 'start', 'end'],
       table: {
-        type: { summary: "'top' | 'bottom'" },
+        type: { summary: "'top' | 'bottom' | 'start' | 'end'" },
         defaultValue: { summary: "'top'" },
+      }
+    },
+    placement: {
+      control: 'radio',
+      options: ['start', 'center', 'end'],
+      table: {
+        type: { summary: "'start' | 'center' | 'end'" },
+        defaultValue: { summary: "'center'" },
+      }
+    },
+    docked: {
+      control: 'boolean',
+      table: {
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'false' },
       }
     },
   },
@@ -38,7 +55,10 @@ export const Counter = meta.story({
         <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
           <span>{{ i + 1 }}</span>
         </div>
-        <gallery-counter [align]="align"/>
+        <gallery-counter
+          [position]="position"
+          [placement]="placement"
+          [docked]="docked"/>
       </gallery>
     `,
   })

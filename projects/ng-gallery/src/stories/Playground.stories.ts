@@ -46,7 +46,9 @@ const meta = preview.type<{ args: GalleryArgs }>().meta({
     thumbDisabled: false,
     disableThumbScroll: false,
     disableThumbMouseScroll: false,
-    counterAlign: 'bottom',
+    counterPosition: 'bottom',
+    counterPlacement: 'center',
+    counterDocked: false,
     scrollBehavior: 'smooth',
     // thumbScrollBehavior: 'smooth',
     thumbFloating: false
@@ -232,7 +234,10 @@ export const Playground = meta.story({
         }
 
         @if (counter) {
-          <gallery-counter [align]="counterAlign"/>
+          <gallery-counter
+            [position]="counterPosition"
+            [placement]="counterPlacement"
+            [docked]="counterDocked"/>
         }
 
         @if (thumbs) {

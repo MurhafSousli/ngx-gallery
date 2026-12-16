@@ -4,7 +4,7 @@ export type GalleryItemState = 'ready' | 'loading' | 'error';
 
 export type GalleryOrientation = 'horizontal' | 'vertical';
 
-export type GalleryCounterPosition = 'top' | 'bottom';
+export type GalleryCounterPlacement = 'start' | 'center' | 'end';
 
 export type GalleryAutoplayPause = 'hover' | 'click' | 'never';
 
@@ -75,7 +75,9 @@ interface NavOptions {
 }
 
 interface CounterOptions {
-  counterAlign?: GalleryCounterPosition;
+  counterPosition?: GalleryDock;
+  counterDocked?: boolean;
+  counterPlacement?: GalleryCounterPlacement;
   counterText?: (active: string, total: string) => string;
 }
 

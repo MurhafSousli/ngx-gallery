@@ -6,6 +6,7 @@ import {
   linkedSignal,
   numberAttribute,
   booleanAttribute,
+  signal,
   Signal,
   InputSignal,
   InputSignalWithTransform
@@ -14,13 +15,12 @@ import { Gallery } from '../gallery';
 import { Slider } from '../slider/slider';
 import { GalleryLayoutDirective } from '../gallery-layout';
 import { SliderItem } from '../slider-item/slider-item';
-import { GalleryOptions, GalleryOrientation } from '../models/config.model';
-import { GalleryDock } from '../models/config.model';
+import { GalleryAlign, GalleryDock, GalleryOptions, GalleryOrientation, GalleryPosition } from '../models/config.model';
 import { NavigationTarget } from '../models/slider.model';
-import { GalleryThumbContext } from './gallery-thumb.token';
 import { GALLERY_OPTIONS } from '../models/gallery.token';
 import { BASE_SLIDER_OPTIONS, BaseSliderOptions, GalleryRef } from '../gallery-ref';
 import { BezierEasingOptions } from '../smooth-scroll/smooth-scroll.model';
+import { GALLERY_SLOT_CONTEXT, GallerySlotContext, GallerySlotLayer, GallerySlotLayoutDirective } from '../directives/gallery-slot';
 
 function baseSliderOptionsFactory(): BaseSliderOptions {
   const globalConfig: GalleryOptions = inject(GALLERY_OPTIONS);
@@ -78,7 +78,7 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
   `,
   styleUrl: 'gallery-thumbs.scss',
   imports: [Slider, SliderItem],
-  hostDirectives: [GalleryLayoutDirective],
+  hostDirectives: [GalleryLayoutDirective, GallerySlotLayoutDirective],
   providers: [
     {
       provide: BASE_SLIDER_OPTIONS,
@@ -89,12 +89,12 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
       useExisting: GalleryThumbs
     },
     {
-      provide: GalleryThumbContext,
+      provide: GALLERY_SLOT_CONTEXT,
       useExisting: GalleryThumbs
     }
   ]
 })
-export class GalleryThumbs extends GalleryRef {
+export class GalleryThumbs extends GalleryRef implements GallerySlotContext {
 
   private readonly defaultConfig: GalleryOptions = inject(GALLERY_OPTIONS);
 
@@ -160,6 +160,30 @@ export class GalleryThumbs extends GalleryRef {
   readonly orientation: Signal<GalleryOrientation> = computed(() => {
     return (this.position() === 'top' || this.position() === 'bottom') ? 'horizontal' : 'vertical';
   });
+
+  /** @internal */
+  readonly slotPosition: Signal<GalleryPosition> = computed(() =>
+    this.floating() ? 'center' : this.position()
+  );
+
+  /** @internal */
+  readonly slotAlign: Signal<GalleryAlign> = computed(() => {
+    const position: GalleryDock = this.position();
+    if (position === 'top') return 'start';
+    if (position === 'bottom') return 'end';
+    return 'center';
+  });
+
+  /** @internal */
+  readonly slotJustify: Signal<GalleryAlign> = computed(() => {
+    const position: GalleryDock = this.position();
+    if (position === 'start') return 'start';
+    if (position === 'end') return 'end';
+    return 'center';
+  });
+
+  /** @internal */
+  readonly slotLayer: Signal<GallerySlotLayer> = signal('adjacent');
 
   /** @internal */
   protected readonly navigationSource = linkedSignal<NavigationTarget, NavigationTarget>({

@@ -210,7 +210,7 @@ describe('Gallery thumbs component', () => {
       expect(thumbsComponent.orientation()).toBe(expectedOrient);
       expect(thumbsElement).toHaveAttribute('position', pos);
       expect(thumbsElement).toHaveStyle({
-        gridArea: pos,
+        gridArea: `${ pos }-adjacent`,
         zIndex: '1'
       });
     }

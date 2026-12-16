@@ -131,11 +131,22 @@ const meta: Meta = {
       table: { category: 'Navigation', type: { summary: 'boolean' }, defaultValue: { summary: 'false' } },
       control: 'boolean'
     },
-    counterAlign: {
-      description: 'Alignment of the counter text.',
-      options: ['top', 'bottom'],
+    counterPosition: {
+      description: 'Edge where the counter is placed.',
+      options: ['top', 'bottom', 'start', 'end'],
       control: { type: 'radio' },
-      table: { category: 'Counter', type: { summary: 'GalleryCounterPosition' }, defaultValue: { summary: 'top' } }
+      table: { category: 'Counter', type: { summary: 'GalleryDock' }, defaultValue: { summary: 'top' } }
+    },
+    counterDocked: {
+      description: 'Reserve gallery layout space for the counter.',
+      control: 'boolean',
+      table: { category: 'Counter', type: { summary: 'boolean' }, defaultValue: { summary: 'false' } }
+    },
+    counterPlacement: {
+      description: 'Alignment of the counter along the selected edge.',
+      options: ['start', 'center', 'end'],
+      control: { type: 'radio' },
+      table: { category: 'Counter', type: { summary: 'GalleryCounterPlacement' }, defaultValue: { summary: 'center' } }
     },
     counterText: {
       description: 'Function to format the counter string.',
