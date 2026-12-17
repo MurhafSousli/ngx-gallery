@@ -50,6 +50,9 @@
 :host ::ng-deep {
   .g-nav-button {
     z-index: 3;
+    // Fix blue highlight on tablet click
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
 
     &[disabled] {
       opacity: 0.15;
