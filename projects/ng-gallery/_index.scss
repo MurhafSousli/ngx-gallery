@@ -36,8 +36,31 @@
   }
 }
 
+@mixin ng-lightbox-contained($width: 1100px, $height: 800px, $breakpoint: 768px) {
+  // Contained box over the backdrop; becomes fullscreen below $breakpoint
+  width: $width;
+  height: $height;
+  max-width: 94vw;
+  max-height: 90vh;
+  margin: auto;
+  inset: 0;
+  --lb-container-shape: 26px;
+  --lb-item-inset: 0;
+
+  @media (max-width: #{$breakpoint - 1px}) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    --lb-container-shape: 0;
+  }
+}
+
 @mixin ng-lightbox-overrides($config) {
   $keys: (
+    'item-inset',
+    'image-max-width',
+    'image-max-height',
     'container-shape',
     'container-elevation-shadow',
     'duration-in',

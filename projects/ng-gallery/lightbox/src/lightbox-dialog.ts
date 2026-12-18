@@ -64,14 +64,39 @@ export class LightboxDialog implements LightboxRef, OnDestroy {
   private readonly destroyer: AbortController = new AbortController();
 
   constructor() {
+    let mouseDownTarget: EventTarget;
+    let mouseDownPoint: { x: number; y: number };
+
+    // Track where the press starts
+    this.dialogElement.addEventListener('mousedown', (e: MouseEvent) => {
+      mouseDownTarget = e.target;
+      mouseDownPoint = { x: e.clientX, y: e.clientY };
+    }, { signal: this.destroyer.signal });
+
+    // The gallery fills the dialog, so native backdrop close never fires; treat the empty slide area as the backdrop.
+    this.dialogElement.addEventListener('click', (e: MouseEvent) => {
+      if (this.closedBy !== 'any' || !mouseDownPoint) return;
+
+      const target: HTMLElement = e.target as HTMLElement;
+      // Not an item click or drag-release
+      if (!target.closest || target.closest('button, gallery-nav, gallery-counter, gallery-thumbs')) return;
+      if (Math.hypot(e.clientX - mouseDownPoint.x, e.clientY - mouseDownPoint.y) > 5) return;
+
+      const slide: HTMLElement = target.closest('.g-slider-item');
+      if (!slide) {
+        if (target.localName === 'gallery' || target.localName === 'g-slider') this.dialogElement.close();
+        return;
+      }
+      const content: Element = slide.querySelector(':scope > :not(.g-item-loader, .g-item-error)');
+      const rect: DOMRect = content?.getBoundingClientRect();
+      const insideContent: boolean = !!rect
+        && e.clientX >= rect.left && e.clientX <= rect.right
+        && e.clientY >= rect.top && e.clientY <= rect.bottom;
+
+      if (!insideContent) this.dialogElement.close();
+    }, { signal: this.destroyer.signal });
+
     if (!this.isClosedBySupported) {
-      let mouseDownTarget: EventTarget;
-
-      // Track where the press starts
-      this.dialogElement.addEventListener('mousedown', (e) => {
-        mouseDownTarget = e.target;
-      }, { signal: this.destroyer.signal });
-
       this.dialogElement.addEventListener('click', (e: PointerEvent) => {
         // Only respond to the primary (left) button
         if (this.closedBy !== 'any') return;

@@ -1,5 +1,6 @@
 import preview from '#.storybook/preview';
 import { moduleMetadata } from '@storybook/angular-vite';
+import { expect, waitFor } from 'storybook/test';
 import { LightboxModule, Lightbox } from 'ng-gallery/lightbox';
 import { getHDImages } from '#.storybook/mocks/images.service';
 
@@ -68,5 +69,27 @@ export const LightboxExample = meta.story({
       }
     `],
   })],
+});
+
+export const CloseOnEmptyArea = LightboxExample.extend({
+  name: 'Close on empty area',
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open Lightbox' }));
+    const dialog = canvasElement.ownerDocument.querySelector('dialog[open][lightbox]') as HTMLDialogElement;
+    await waitFor(() => expect(dialog.open).toBe(true));
+
+    const slideEl = dialog.querySelector('.g-slider-item');
+    const slide = slideEl.getBoundingClientRect();
+    const clickAt = (clientX: number, clientY: number) =>
+      userEvent.pointer({ keys: '[MouseLeft]', target: slideEl, coords: { clientX, clientY } });
+
+    // Clicking the image keeps it open
+    await clickAt(slide.left + slide.width / 2, slide.top + slide.height / 2);
+    await expect(dialog.open).toBe(true);
+
+    // Clicking the empty slide area behaves like a backdrop click
+    await clickAt(slide.left + 2, slide.top + 2);
+    await waitFor(() => expect(dialog.open).toBe(false));
+  },
 });
 
