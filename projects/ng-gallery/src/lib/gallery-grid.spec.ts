@@ -19,6 +19,10 @@ import { GalleryLayoutDirective } from './gallery-layout';
       @for (pos of boxPositions(); track pos) {
         <div [gallerySlot]="pos"></div>
       }
+
+      @if (counterDocked()) {
+        <gallery-counter position="bottom" docked/>
+      }
     </gallery>
   `
 })
@@ -26,6 +30,7 @@ export class TestComponent {
   thumbPositions = signal<GalleryDock[]>([]);
   thumbsFloating = signal(false);
   boxPositions = signal<GalleryPosition[]>([]);
+  counterDocked = signal(false);
 }
 
 describe('Gallery Grid Template Logic', () => {
@@ -65,7 +70,7 @@ describe('Gallery Grid Template Logic', () => {
     component.thumbPositions.set(['start']);
     fixture.detectChanges();
 
-    const expected = '"start center" minmax(0, 1fr) / auto minmax(0, 1fr)';
+    const expected = '"start-adjacent center" minmax(0, 1fr) / auto minmax(0, 1fr)';
     expect(galleryLayout.gridTemplate()).toBe(expected);
   });
 
@@ -87,6 +92,7 @@ describe('Gallery Grid Template Logic', () => {
 
     const expected =
       '"center" minmax(0, 1fr)\n' +
+      '"bottom-adjacent" auto\n' +
       '"bottom" auto / minmax(0, 1fr)';
     expect(galleryLayout.gridTemplate()).toBe(expected);
   });
@@ -101,7 +107,7 @@ describe('Gallery Grid Template Logic', () => {
     // Row 1: dot for the start column, 'top' for center
     // Row 2: 'start' area, 'center' area
     const expected =
-      '"top top" auto\n' +
+      '"top-adjacent top-adjacent" auto\n' +
       '"start center" minmax(0, 1fr) / auto minmax(0, 1fr)';
     expect(galleryLayout.gridTemplate()).toBe(expected);
   });
@@ -114,9 +120,9 @@ describe('Gallery Grid Template Logic', () => {
 
 
     const expected =
-      '"top top top" auto\n' +
+      '"top-adjacent top-adjacent top-adjacent" auto\n' +
       '"start center end" minmax(0, 1fr)\n' +
-      '"bottom bottom bottom" auto / auto minmax(0, 1fr) auto';
+      '"bottom-adjacent bottom-adjacent bottom-adjacent" auto / auto minmax(0, 1fr) auto';
 
     expect(galleryLayout.gridTemplate()).toBe(expected);
   });
@@ -141,8 +147,21 @@ describe('Gallery Grid Template Logic', () => {
 
     const expected =
       '"center" minmax(0, 1fr)\n' +
+      '"bottom-adjacent" auto\n' +
       '"bottom" auto / minmax(0, 1fr)';
 
     expect(galleryLayout.gridTemplate()).toBe(expected);
+  });
+
+  it('should place docked counter outside thumbnails that share its dock', () => {
+    component.thumbPositions.set(['bottom']);
+    component.counterDocked.set(true);
+    fixture.detectChanges();
+
+    expect(galleryLayout.gridTemplate()).toBe(
+      '"center" minmax(0, 1fr)\n' +
+      '"bottom-adjacent" auto\n' +
+      '"bottom" auto / minmax(0, 1fr)'
+    );
   });
 });

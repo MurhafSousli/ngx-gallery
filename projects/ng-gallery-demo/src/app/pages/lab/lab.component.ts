@@ -16,7 +16,8 @@ import {
   GalleryOrientation,
   GalleryDock,
   GallerySnapAlign,
-  GalleryCounterPosition, GalleryAutoplayDirection
+  GalleryCounterPlacement,
+  GalleryAutoplayDirection
 } from 'ng-gallery';
 import { LightboxModule } from 'ng-gallery/lightbox';
 import { Picsum } from '../../service/picsum.service';
@@ -91,14 +92,17 @@ export class LabComponent implements OnInit {
   nav: WritableSignal<boolean> = signal(true);
 
   counter: WritableSignal<boolean> = signal(true);
-  counterAlign: WritableSignal<GalleryCounterPosition> = signal('top');
+  counterPosition: WritableSignal<GalleryDock> = signal('top');
+  counterDocked: WritableSignal<boolean> = signal(false);
+  counterPlacement: WritableSignal<GalleryCounterPlacement> = signal('center');
 
   imageSizes: string[] = ['cover', 'contain'];
   autoplayPauseOptions: string[] = ['hover', 'click', 'never'];
   autoplayDirectionOptions: string[] = ['forward', 'backward', 'ping-pong'];
   thumbPositions: string[] = ['start', 'end', 'top', 'bottom'];
   orientations: string[] = ['vertical', 'horizontal'];
-  dotsCounterPositions: string[] = ['top', 'bottom'];
+  counterPositions: GalleryDock[] = ['top', 'bottom', 'start', 'end'];
+  counterPlacements: GalleryCounterPlacement[] = ['start', 'center', 'end'];
   scrollBehaviors: string[] = ['auto', 'smooth'];
   scrollSnapAlign: GallerySnapAlign[] = ['center', 'start', 'end'];
 

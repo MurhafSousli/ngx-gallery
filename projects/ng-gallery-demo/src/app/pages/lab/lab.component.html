@@ -103,7 +103,10 @@
       }
 
       @if (counter()) {
-        <gallery-counter [align]="counterAlign()"/>
+        <gallery-counter
+          [position]="counterPosition()"
+          [placement]="counterPlacement()"
+          [docked]="counterDocked()"/>
       }
 
       @if (thumbs()) {
@@ -248,8 +251,19 @@
           <div>
             <mat-form-field>
               <mat-label>Counter Position</mat-label>
-              <mat-select [(ngModel)]="counterAlign" [disabled]="!counter()">
-                @for (option of dotsCounterPositions; track option) {
+              <mat-select [(ngModel)]="counterPosition" [disabled]="!counter()">
+                @for (option of counterPositions; track option) {
+                  <mat-option [value]="option">{{ option }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div>
+            <mat-form-field>
+              <mat-label>Counter Placement</mat-label>
+              <mat-select [(ngModel)]="counterPlacement" [disabled]="!counter()">
+                @for (option of counterPlacements; track option) {
                   <mat-option [value]="option">{{ option }}</mat-option>
                 }
               </mat-select>
@@ -264,6 +278,9 @@
           </div>
           <div>
             <mat-checkbox [(ngModel)]="thumbFloating" [disabled]="!thumbs()">Thumb floating</mat-checkbox>
+          </div>
+          <div>
+            <mat-checkbox [(ngModel)]="counterDocked" [disabled]="!counter()">Counter docked</mat-checkbox>
           </div>
           <div>
             <mat-form-field name="snapAlign">

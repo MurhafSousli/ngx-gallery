@@ -235,6 +235,65 @@ describe('LightboxDialog', () => {
     expect(closeSpy).not.toHaveBeenCalled();
   });
 
+  describe('empty slide area click', () => {
+    let slide: HTMLElement;
+    let content: HTMLElement;
+
+    function mountSlide(contentRect: Partial<DOMRect> = { left: 100, right: 200, top: 100, bottom: 200 }) {
+      showDialog();
+      slide = document.createElement('div');
+      slide.className = 'g-slider-item';
+      content = document.createElement('img');
+      slide.append(content);
+      dialogEl.append(slide);
+      vi.spyOn(content, 'getBoundingClientRect').mockReturnValue(contentRect as DOMRect);
+    }
+
+    function click(target: HTMLElement, x: number, y: number, downX = x, downY = y) {
+      target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: downX, clientY: downY }));
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y }));
+    }
+
+    it('should close when clicking the slide outside its content', () => {
+      mountSlide();
+      const closeSpy = vi.spyOn(dialogEl, 'close');
+      click(slide, 10, 10);
+      expect(closeSpy).toHaveBeenCalled();
+    });
+
+    it('should not close when clicking on the content', () => {
+      mountSlide();
+      const closeSpy = vi.spyOn(dialogEl, 'close');
+      click(slide, 150, 150);
+      expect(closeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not close after a drag', () => {
+      mountSlide();
+      const closeSpy = vi.spyOn(dialogEl, 'close');
+      click(slide, 10, 10, 200, 10);
+      expect(closeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not close when clicking a button', () => {
+      mountSlide();
+      const button = document.createElement('button');
+      slide.append(button);
+      const closeSpy = vi.spyOn(dialogEl, 'close');
+      click(button, 10, 10);
+      expect(closeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not close when closedBy is not "any"', () => {
+      component.closedBy.set('closerequest');
+      fixture.detectChanges();
+      mountSlide();
+      const closeSpy = vi.spyOn(dialogEl, 'close');
+      click(slide, 10, 10);
+      expect(closeSpy).not.toHaveBeenCalled();
+    });
+  });
+
   it('should abort listeners on destroy', () => {
     showDialog();
     const abortSpy = vi.spyOn((lightboxDialog as any).destroyer, 'abort');

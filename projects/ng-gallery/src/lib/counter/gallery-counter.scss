@@ -1,18 +1,7 @@
 :host {
   /* --- LAYOUT & ALIGNMENT --- */
   z-index: 3;
-  grid-area: center;
-  justify-self: center;
   margin: 1rem;
-
-  /* Alignment within the gallery grid */
-  &[align='top'] {
-    align-self: start;
-  }
-
-  &[align='bottom'] {
-    align-self: end;
-  }
 
   /* --- TYPOGRAPHY --- */
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;

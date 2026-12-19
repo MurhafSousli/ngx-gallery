@@ -42,9 +42,12 @@ export class ResizeSensor implements ResizeSensorContext {
 
   private readonly slider: SliderContext = inject(SliderContext, { self: true });
 
+  // A boolean, so the observers are not re-created whenever the rendered items change (e.g. virtual scroll)
+  private readonly hasRenderedItems: Signal<boolean> = computed(() => !!this.galleryRef.renderedItems().length);
+
   readonly resizeResource: ResourceRef<ResizeObserverResponse> = rxResource({
     params: () => {
-      if (!this.slider.isBrowser || !this.galleryRef.renderedItems().length) return undefined;
+      if (!this.slider.isBrowser || !this.hasRenderedItems()) return undefined;
 
       return {
         viewport: this.nativeElement,

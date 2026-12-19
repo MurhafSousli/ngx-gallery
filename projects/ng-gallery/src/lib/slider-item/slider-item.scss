@@ -19,6 +19,9 @@
   scroll-snap-align: var(--_slider-snap-align);
   scroll-snap-stop: var(--_item-scroll-snap-stop);
 
+  // Lets item content bind scroll-driven animations via `animation-timeline: --g-item-timeline`
+  view-timeline: --g-item-timeline var(--_slider-timeline-axis, inline);
+
   // Disable highlighting the elements on mouse move or click
   user-select: none;
   -webkit-user-drag: none;

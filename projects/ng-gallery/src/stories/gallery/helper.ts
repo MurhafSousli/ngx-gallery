@@ -45,18 +45,6 @@ export const galleryArgTypes: ArgTypes<Partial<Gallery>> = {
       defaultValue: { summary: "468" },
     }
   },
-  scrollDuration: {
-    control: { type: 'number', min: 0, step: 50 },
-    table: {
-      defaultValue: { summary: "268" },
-    }
-  },
-  scrollEase: {
-    control: false,
-    table: {
-      defaultValue: { summary: "{ x1: 0.42, y1: 0, x2: 0.58, y2: 1 }" },
-    }
-  },
   loop: {
     control: 'boolean',
     table: {

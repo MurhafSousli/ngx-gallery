@@ -28,7 +28,9 @@ export const defaultOptions: GalleryOptions = {
   resizeDebounceTime: 0,
   resizeTransitionDuration: 468,
   orientation: 'horizontal',
-  counterAlign: 'top',
+  counterPosition: 'top',
+  counterDocked: false,
+  counterPlacement: 'center',
   thumbPerView: 5,
   thumbSize: 120,
   thumbGap: 1,
@@ -42,6 +44,7 @@ export const defaultOptions: GalleryOptions = {
   thumbPosition: 'bottom',
   thumbScrollBehavior: 'smooth',
   navOutside: false,
+  navAutoHide: false,
   counterText: (active: string, total: string) => {
     return `${ active } / ${ total }`;
   },

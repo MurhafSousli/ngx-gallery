@@ -116,9 +116,7 @@ describe('Mouse slider directive', () => {
         expect(funcSpy).toHaveBeenCalled();
       }, { timeout: 2000 });
 
-      await vi.waitFor(() => {
-        expect(sliderComponent.status()).toBe('scrolling');
-      });
+      // No 'scrolling' check, a navigation to the current position resolves at once
 
       await vi.waitFor(() => {
         expect(sliderComponent.status()).toBe('idle');
@@ -187,7 +185,7 @@ describe('Mouse slider directive', () => {
         clientX: orientation === 'horizontal' ? up : 150,
         clientY: orientation === 'vertical' ? up : 150,
       }));
-      expect(goToSpy).toHaveBeenCalledWith({ index: expectedIndex, behavior: 'smooth' });
+      expect(goToSpy).toHaveBeenCalledWith({ index: expectedIndex, slot: expectedIndex, behavior: 'smooth' });
 
       // Wait until IntersectionObserver detect it
       await vi.waitFor(() => {

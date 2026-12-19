@@ -1,6 +1,6 @@
 import preview from '#.storybook/preview';
 import { moduleMetadata } from '@storybook/angular-vite';
-import { Gallery, GalleryModule, GalleryOptions, } from 'ng-gallery';
+import { Gallery, GalleryModule, GalleryOptions } from 'ng-gallery';
 import { getHDImages } from '#.storybook/mocks/images.service';
 
 type GalleryArgs = GalleryOptions & {
@@ -46,7 +46,9 @@ const meta = preview.type<{ args: GalleryArgs }>().meta({
     thumbDisabled: false,
     disableThumbScroll: false,
     disableThumbMouseScroll: false,
-    counterAlign: 'bottom',
+    counterPosition: 'bottom',
+    counterPlacement: 'center',
+    counterDocked: false,
     scrollBehavior: 'smooth',
     // thumbScrollBehavior: 'smooth',
     thumbFloating: false
@@ -97,12 +99,14 @@ const meta = preview.type<{ args: GalleryArgs }>().meta({
     },
     scrollDuration: {
       control: { type: 'number', min: 0, step: 50 },
+      description: 'Duration of smooth navigation in milliseconds',
       table: {
-        defaultValue: { summary: "468" },
+        defaultValue: { summary: "268" },
       }
     },
     scrollEase: {
-      control: false,
+      control: 'object',
+      description: 'Cubic-bezier easing of smooth navigation',
       table: {
         defaultValue: { summary: "{ x1: 0.42, y1: 0, x2: 0.58, y2: 1 }" },
       }
@@ -216,6 +220,7 @@ export const Playground = meta.story({
              [loop]="loop"
              [orientation]="orientation"
              [scrollDuration]="scrollDuration"
+             [scrollEase]="scrollEase"
              [scrollBehavior]="scrollBehavior"
              [disableScroll]="disableScroll"
              [disableMouseScroll]="disableMouseScroll">
@@ -229,7 +234,10 @@ export const Playground = meta.story({
         }
 
         @if (counter) {
-          <gallery-counter [align]="counterAlign"/>
+          <gallery-counter
+            [position]="counterPosition"
+            [placement]="counterPlacement"
+            [docked]="counterDocked"/>
         }
 
         @if (thumbs) {

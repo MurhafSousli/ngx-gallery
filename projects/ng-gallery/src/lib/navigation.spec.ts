@@ -137,8 +137,39 @@ describe('Navigation', () => {
 
   describe('Multiple items per view navigation', () => {
 
+    it('should not have next at the scroll end when the last item stays sub-pixel clipped', async () => {
+      // 12 items of 401 / 7 px make a 687.43px track, its scroll size rounds down
+      component.width.set(401);
+      component.itemsPerView.set(7);
+      await vi.waitUntil(() => gallery.hasVisibleItems());
+
+      gallery.goTo({ index: gallery.itemsCount() - 1 });
+      const slider: HTMLElement = fixture.nativeElement.querySelector('g-slider');
+      // scrollWidth is rounded while scrollLeft keeps device pixels, e.g. 286.5 on a 2x display
+      await vi.waitFor(() => expect(Math.abs(slider.scrollLeft - (slider.scrollWidth - slider.clientWidth))).toBeLessThan(1));
+
+      const lastItem: Element = slider.querySelector(`[gallerySlot="${ gallery.itemsCount() - 1 }"]`);
+      // A 2x display scrolls by half pixels, so the item fits there
+      if (devicePixelRatio === 1) {
+        expect(lastItem.getBoundingClientRect().right).toBeGreaterThan(slider.getBoundingClientRect().right);
+      }
+      await vi.waitFor(() => expect(gallery.hasNext()).toBe(false));
+    });
+
     it('should advance the viewport by one item from the clamped start edge', async () => {
       component.width.set(420);
+      component.itemsPerView.set(3);
+      await vi.waitFor(() => expect(gallery.hasVisibleItems()).toBe(true));
+      await vi.waitFor(() => expect(gallery.anchorIndex()).toBe(1));
+
+      gallery.next({ steps: 1, behavior: 'auto', loop: false });
+
+      await vi.waitFor(() => expect(gallery.anchorIndex()).toBe(2));
+    });
+
+    it('should advance the viewport by one item when the items have fractional positions', async () => {
+      // 400 / 3 px items
+      component.width.set(400);
       component.itemsPerView.set(3);
       await vi.waitFor(() => expect(gallery.hasVisibleItems()).toBe(true));
       await vi.waitFor(() => expect(gallery.anchorIndex()).toBe(1));

@@ -6,6 +6,7 @@ export interface CSSVariablesArgs {
   'size-transition-ease': string;
   'nav-filter': string;
   'nav-offset': string;
+  'nav-auto-hide-transition': string;
   'button-size': string;
   'button-icon-size': string;
   'item-cursor': string;
@@ -32,6 +33,7 @@ export const defaultStylingArgs: CSSVariablesArgs = {
   'size-transition-ease': '',
   'nav-filter': '',
   'nav-offset': '',
+  'nav-auto-hide-transition': '',
   'button-size': '40px',
   'button-icon-size': '24px',
   'item-cursor': '',
@@ -97,6 +99,15 @@ export const stylingArgTypes: ArgTypes<CSSVariablesArgs> = {
     table: {
       category: 'Navigation',
       defaultValue: { summary: '1rem' }
+    },
+  },
+  'nav-auto-hide-transition': {
+    name: 'nav-auto-hide-transition',
+    description: 'Sets the duration and easing of the navigation buttons fade when `autoHide` is enabled.',
+    control: 'text',
+    table: {
+      category: 'Navigation',
+      defaultValue: { summary: '0.2s ease' }
     },
   },
   'button-size': {

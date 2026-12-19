@@ -6,7 +6,9 @@ import {
   GalleryImage,
   GalleryItemDef,
   GalleryItemData,
-  GalleryCounter
+  GalleryCounter,
+  GalleryCounterPlacement,
+  GalleryDock
 } from 'ng-gallery';
 import { img1, img2, img3 } from '../tests/test-images';
 
@@ -18,7 +20,10 @@ import { img1, img2, img3 } from '../tests/test-images';
            galleryImage
            [src]="item.src"/>
 
-      <gallery-counter [align]="align()"/>
+      <gallery-counter
+        [position]="position()"
+        [docked]="docked()"
+        [placement]="placement()"/>
     </gallery>
   `
 })
@@ -31,7 +36,9 @@ export class TestComponent {
   width: number = 500;
   height: number = 300;
 
-  align: WritableSignal<'top' | 'bottom'> = signal('top');
+  position: WritableSignal<GalleryDock> = signal('top');
+  docked: WritableSignal<boolean> = signal(false);
+  placement: WritableSignal<GalleryCounterPlacement> = signal('center');
 
   gallery: Signal<Gallery> = viewChild(Gallery);
 }
@@ -56,17 +63,42 @@ describe('Gallery counter component', () => {
     expect(counterComponentElement.nativeElement).toHaveClass('g-panel', 'g-counter');
   });
 
-  it('should set the align attribute', async () => {
+  it('should set the position attribute', async () => {
     await vi.waitUntil(() => component.gallery().hasVisibleItems());
-    expect(counterComponent.align()).toBe('top');
-    expect((counterComponentElement.nativeElement as HTMLElement).getAttribute('align')).toBe('top');
+    expect(counterComponent.position()).toBe('top');
+    expect((counterComponentElement.nativeElement as HTMLElement).getAttribute('position')).toBe('top');
+    expect(counterComponentElement.nativeElement).toHaveStyle({
+      gridArea: 'center',
+      alignSelf: 'start',
+      justifySelf: 'center'
+    });
 
-    // Change attribute value
-    component.align.set('bottom');
+    component.position.set('bottom');
     fixture.detectChanges();
 
-    expect(counterComponent.align()).toBe('bottom');
-    expect((counterComponentElement.nativeElement as HTMLElement).getAttribute('align')).toBe('bottom');
+    expect(counterComponent.position()).toBe('bottom');
+    expect((counterComponentElement.nativeElement as HTMLElement).getAttribute('position')).toBe('bottom');
+  });
+
+  it('should float in a corner using position and placement', () => {
+    component.position.set('bottom');
+    component.placement.set('end');
+    fixture.detectChanges();
+
+    expect(counterComponent.slotPosition()).toBe('center');
+    expect(counterComponent.slotAlign()).toBe('end');
+    expect(counterComponent.slotJustify()).toBe('end');
+  });
+
+  it('should dock the counter on a gallery edge', () => {
+    component.position.set('bottom');
+    component.placement.set('start');
+    component.docked.set(true);
+    fixture.detectChanges();
+
+    expect(counterComponent.slotPosition()).toBe('bottom');
+    expect(counterComponent.slotAlign()).toBe('center');
+    expect(counterComponent.slotJustify()).toBe('start');
   });
 
   it('should calculate counter based on current index and total number of items', async () => {

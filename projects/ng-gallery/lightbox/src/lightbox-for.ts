@@ -5,7 +5,7 @@ import { Lightbox } from './lightbox';
 @Directive({
   selector: '[lightboxFor]',
   host: {
-    '(click)': 'lightboxFor().showModal(gallery?.activeIndex() ?? lightboxIndex())'
+    '(click)': 'lightboxFor().showModal(lightboxIndex() ?? gallery?.activeIndex() ?? 0)'
   }
 })
 export class LightboxFor {
@@ -13,10 +13,9 @@ export class LightboxFor {
   /** @internal */
   protected readonly gallery: Gallery = inject(Gallery, { optional: true });
 
-  /** @internal */
   readonly lightboxFor: InputSignal<Lightbox> = input.required<Lightbox>();
 
-  /** @internal */
-  readonly lightboxIndex: InputSignal<number> = input<number>(0);
+  /** Index to open, it defaults to the active index of the parent gallery. */
+  readonly lightboxIndex: InputSignal<number | undefined> = input<number | undefined>(undefined);
 
 }

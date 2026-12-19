@@ -6,6 +6,7 @@ import { GalleryAutoplay } from './autoplay/gallery-autoplay';
 import { GalleryAutoplayUI } from './autoplay/gallery-autoplay-ui';
 import { GalleryThumbs } from './thumbs/gallery-thumbs';
 import { GalleryThumbClick } from './thumbs/gallery-thumb-click';
+import { GalleryGrid, GalleryGridItemDef } from './grid/gallery-grid';
 import { GalleryNav } from './nav/gallery-nav';
 import { GalleryNavButton } from './nav/gallery-nav-button';
 import { GalleryCounter } from './counter/gallery-counter';
@@ -29,6 +30,8 @@ const GALLERY = [
   GalleryImage,
   GalleryAutoHeight,
   GalleryThumbClick,
+  GalleryGrid,
+  GalleryGridItemDef,
   GalleryDebug
 ]
 

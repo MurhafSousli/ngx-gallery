@@ -21,6 +21,7 @@ import { GalleryNavButton } from './gallery-nav-button';
   host: {
     '[attr.dir]': 'dir.valueSignal()',
     '[attr.orientation]': 'galleryRef.orientation()',
+    '[class.g-nav-auto-hide]': 'autoHide()',
   },
   selector: 'gallery-nav',
   template: `
@@ -34,7 +35,8 @@ import { GalleryNavButton } from './gallery-nav-button';
       </svg>
     </ng-template>
 
-    <div [gallerySlot]="prevSlot()"
+    <div class="g-nav-container"
+         [gallerySlot]="prevSlot()"
          [gallerySlotAlign]="prevAlignSlot()"
          [gallerySlotJustify]="prevJustifySlot()"
          [style.visibility]="prevVisible()">
@@ -46,7 +48,8 @@ import { GalleryNavButton } from './gallery-nav-button';
         <ng-content select="button[galleryNavButton='prev']"/>
       }
     </div>
-    <div [gallerySlot]="nextSlot()"
+    <div class="g-nav-container"
+         [gallerySlot]="nextSlot()"
          [gallerySlotAlign]="nextAlignSlot()"
          [gallerySlotJustify]="nextJustifySlot()"
          [style.visibility]="nextVisible()">
@@ -104,14 +107,22 @@ export class GalleryNav {
     transform: booleanAttribute
   });
 
+  /**
+   * Whether to show the buttons only while the gallery is hovered or has focus.
+   * Has no effect on devices without hover support, e.g. touch screens.
+   */
+  readonly autoHide: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultConfig.navAutoHide, {
+    transform: booleanAttribute
+  });
+
   /** @internal */
   protected readonly prevVisible: Signal<'visible' | 'hidden'> = computed(() => {
-    return (this.showDisabledButtons() || this.galleryRef.loop() || this.galleryRef.hasPrev()) ? 'visible' : 'hidden';
+    return (this.galleryRef.isCyclic() || this.showDisabledButtons() || this.galleryRef.loop() || this.galleryRef.hasPrev()) ? 'visible' : 'hidden';
   });
 
   /** @internal */
   protected readonly nextVisible: Signal<'visible' | 'hidden'> = computed(() => {
-    return (this.showDisabledButtons() || this.galleryRef.loop() || this.galleryRef.hasNext()) ? 'visible' : 'hidden';
+    return (this.galleryRef.isCyclic() || this.showDisabledButtons() || this.galleryRef.loop() || this.galleryRef.hasNext()) ? 'visible' : 'hidden';
   });
 
   /** @internal */

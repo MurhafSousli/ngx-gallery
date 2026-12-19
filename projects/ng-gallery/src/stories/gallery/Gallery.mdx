@@ -23,13 +23,27 @@ To disable native navigation, use `disableScroll` attribute. and to disable mous
 
 There are two distinct navigation modes to choose from:
 
-- **Smooth:** When you opt for the `smooth` mode which is the default, the gallery will smoothly scroll to the desired item,
-with the scrolling duration determined by the `slidingDuration`.
+- **Smooth:** The default mode animates navigation to the desired item. Configure its duration and easing with
+[`scrollDuration` and `scrollEase`](?path=/docs/documentations-smooth-scrolling--docs).
 - **Auto:** If you select the `auto` mode, the gallery will instantaneously transition to the desired item without any intermediate scrolling.
 
 **Example**
 
 [//]: # (<Canvas of={GalleryStories.SliderBehaviorExample}/>)
+
+
+### Programmatic navigation
+
+`goTo()`, `next()` and `prev()` return a promise that resolves `true` when the item is reached,
+or `false` when the navigation is invalid or interrupted (by another navigation, by dragging, or by destroying the gallery).
+
+```ts
+const gallery = viewChild.required(Gallery);
+
+async showLast(): Promise<void> {
+  const reached: boolean = await this.gallery().goTo({ index: this.gallery().itemsCount() - 1 });
+}
+```
 
 
 ### Layout

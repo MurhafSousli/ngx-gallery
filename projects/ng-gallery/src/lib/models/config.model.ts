@@ -4,7 +4,7 @@ export type GalleryItemState = 'ready' | 'loading' | 'error';
 
 export type GalleryOrientation = 'horizontal' | 'vertical';
 
-export type GalleryCounterPosition = 'top' | 'bottom';
+export type GalleryCounterPlacement = 'start' | 'center' | 'end';
 
 export type GalleryAutoplayPause = 'hover' | 'click' | 'never';
 
@@ -38,12 +38,14 @@ interface SliderOptions {
   forceSnap?: boolean;
   itemsPerView?: number;
   steps?: number | 'page';
+  /** Default duration of smooth navigation in milliseconds */
   scrollDuration?: number;
   disableScroll?: boolean;
   orientation?: GalleryOrientation;
   itemSize?: number | 'auto';
   disableMouseScroll?: boolean;
   snapAlign?: GallerySnapAlign;
+  /** Default cubic-bezier easing of smooth navigation */
   scrollEase?: BezierEasingOptions;
   resizeTransitionDuration?: number;
 }
@@ -69,10 +71,13 @@ export interface ThumbOptions {
 interface NavOptions {
   showNavDisabledButtons?: boolean;
   navOutside?: boolean;
+  navAutoHide?: boolean;
 }
 
 interface CounterOptions {
-  counterAlign?: GalleryCounterPosition;
+  counterPosition?: GalleryDock;
+  counterDocked?: boolean;
+  counterPlacement?: GalleryCounterPlacement;
   counterText?: (active: string, total: string) => string;
 }
 

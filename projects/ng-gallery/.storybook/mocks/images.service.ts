@@ -43,6 +43,8 @@ export async function getHDImages(
     return {
       src: `https://picsum.photos/id/${photo.id}/1200/${getHeight(photo, 1200)}`,
       thumb: `https://picsum.photos/id/${photo.id}/${thumbWidth}/${getHeight(photo, thumbWidth)}`,
+      width: thumbWidth,
+      height: getHeight(photo, thumbWidth),
       placeholder: `https://picsum.photos/id/${photo.id}/${placeholderWidth}/${getHeight(photo, placeholderWidth)}`,
       alt: `${photo.author} photo ${index + 1}`
     };

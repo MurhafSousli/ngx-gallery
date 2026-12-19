@@ -61,8 +61,7 @@ export default defineMain({
     return config;
   },
   staticDirs: [
-    '../src',
     './public', // 👈 serves mock versions.json for local testing
   ],
-  storySorts: [{ order: ['Documentations', ['Introduction', 'Getting Started', 'Defining Template', 'Layout', 'Alignment', 'Item Templates', 'Using Images', 'Styling', 'a11y', 'i18n'], 'Addons', ['Autoplay', 'Autoheight'], '*'] }],
+  storySorts: [{ order: ['Documentations', ['Introduction', 'Getting Started', 'Defining Template', 'Layout', 'Alignment', 'Item Templates', 'Using Images', 'Styling', 'Smooth Scrolling', 'Scroll-Driven Animations', 'a11y', 'i18n'], 'Addons', ['Autoplay', 'Autoheight'], '*'] }],
 });

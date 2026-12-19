@@ -1,6 +1,9 @@
 import { ArgTypes } from 'storybook/internal/csf';
 
 export interface LightboxCSSVariablesArgs {
+  'item-inset': string;
+  'image-max-width': string;
+  'image-max-height': string;
   'container-shape': string;
   'container-elevation-shadow': string;
   'backdrop-color': string;
@@ -17,7 +20,10 @@ export interface LightboxCSSVariablesArgs {
 }
 
 export const defaultStylingArgs: LightboxCSSVariablesArgs = {
-  'container-shape': '26px',
+  'item-inset': '2rem',
+  'image-max-width': '100%',
+  'image-max-height': '100%',
+  'container-shape': '0',
   'container-elevation-shadow': '',
   'backdrop-color': 'rgba(0, 0, 0, 0.4)',
   'backdrop-filter': 'blur(0px) saturate(100%)',
@@ -33,13 +39,40 @@ export const defaultStylingArgs: LightboxCSSVariablesArgs = {
 };
 
 export const stylingArgTypes: ArgTypes<LightboxCSSVariablesArgs> = {
+  'item-inset': {
+    name: 'item-inset',
+    control: 'text',
+    description: 'Space between the slide edges and the image',
+    table: {
+      category: 'Image',
+      defaultValue: { summary: '2rem' }
+    },
+  },
+  'image-max-width': {
+    name: 'image-max-width',
+    control: 'text',
+    description: 'Maximum image width',
+    table: {
+      category: 'Image',
+      defaultValue: { summary: '100%' }
+    },
+  },
+  'image-max-height': {
+    name: 'image-max-height',
+    control: 'text',
+    description: 'Maximum image height',
+    table: {
+      category: 'Image',
+      defaultValue: { summary: '100%' }
+    },
+  },
   'container-shape': {
     name: 'container-shape',
     control: 'text',
     description: 'Dialog border radius',
     table: {
       category: 'Appearance',
-      defaultValue: { summary: '26px' }
+      defaultValue: { summary: '0' }
     },
   },
   'container-elevation-shadow': {

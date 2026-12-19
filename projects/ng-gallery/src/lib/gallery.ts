@@ -19,9 +19,9 @@ import { SliderItem } from './slider-item/slider-item';
 import { NavigationTarget } from './models/slider.model';
 import { GalleryItemData } from './models/item.model';
 import { GalleryOptions, GalleryOrientation } from './models/config.model';
-import { BezierEasingOptions } from './smooth-scroll/smooth-scroll.model';
 import { GALLERY_OPTIONS } from './models/gallery.token';
 import { BASE_SLIDER_OPTIONS, BaseSliderOptions, GalleryRef } from './gallery-ref';
+import { BezierEasingOptions } from './smooth-scroll/smooth-scroll.model';
 
 function baseSliderOptionsFactory(): BaseSliderOptions {
   const globalConfig: GalleryOptions = inject(GALLERY_OPTIONS);
@@ -36,7 +36,6 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
     itemsPerView: globalConfig.itemsPerView,
     disableScroll: globalConfig.disableScroll,
     scrollBehavior: globalConfig.scrollBehavior,
-    scrollDuration: globalConfig.scrollDuration,
     disableMouseScroll: globalConfig.disableMouseScroll
   };
 }
@@ -58,16 +57,20 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
       @let loaderTemplate = itemLoaderDef()?.templateRef;
       @let errorTemplate = itemErrorDef()?.templateRef;
       @let visibleEntries = sensor.visibleEntries();
-      @let active = activeIndex();
-      @let anchor = anchorIndex();
-      @for (item of items(); track i; let i = $index; let count = $count) {
+      @let active = activeSlot();
+      @let anchor = anchorSlot();
+      @let data = items();
+      @let count = itemsCount();
+      @for (slot of renderedSlots(); track slot) {
+        @let i = slotToIndex(slot);
         <li sliderItem
-            [data]="item"
+            [data]="data[i]"
             [index]="i"
+            [slot]="slot"
             [count]="count"
-            [active]="active === i"
-            [anchor]="anchor === i"
-            [visible]="!!visibleEntries[i]"
+            [active]="active === slot"
+            [anchor]="anchor === slot"
+            [visible]="!!visibleEntries[slot]"
             [template]="template"
             [loaderTemplate]="loaderTemplate"
             [errorTemplate]="errorTemplate">
@@ -116,7 +119,7 @@ export class Gallery extends GalleryRef {
     // We track both the starting point and the 'live' truth from the observer
     source: () => ({
       initial: this.resolvedInitialIndex(),
-      current: this.activeIndex()
+      current: this.activeSlot()
     }),
     computation: (src, previous): NavigationTarget => {
       // 1. If we have no previous state, we are at 'init'
@@ -125,8 +128,11 @@ export class Gallery extends GalleryRef {
       }
       // 2. If activeIndex changed (e.g., via touchpad), sync the state
       // scroll directive will ignore source 'sync' in the main slider, but will update thumbnails navigation source
-      if (src.current !== previous.value.index) {
-        return { source: 'sync', index: src.current };
+      if (src.current !== untracked(() => this.resolveSlot(previous.value))) {
+        const index: number = untracked(() => this.slotToIndex(src.current));
+        return untracked(this.isCyclic)
+          ? { source: 'sync', index, slot: src.current }
+          : { source: 'sync', index };
       }
       // 3. Otherwise, keep the previous intent (prevents unnecessary emissions)
       return previous.value;
@@ -150,14 +156,17 @@ export class Gallery extends GalleryRef {
   });
 
   /**
-   * Sets the ease function used for smooth navigation between the items
-   */
-  override scrollEase: InputSignal<BezierEasingOptions> = input<BezierEasingOptions>(this.defaultConfig.scrollEase);
-
-  /**
    * Sets the sliding direction
    */
   override orientation: InputSignal<GalleryOrientation> = input<GalleryOrientation>(this.defaultConfig.orientation);
+
+  /** Duration of smooth navigation in milliseconds; inherited by thumbnails unless overridden. */
+  override readonly scrollDuration: InputSignalWithTransform<number, string | number> = input<number, string | number>(this.defaultConfig.scrollDuration, {
+    transform: numberAttribute
+  });
+
+  /** Cubic-bezier easing of smooth navigation; inherited by thumbnails unless overridden. */
+  override readonly scrollEase: InputSignal<BezierEasingOptions> = input<BezierEasingOptions>(this.defaultConfig.scrollEase);
 
   /** @internal */
   protected readonly liveRegion: Signal<string> = computed(() => {
