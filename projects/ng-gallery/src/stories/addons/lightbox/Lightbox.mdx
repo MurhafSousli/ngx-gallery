@@ -44,19 +44,23 @@ With `closedBy="any"`, clicking the empty area around an image closes the lightb
 
 ## Image size and responsiveness
 
-The slide fills the screen and the image is inset from the edges. Control the size with CSS variables, and make them responsive with plain media queries.
+The slide fills the screen and the image is inset from the edges. Control the size with the `ng-lightbox-overrides` mixin, and make it responsive with plain media queries.
 
-```css
+```scss
+@use 'ng-gallery' as gallery;
+
 .my-lightbox {
-  --lb-item-inset: 3rem;
-  --lb-image-max-width: 1200px;
-  --lb-image-max-height: 80%;
-}
+  @include gallery.ng-lightbox-overrides((
+    item-inset: 3rem,
+    image-max-width: 1200px,
+    image-max-height: 80%
+  ));
 
-@media (max-width: 767px) {
-  .my-lightbox {
-    --lb-item-inset: 0.5rem;
-    --lb-image-max-height: 100%;
+  @media (max-width: 767px) {
+    @include gallery.ng-lightbox-overrides((
+      item-inset: 0.5rem,
+      image-max-height: 100%
+    ));
   }
 }
 ```

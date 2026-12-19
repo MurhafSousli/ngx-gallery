@@ -1,0 +1,70 @@
+:host {
+  // The `--lb-grid-*` variables win over the inputs, so they can be overridden from CSS
+  --_size: var(--lb-grid-size, var(--_input-size, 160px));
+  --_gap: var(--lb-grid-gap, var(--_input-gap, 8px));
+  --_aspect-ratio: var(--lb-grid-aspect-ratio, var(--_input-aspect-ratio, 1));
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--_size));
+  gap: var(--_gap);
+}
+
+.g-grid-item {
+  appearance: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: none;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  color: inherit;
+  background-color: color-mix(in srgb, Canvas, CanvasText 8%);
+  border-radius: var(--lb-grid-thumb-shape, 8px);
+  aspect-ratio: var(--_aspect-ratio);
+
+  &:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  ::ng-deep img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+:host(.g-grid-fixed-height) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+
+  // Keeps the last row from stretching to the full width
+  &::after {
+    content: '';
+    flex-grow: 9999;
+  }
+
+  .g-grid-item {
+    aspect-ratio: var(--_ratio);
+    // Growing in proportion to the ratio keeps the same height for every item in a row
+    flex-grow: var(--_ratio);
+    flex-basis: calc(var(--_ratio) * var(--_size));
+  }
+}
+
+:host(.g-grid-masonry) {
+  display: block;
+  column-width: var(--_size);
+  column-gap: var(--_gap);
+
+  .g-grid-item {
+    display: block;
+    width: 100%;
+    margin-bottom: var(--_gap);
+    break-inside: avoid;
+    aspect-ratio: var(--_ratio);
+  }
+}
