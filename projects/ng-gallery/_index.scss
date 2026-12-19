@@ -27,6 +27,12 @@
     'autoplay-thickness',
     'autoplay-background-color',
     'autoplay-stroke-color',
+    'grid-size',
+    'grid-gap',
+    'grid-aspect-ratio',
+    'grid-columns',
+    'grid-thumb-shape',
+    'grid-active-color',
   );
 
   @each $key in $gallery-keys {
@@ -61,10 +67,6 @@
     'item-inset',
     'image-max-width',
     'image-max-height',
-    'grid-size',
-    'grid-gap',
-    'grid-aspect-ratio',
-    'grid-thumb-shape',
     'container-shape',
     'container-elevation-shadow',
     'duration-in',

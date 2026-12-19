@@ -1,0 +1,92 @@
+:host {
+  // The `--g-grid-*` variables win over the inputs, so they can be overridden from CSS
+  --_size: var(--g-grid-size, var(--_input-size, 160px));
+  --_gap: var(--g-grid-gap, var(--_input-gap, 8px));
+  --_aspect-ratio: var(--g-grid-aspect-ratio, var(--_input-aspect-ratio, 1));
+  --_columns: var(--g-grid-columns, var(--_input-columns));
+
+  display: grid;
+  grid-template-columns: repeat(var(--_columns, auto-fill), var(--_size));
+  gap: var(--_gap);
+  // Scrolls inside a gallery slot
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.g-grid-item {
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  background-color: color-mix(in srgb, Canvas, CanvasText 8%);
+  border-radius: var(--g-grid-thumb-shape, 8px);
+  aspect-ratio: var(--_aspect-ratio);
+
+  &.g-grid-item-active {
+    outline: 2px solid var(--g-grid-active-color, Highlight);
+    outline-offset: -2px;
+  }
+
+  ::ng-deep img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// Thumbnail buttons, from the default template or a custom one
+:host ::ng-deep .g-grid-item > button {
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+:host(.g-grid-fixed-height) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+
+  // Keeps the last row from stretching to the full width
+  &::after {
+    content: '';
+    flex-grow: 9999;
+  }
+
+  .g-grid-item {
+    aspect-ratio: var(--_ratio);
+    // Growing in proportion to the ratio keeps the same height for every item in a row
+    flex-grow: var(--_ratio);
+    flex-basis: calc(var(--_ratio) * var(--_size));
+  }
+}
+
+// Column balancing breaks when the height is constrained, so masonry does not scroll
+:host(.g-grid-masonry) {
+  display: block;
+  max-height: none;
+  overflow-y: visible;
+  column-width: var(--_size);
+  column-count: var(--_columns, auto);
+  column-gap: var(--_gap);
+
+  .g-grid-item {
+    display: block;
+    width: 100%;
+    margin-bottom: var(--_gap);
+    break-inside: avoid;
+    aspect-ratio: var(--_ratio);
+  }
+}

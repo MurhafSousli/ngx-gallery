@@ -2,6 +2,7 @@ export * from './lib/nav/gallery-nav';
 export * from './lib/nav/gallery-nav-button';
 export * from './lib/thumbs/gallery-thumbs';
 export * from './lib/thumbs/gallery-thumb-click';
+export * from './lib/grid/gallery-grid';
 export * from './lib/counter/gallery-counter';
 export * from './lib/image/gallery-image';
 export * from './lib/gallery';

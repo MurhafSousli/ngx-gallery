@@ -48,7 +48,46 @@ export class lightboxForWithGalleryParentComponent {
   lightboxForElement: Signal<ElementRef<HTMLButtonElement>> = viewChild(LightboxFor, { read: ElementRef });
 }
 
+@Component({
+  imports: [LightboxModule],
+  template: `
+    <ng-template lightbox #lightbox="lightbox" disableAnimation>
+      <gallery [items]="items">
+        <div *galleryItemDef="let item"></div>
+      </gallery>
+    </ng-template>
+
+    <gallery-grid [items]="items">
+      <button *galleryGridItemDef="let item; let i = index" [lightboxFor]="lightbox" [lightboxIndex]="i">{{ i }}</button>
+    </gallery-grid>
+  `
+})
+export class lightboxForGridComponent {
+  items = [{ src: 'a.jpg' }, { src: 'b.jpg' }, { src: 'c.jpg' }];
+  lightbox: Signal<Lightbox> = viewChild(Lightbox);
+}
+
 describe('LightboxFor directive', () => {
+  describe('on a gallery-grid thumbnail', () => {
+    let fixture: ComponentFixture<lightboxForGridComponent>;
+    let component: lightboxForGridComponent;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(lightboxForGridComponent);
+      fixture.autoDetectChanges();
+      component = fixture.componentInstance;
+    });
+
+    it('should open the lightbox at the clicked thumbnail', () => {
+      const showModalSpy = vi.spyOn(component.lightbox(), 'showModal');
+      const thumbs: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('gallery-grid button'));
+      thumbs[2].click();
+
+      expect(showModalSpy).toHaveBeenCalledExactlyOnceWith(2);
+      component.lightbox().lightboxRef.instance.dialogElement.close();
+    });
+  });
+
   describe('Basic usage', () => {
     let fixture: ComponentFixture<lightboxForBasicComponent>;
     let component: lightboxForBasicComponent;
