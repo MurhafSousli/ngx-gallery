@@ -52,6 +52,20 @@ class InGalleryComponent {
   gallery = viewChild(Gallery);
 }
 
+@Component({
+  imports: [GalleryModule],
+  template: `
+    <gallery [items]="items">
+      <img *galleryItemDef="let item" galleryImage [src]="item.src"/>
+      <gallery-grid gallerySlot="start" viewTransition/>
+    </gallery>
+  `
+})
+class ViewTransitionComponent {
+  items: GalleryGridItem[] = ITEMS;
+  gallery = viewChild(Gallery);
+}
+
 describe('GalleryGrid', () => {
 
   const cells = (el: HTMLElement): HTMLElement[] => Array.from(el.querySelectorAll('.g-grid-item'));
@@ -197,6 +211,53 @@ describe('GalleryGrid', () => {
       await vi.waitFor(() => expect(cells(gridEl)[2]).toHaveClass('g-grid-item-active'));
       expect(cells(gridEl)[0]).not.toHaveClass('g-grid-item-active');
       expect(cells(gridEl)[0].querySelector('button')).not.toHaveAttribute('aria-current');
+    });
+  });
+
+  describe('inside a gallery with viewTransition', () => {
+    let fixture: ComponentFixture<ViewTransitionComponent>;
+    let component: ViewTransitionComponent;
+    let gridEl: HTMLElement;
+    let startViewTransition: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(async () => {
+      startViewTransition = vi.spyOn(document, 'startViewTransition').mockImplementation(((update: () => Promise<void>) => {
+        const finished: Promise<void> = Promise.resolve().then(update);
+        return { finished, ready: finished, updateCallbackDone: finished, skipTransition: () => undefined };
+      }) as unknown as typeof document.startViewTransition);
+
+      fixture = TestBed.createComponent(ViewTransitionComponent);
+      component = fixture.componentInstance;
+      fixture.autoDetectChanges();
+      gridEl = fixture.debugElement.query(By.directive(GalleryGrid)).nativeElement;
+      await fixture.whenStable();
+    });
+
+    afterEach(() => vi.restoreAllMocks());
+
+    const indexes = (): string[] => cells(gridEl).map((cell: HTMLElement) => cell.dataset['index']);
+
+    it('should remove the active item from the grid', async () => {
+      await vi.waitFor(() => expect(indexes()).toEqual(['1', '2']));
+    });
+
+    it('should navigate in a view transition and swap the active item', async () => {
+      await vi.waitFor(() => expect(indexes()).toEqual(['1', '2']));
+      const goTo = vi.spyOn(component.gallery(), 'goTo');
+
+      cells(gridEl)[1].querySelector('button').click();
+
+      expect(startViewTransition).toHaveBeenCalledOnce();
+      await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith({ index: 2, behavior: 'auto' }));
+      await vi.waitFor(() => expect(indexes()).toEqual(['0', '1']));
+    });
+
+    it('should not leave a view transition name behind', async () => {
+      await vi.waitFor(() => expect(indexes()).toEqual(['1', '2']));
+      cells(gridEl)[0].querySelector('button').click();
+
+      await vi.waitFor(() => expect(indexes()).toEqual(['0', '2']));
+      await vi.waitFor(() => expect(fixture.nativeElement.querySelectorAll('[style*="view-transition-name"]').length).toBe(0));
     });
   });
 });

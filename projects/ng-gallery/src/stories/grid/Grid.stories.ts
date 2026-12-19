@@ -131,3 +131,39 @@ export const InGallery = meta.story({
     await expect(thumbs[0]).not.toHaveAttribute('aria-current');
   },
 });
+
+export const GalleryViewTransition = meta.story({
+  name: 'View transition in a gallery',
+  args: { columns: 2, size: 96, gap: 6 },
+  render: (args, { loaded: { items } }) => ({
+    props: { ...args, items },
+    template: `
+      <gallery [items]="items" style="height: 480px">
+        <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+        <gallery-nav/>
+        <gallery-grid gallerySlot="end" viewTransition [columns]="columns" [size]="size" [gap]="gap"/>
+      </gallery>
+    `
+  }),
+});
+
+export const LightboxViewTransition = meta.story({
+  name: 'View transition to the lightbox',
+  args: { layout: 'fixed', size: 160, gap: 8, aspectRatio: 1 },
+  render: (args, { loaded: { items } }) => ({
+    props: { ...args, items },
+    template: `
+      <ng-template lightbox #lightbox="lightbox" viewTransition>
+        <gallery [items]="items">
+          <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+          <gallery-nav/>
+          <gallery-counter/>
+        </gallery>
+      </ng-template>
+
+      <gallery-grid [items]="items" [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
+        ${ lightboxThumb }
+      </gallery-grid>
+    `
+  }),
+});

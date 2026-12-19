@@ -47,6 +47,28 @@ The grid has no knowledge of the lightbox. Define the thumbnail with `galleryGri
 </gallery-grid>
 ```
 
+## View transition
+
+The thumbnail can morph into the image it opens, with the View Transition API. It is opt-in, ignored when the browser does not support it or the user prefers reduced motion.
+
+**Into the lightbox.** Add `viewTransition` to the `lightbox` template. The thumbnail with `lightboxFor` morphs into the lightbox image, and back when the lightbox closes on the item it opened at.
+
+```html
+<ng-template lightbox #lightbox="lightbox" viewTransition>...</ng-template>
+```
+
+<Canvas of={GridStories.LightboxViewTransition} />
+
+**Into the gallery.** Add `viewTransition` to a grid placed inside a `gallery`. The clicked thumbnail morphs into the gallery slide, and the active item is removed from the grid.
+
+```html
+<gallery-grid gallerySlot="end" viewTransition/>
+```
+
+<Canvas of={GridStories.GalleryViewTransition} />
+
+The transition waits briefly for the target image to load, so it looks best when the image is cached. Set `--g-view-transition-duration` on `:root` to change the duration (350ms by default).
+
 ## Fixed size
 
 Every thumbnail has the same size. Use `size` and `aspectRatio` to control it.

@@ -3,8 +3,10 @@ import {
   input,
   inject,
   signal,
+  Injector,
   createComponent,
   booleanAttribute,
+  afterNextRender,
   OnDestroy,
   TemplateRef,
   InputSignal,
@@ -15,7 +17,15 @@ import {
   InputSignalWithTransform
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { GALLERY_A11Y_OPTIONS, GALLERY_INITIAL_INDEX, GalleryA11yOptions } from 'ng-gallery';
+import {
+  GALLERY_A11Y_OPTIONS,
+  GALLERY_INITIAL_INDEX,
+  GalleryA11yOptions,
+  canTransition,
+  imageReady,
+  morphTransition,
+  whenVisible
+} from 'ng-gallery';
 import { LIGHTBOX_OPTIONS, LightboxOptions, DialogClosePolicy } from './lightbox.model';
 import { LightboxDialog } from './lightbox-dialog';
 
@@ -42,6 +52,7 @@ export class Lightbox implements OnDestroy {
   private readonly appRef: ApplicationRef = inject(ApplicationRef);
   private readonly templateRef: TemplateRef<any> = inject(TemplateRef);
   private readonly environmentInjector: EnvironmentInjector = inject(EnvironmentInjector);
+  private readonly injector: Injector = inject(Injector);
 
   /** Initial index of the gallery. */
   readonly initialIndex: WritableSignal<number> = signal<number>(0);
@@ -76,49 +87,136 @@ export class Lightbox implements OnDestroy {
 
   lightboxRef: ComponentRef<LightboxDialog>;
 
-  showModal(i: number = 0): void {
+  /**
+   * Morphs the `origin` thumbnail into the lightbox image when opening, and back when closing.
+   * It requires passing the `origin` element to `showModal`, which `lightboxFor` does.
+   */
+  readonly viewTransition: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultOptions.viewTransition, {
+    transform: booleanAttribute
+  });
+
+  /**
+   * Opens the lightbox.
+   * @param i Index of the item to show.
+   * @param origin The thumbnail the lightbox opens from, used by `viewTransition`.
+   */
+  showModal(i: number = 0, origin?: HTMLElement): void {
+    const thumb: HTMLElement | null = this.viewTransition() && origin && canTransition(this.document)
+      ? origin.querySelector('img') ?? origin
+      : null;
+
+    const ref: ComponentRef<LightboxDialog> = this.open(i, thumb);
+    if (thumb) {
+      void this.morphOpen(ref, i, thumb);
+    }
+  }
+
+  /**
+   * The dialog opens hidden and settles (scroll, image load) while the page keeps rendering.
+   * Then the transition only reveals it, so rendering is never paused for long.
+   */
+  private async morphOpen(ref: ComponentRef<LightboxDialog>, i: number, thumb: HTMLElement): Promise<void> {
+    const dialog: HTMLDialogElement = ref.instance.dialogElement;
+    dialog.setAttribute('pending', '');
+
+    await new Promise<void>((resolve: () => void) => afterNextRender(resolve, { injector: this.injector }));
+    const slide: HTMLElement | null = await whenVisible(this.document, () => this.slide(ref, `[galleryIndex="${ i }"]`), 500);
+    const target: HTMLElement | null = slide?.querySelector('img') ?? slide;
+    await imageReady(target, 500);
+
+    if (this.lightboxRef !== ref || !dialog.open) {
+      dialog.removeAttribute('pending');
+      return;
+    }
+
+    await morphTransition(this.document, thumb, async () => {
+      dialog.removeAttribute('pending');
+      return target;
+    }, { layers: () => this.layers(ref) });
+
+    // The closing animation keeps the dialog on screen long enough to capture the old state of the closing morph
+    if (this.lightboxRef === ref && !this.disableAnimation()) {
+      ref.instance.disableAnimation = false;
+      ref.changeDetectorRef.detectChanges();
+    }
+  }
+
+  private slide(ref: ComponentRef<LightboxDialog>, selector: string): HTMLElement | null {
+    return ref.instance.dialogElement.querySelector(`gallery > g-slider ${ selector }`) ?? null;
+  }
+
+  /** The dialog UI that stays above the morph, e.g. the close button, navigation and counter */
+  private layers(ref: ComponentRef<LightboxDialog>): Element[] {
+    return Array.from(ref.instance.dialogElement.querySelectorAll(':scope > :not(gallery), :scope > gallery > :not(g-slider)'));
+  }
+
+  private slideImage(ref: ComponentRef<LightboxDialog>, selector: string): HTMLElement | null {
+    const slide: HTMLElement | null = this.slide(ref, selector);
+    return slide?.querySelector('img') ?? slide;
+  }
+
+  private open(i: number, thumb: HTMLElement | null = null): ComponentRef<LightboxDialog> {
     this.initialIndex.set(i);
 
     // Create the lightbox component
-    this.lightboxRef = createComponent(LightboxDialog, {
+    const ref: ComponentRef<LightboxDialog> = this.lightboxRef = createComponent(LightboxDialog, {
       environmentInjector: this.environmentInjector
     });
-    this.lightboxRef.instance.templateRef = this.templateRef;
-    this.lightboxRef.instance.closedBy = this.closedBy();
-    this.lightboxRef.instance.hideCloseButton = this.hideCloseButton();
-    this.lightboxRef.instance.disableAnimation = this.disableAnimation();
-    this.lightboxRef.instance.class = this.panelClass();
-    this.lightboxRef.instance.ariaLabel = this.ariaLabel();
-    this.lightboxRef.instance.ariaLabelledBy = this.ariaLabelledBy();
-    const dialogElement: HTMLDialogElement = this.lightboxRef.instance.dialogElement;
+    ref.instance.templateRef = this.templateRef;
+    ref.instance.closedBy = this.closedBy();
+    ref.instance.hideCloseButton = this.hideCloseButton();
+    // The morph replaces the dialog animation
+    ref.instance.disableAnimation = this.disableAnimation() || !!thumb;
+    ref.instance.class = this.panelClass();
+    ref.instance.ariaLabel = this.ariaLabel();
+    ref.instance.ariaLabelledBy = this.ariaLabelledBy();
+    const dialogElement: HTMLDialogElement = ref.instance.dialogElement;
 
-    this.appRef.attachView(this.lightboxRef.hostView);
-    this.document.body.appendChild(this.lightboxRef.location.nativeElement);
+    this.appRef.attachView(ref.hostView);
+    this.document.body.appendChild(ref.location.nativeElement);
 
     // Open dialog
     dialogElement.showModal();
 
     // Cleanup on close
     dialogElement.addEventListener('close', () => {
+      // Closed before the opening morph revealed it, there is nothing on screen to morph
+      if (dialogElement.hasAttribute('pending')) {
+        this.destroy(ref);
+        return;
+      }
+
+      // Morph back only when the user is still on the item the lightbox opened at
+      const active: HTMLElement | null = dialogElement.querySelector('gallery > g-slider .g-active-item');
+      if (thumb?.isConnected && canTransition(this.document) && active?.getAttribute('galleryIndex') === `${ i }`) {
+        void morphTransition(this.document, this.slideImage(ref, '.g-active-item'), async () => {
+          this.destroy(ref);
+          return thumb;
+        }, { layers: () => this.layers(ref) });
+        return;
+      }
+
       // Inspect all running CSS transitions / animations on the dialog
       const animations = dialogElement.getAnimations({ subtree: false });
 
       if (animations.length === 0) {
         // Fallback if no CSS transition was active
-        this.destroy();
+        this.destroy(ref);
         return;
       }
 
       // Wait for active exit animations (opacity, scale, etc.) to complete
-      Promise.allSettled(animations.map(anim => anim.finished)).then(() => this.destroy());
+      Promise.allSettled(animations.map(anim => anim.finished)).then(() => this.destroy(ref));
     }, { once: true });
+    return ref;
   }
 
-  private destroy(): void {
-    if (!this.lightboxRef) return;
-    this.appRef.detachView(this.lightboxRef.hostView);
-    this.lightboxRef.destroy();
-    this.lightboxRef = null;
+  /** Destroys the given dialog, a newer one that opened meanwhile stays */
+  private destroy(ref: ComponentRef<LightboxDialog> | null = this.lightboxRef): void {
+    if (!ref || ref.hostView.destroyed) return;
+    this.appRef.detachView(ref.hostView);
+    ref.destroy();
+    if (this.lightboxRef === ref) this.lightboxRef = null;
   }
 
   ngOnDestroy(): void {

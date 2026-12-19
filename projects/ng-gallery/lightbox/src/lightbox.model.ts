@@ -21,6 +21,7 @@ export interface LightboxOptions {
   hideCloseButton?: boolean;
   closedBy?: DialogClosePolicy;
   disableAnimation?: boolean;
+  viewTransition?: boolean;
 }
 
 export function provideLightboxOptions(options: LightboxOptions): Provider {

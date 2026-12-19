@@ -110,6 +110,12 @@
   }
 }
 
+/* Open but not shown yet, while a view transition prepares */
+:host[pending],
+:host[pending]::backdrop {
+  visibility: hidden;
+}
+
 /* --- ACCESSIBILITY: DIALOG & BACKDROP MOTION KILL --- */
 @media (prefers-reduced-motion: reduce) {
   :host {
