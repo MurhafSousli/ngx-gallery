@@ -140,14 +140,13 @@ describe('LightboxDialog', () => {
     expect(customBtn).toHaveAttribute('aria-label', 'Close modal');
   });
 
-  it('default close button should call dialog.close()', () => {
+  it('default close button should close the dialog', () => {
     showDialog();
-    vi.spyOn(dialogEl, 'close');
 
     const btn = dialogEl.querySelector('[defaultCloseButton]') as HTMLButtonElement;
     btn.click();
 
-    expect(dialogEl.close).toHaveBeenCalled();
+    expect(dialogEl.open).toBe(false);
   });
 
   function setupSafariFallback() {
@@ -164,8 +163,6 @@ describe('LightboxDialog', () => {
     setupSafariFallback();
     showDialog();
 
-    const closeSpy = vi.spyOn(dialogEl, 'close');
-
     // Mock the dialog dimensions (e.g., a centered 100x100 slot)
     vi.spyOn(dialogEl, 'getBoundingClientRect').mockReturnValue({
       left: 100, right: 200, top: 100, bottom: 200
@@ -180,7 +177,7 @@ describe('LightboxDialog', () => {
       button: 0
     }));
 
-    expect(closeSpy).toHaveBeenCalled();
+    expect(dialogEl.open).toBe(false);
   });
 
   it('fallback: does NOT close when clicking inside the dialog content', () => {
@@ -256,9 +253,8 @@ describe('LightboxDialog', () => {
 
     it('should close when clicking the slide outside its content', () => {
       mountSlide();
-      const closeSpy = vi.spyOn(dialogEl, 'close');
       click(slide, 10, 10);
-      expect(closeSpy).toHaveBeenCalled();
+      expect(dialogEl.open).toBe(false);
     });
 
     it('should not close when clicking on the content', () => {

@@ -147,6 +147,28 @@ export const GalleryViewTransition = meta.story({
   }),
 });
 
+export const AnimateOrder = meta.story({
+  name: 'Animated order in a gallery',
+  args: { columns: 2, size: 96, gap: 6 },
+  render: (args, { loaded: { items } }) => ({
+    props: { ...args, items },
+    template: `
+      <gallery [items]="items" style="height: 480px">
+        <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+        <gallery-nav/>
+        <gallery-grid gallerySlot="end" viewTransition animateOrder [columns]="columns" [size]="size" [gap]="gap"/>
+      </gallery>
+    `
+  }),
+  play: async ({ canvasElement, userEvent }) => {
+    const grid = canvasElement.querySelector('gallery-grid');
+    await userEvent.click(grid.querySelector('[data-index="3"] button'));
+    await waitFor(() => expect(grid.querySelector('[data-index="3"]')).toBeNull());
+    await expect(grid.querySelector('[data-index="0"]')).not.toBeNull();
+    await waitFor(() => expect(grid.querySelector('[style*="view-transition-name"]')).toBeNull());
+  },
+});
+
 export const LightboxViewTransition = meta.story({
   name: 'View transition to the lightbox',
   args: { layout: 'fixed', size: 160, gap: 8, aspectRatio: 1 },

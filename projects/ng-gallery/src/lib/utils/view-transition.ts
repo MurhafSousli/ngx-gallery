@@ -1,41 +1,25 @@
+// Styled by `_view-transition.scss`
 const HERO: string = 'g-hero';
-
-// Pseudo elements cannot be styled by component styles, a constructed sheet also works with a strict CSP
-const STYLES: string = `
-::view-transition-group(${ HERO }) {
-  animation-duration: var(--g-view-transition-duration, 350ms);
-  animation-timing-function: ease;
-  overflow: clip;
-}
-::view-transition-image-pair(${ HERO }) {
-  isolation: auto;
-}
-::view-transition-old(${ HERO }),
-::view-transition-new(${ HERO }) {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  mix-blend-mode: normal;
-  animation: none;
-}`;
-
-const styledDocs: WeakSet<Document> = new WeakSet<Document>();
-
-function applyStyles(doc: Document): void {
-  if (styledDocs.has(doc)) return;
-  styledDocs.add(doc);
-  const sheet: CSSStyleSheet = new CSSStyleSheet();
-  sheet.replaceSync(STYLES);
-  doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
-}
 
 function setName(el: HTMLElement | null | undefined, name: string | null): void {
   if (!el) return;
   if (name) {
     el.style.setProperty('view-transition-name', name);
+    // Not nested in a clipping ancestor group, e.g. the grid of the thumbnail it comes from
+    el.style.setProperty('view-transition-group', 'none');
   } else {
     el.style.removeProperty('view-transition-name');
+    el.style.removeProperty('view-transition-group');
   }
+}
+
+/**
+ * Starts a view transition scoped to `scope` where element-scoped transitions are supported, otherwise on the document.
+ * A scoped transition pauses the rendering of the scope only, and does not cover the page outside of it.
+ */
+export function startViewTransition(doc: Document, scope: Element | null | undefined, update: () => Promise<void>): ViewTransition {
+  const el = scope as (Element & { startViewTransition?: (update: () => Promise<void>) => ViewTransition }) | null | undefined;
+  return typeof el?.startViewTransition === 'function' ? el.startViewTransition(update) : doc.startViewTransition(update);
 }
 
 /** Whether view transitions are supported, and the user did not ask for reduced motion. */
@@ -83,10 +67,7 @@ export function imageReady(el: Element | null | undefined, timeout: number = 100
   ]);
 }
 
-/**
- * Rendering is paused during the update, so `content-visibility: auto` ancestors that just scrolled into view are still skipped
- * and the browser does not capture the element. Returns a function that restores them.
- */
+/** Renders the `content-visibility: auto` ancestors of the element, returns a function that restores them */
 function renderSkipped(el: HTMLElement | null | undefined): () => void {
   const forced: HTMLElement[] = [];
   for (let node: HTMLElement | null | undefined = el; node; node = node.parentElement) {
@@ -148,6 +129,8 @@ export interface MorphOptions {
   layers?: () => Iterable<Element>;
   /** Aspect ratio of the target image while it is not loaded, it defaults to the ratio of the origin image. */
   ratio?: number;
+  /** Element to scope the transition to, it must contain `from` and the target. It defaults to the document. */
+  scope?: Element;
 }
 
 /**
@@ -158,29 +141,29 @@ export async function morphTransition(
   doc: Document,
   from: HTMLElement | null | undefined,
   update: () => Promise<HTMLElement | null | undefined>,
-  { layers, ratio = naturalRatio(from) }: MorphOptions = {}
+  { layers, ratio = naturalRatio(from), scope }: MorphOptions = {}
 ): Promise<void> {
   if (!from || !canTransition(doc)) {
     await update();
     return;
   }
 
-  applyStyles(doc);
   let to: HTMLElement | null | undefined;
   let restoreTo: () => void = () => undefined;
   let restoreSkipped: () => void = () => undefined;
   const restoreFrom: () => void = fitImage(from);
   const named: Set<HTMLElement> = new Set<HTMLElement>();
-  // The morph is drawn above the page, named elements later in paint order are drawn above it
+  // The morph is drawn above the page, named layers are raised above it by `_view-transition.scss`
   const nameLayers = (): void => {
     const name = (el: Element): void => {
       if (!(el instanceof HTMLElement) || named.has(el)) return;
-      // An element without a box cannot be captured, its children can
+      // `display: contents` has no box, so a name on it captures nothing (e.g. the host of `gallery-nav`). The style read does not repaint
       if (getComputedStyle(el).display === 'contents') {
         Array.from(el.children).forEach(name);
         return;
       }
       setName(el, `g-layer-${ named.size }`);
+      el.style.setProperty('view-transition-class', 'g-layer');
       named.add(el);
     };
     for (const el of layers?.() ?? []) {
@@ -191,10 +174,11 @@ export async function morphTransition(
   nameLayers();
 
   try {
-    await doc.startViewTransition(async () => {
+    await startViewTransition(doc, scope, async () => {
       setName(from, null);
       restoreFrom();
       to = await update();
+      // A slide that just scrolled into view is still skipped by `content-visibility: auto` while rendering is paused
       restoreSkipped = renderSkipped(to);
       restoreTo = fitImage(to, naturalRatio(to) ?? ratio);
       setName(to, HERO);
@@ -206,6 +190,9 @@ export async function morphTransition(
     restoreFrom();
     restoreTo();
     restoreSkipped();
-    named.forEach((el: HTMLElement) => setName(el, null));
+    named.forEach((el: HTMLElement) => {
+      setName(el, null);
+      el.style.removeProperty('view-transition-class');
+    });
   }
 }

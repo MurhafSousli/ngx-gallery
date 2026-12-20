@@ -1,3 +1,5 @@
+@use '../../../_view-transition';
+
 :host {
   // The `--g-grid-*` variables win over the inputs, so they can be overridden from CSS
   --_size: var(--g-grid-size, var(--_input-size, 160px));
@@ -7,6 +9,8 @@
 
   display: grid;
   grid-template-columns: repeat(var(--_columns, auto-fill), var(--_size));
+  // Explicit rows, WebKit sizes auto rows before the aspect ratio of the scrolling items and they overlap the gap
+  grid-auto-rows: calc(var(--_size) / var(--_aspect-ratio));
   gap: var(--_gap);
   // Scrolls inside a gallery slot
   max-height: 100%;

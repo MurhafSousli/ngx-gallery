@@ -219,12 +219,19 @@ describe('GalleryGrid', () => {
     let component: ViewTransitionComponent;
     let gridEl: HTMLElement;
     let startViewTransition: ReturnType<typeof vi.spyOn>;
+    let startScopedTransition: ReturnType<typeof vi.fn>;
+    const elementProto = Element.prototype as unknown as { startViewTransition?: unknown };
+    const nativeScopedTransition: unknown = elementProto.startViewTransition;
 
     beforeEach(async () => {
-      startViewTransition = vi.spyOn(document, 'startViewTransition').mockImplementation(((update: () => Promise<void>) => {
+      const mockTransition = (update: () => Promise<void>) => {
         const finished: Promise<void> = Promise.resolve().then(update);
         return { finished, ready: finished, updateCallbackDone: finished, skipTransition: () => undefined };
-      }) as unknown as typeof document.startViewTransition);
+      };
+      startViewTransition = vi.spyOn(document, 'startViewTransition').mockImplementation(mockTransition as unknown as typeof document.startViewTransition);
+      // Chromium supports element-scoped transitions, the grid scopes its transitions to the gallery
+      startScopedTransition = vi.fn(mockTransition);
+      elementProto.startViewTransition = startScopedTransition;
 
       fixture = TestBed.createComponent(ViewTransitionComponent);
       component = fixture.componentInstance;
@@ -233,7 +240,14 @@ describe('GalleryGrid', () => {
       await fixture.whenStable();
     });
 
-    afterEach(() => vi.restoreAllMocks());
+    afterEach(() => {
+      vi.restoreAllMocks();
+      if (nativeScopedTransition) {
+        elementProto.startViewTransition = nativeScopedTransition;
+      } else {
+        delete elementProto.startViewTransition;
+      }
+    });
 
     const indexes = (): string[] => cells(gridEl).map((cell: HTMLElement) => cell.dataset['index']);
 
@@ -247,7 +261,9 @@ describe('GalleryGrid', () => {
 
       cells(gridEl)[1].querySelector('button').click();
 
-      expect(startViewTransition).toHaveBeenCalledOnce();
+      expect(startScopedTransition).toHaveBeenCalledOnce();
+      expect(startScopedTransition.mock.contexts[0]).toBe(gridEl.closest('gallery'));
+      expect(startViewTransition).not.toHaveBeenCalled();
       await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith({ index: 2, behavior: 'auto' }));
       await vi.waitFor(() => expect(indexes()).toEqual(['0', '1']));
     });

@@ -120,29 +120,48 @@ export class Lightbox implements OnDestroy {
     dialog.setAttribute('pending', '');
 
     await new Promise<void>((resolve: () => void) => afterNextRender(resolve, { injector: this.injector }));
-    const slide: HTMLElement | null = await whenVisible(this.document, () => this.slide(ref, `[galleryIndex="${ i }"]`), 500);
-    const target: HTMLElement | null = slide?.querySelector('img') ?? slide;
+    const target: HTMLElement | null = this.slideImage(await whenVisible(this.document, () => this.slide(ref, i), 500));
     await imageReady(target, 500);
 
-    if (this.lightboxRef !== ref || !dialog.open) {
-      dialog.removeAttribute('pending');
-      return;
-    }
-
+    if (!dialog.open) return;
     await morphTransition(this.document, thumb, async () => {
       dialog.removeAttribute('pending');
       return target;
     }, { layers: () => this.layers(ref) });
 
-    // The closing animation keeps the dialog on screen long enough to capture the old state of the closing morph
-    if (this.lightboxRef === ref && !this.disableAnimation()) {
+    // A close that does not morph back (e.g. the user moved to another item) plays the dialog animation
+    if (!this.disableAnimation() && !ref.hostView.destroyed) {
       ref.instance.disableAnimation = false;
       ref.changeDetectorRef.detectChanges();
     }
   }
 
-  private slide(ref: ComponentRef<LightboxDialog>, selector: string): HTMLElement | null {
-    return ref.instance.dialogElement.querySelector(`gallery > g-slider ${ selector }`) ?? null;
+  private async morphClose(ref: ComponentRef<LightboxDialog>, i: number, thumb: HTMLElement): Promise<void> {
+    // Morph back only when the user is still on the item the lightbox opened at
+    const active: HTMLElement | null = this.slide(ref);
+    if (!thumb.isConnected || !canTransition(this.document) || active?.getAttribute('galleryIndex') !== `${ i }`) {
+      return this.destroyAfterAnimation(ref);
+    }
+    await morphTransition(this.document, this.slideImage(active), async () => {
+      this.destroy(ref);
+      return thumb;
+    }, { layers: () => this.layers(ref) });
+  }
+
+  /** Waits for the closing animation of the dialog, if any */
+  private destroyAfterAnimation(ref: ComponentRef<LightboxDialog>): Promise<void> {
+    const animations: Animation[] = ref.instance.dialogElement.getAnimations({ subtree: false });
+    return Promise.allSettled(animations.map((animation: Animation) => animation.finished)).then(() => this.destroy(ref));
+  }
+
+  /** The slide at the given index, or the active one */
+  private slide(ref: ComponentRef<LightboxDialog>, i?: number): HTMLElement | null {
+    const selector: string = i == null ? '.g-active-item' : `[galleryIndex="${ i }"]`;
+    return ref.instance.dialogElement.querySelector(`gallery > g-slider ${ selector }`);
+  }
+
+  private slideImage(slide: HTMLElement | null): HTMLElement | null {
+    return slide?.querySelector('img') ?? slide;
   }
 
   /** The dialog UI that stays above the morph, e.g. the close button, navigation and counter */
@@ -150,12 +169,7 @@ export class Lightbox implements OnDestroy {
     return Array.from(ref.instance.dialogElement.querySelectorAll(':scope > :not(gallery), :scope > gallery > :not(g-slider)'));
   }
 
-  private slideImage(ref: ComponentRef<LightboxDialog>, selector: string): HTMLElement | null {
-    const slide: HTMLElement | null = this.slide(ref, selector);
-    return slide?.querySelector('img') ?? slide;
-  }
-
-  private open(i: number, thumb: HTMLElement | null = null): ComponentRef<LightboxDialog> {
+  private open(i: number, thumb: HTMLElement | null): ComponentRef<LightboxDialog> {
     this.initialIndex.set(i);
 
     // Create the lightbox component
@@ -174,39 +188,15 @@ export class Lightbox implements OnDestroy {
 
     this.appRef.attachView(ref.hostView);
     this.document.body.appendChild(ref.location.nativeElement);
-
-    // Open dialog
     dialogElement.showModal();
 
-    // Cleanup on close
+    // Closed before the opening morph revealed it, there is nothing on screen to morph
     dialogElement.addEventListener('close', () => {
-      // Closed before the opening morph revealed it, there is nothing on screen to morph
-      if (dialogElement.hasAttribute('pending')) {
-        this.destroy(ref);
-        return;
+      if (!thumb || dialogElement.hasAttribute('pending')) {
+        void this.destroyAfterAnimation(ref);
+      } else {
+        void this.morphClose(ref, i, thumb);
       }
-
-      // Morph back only when the user is still on the item the lightbox opened at
-      const active: HTMLElement | null = dialogElement.querySelector('gallery > g-slider .g-active-item');
-      if (thumb?.isConnected && canTransition(this.document) && active?.getAttribute('galleryIndex') === `${ i }`) {
-        void morphTransition(this.document, this.slideImage(ref, '.g-active-item'), async () => {
-          this.destroy(ref);
-          return thumb;
-        }, { layers: () => this.layers(ref) });
-        return;
-      }
-
-      // Inspect all running CSS transitions / animations on the dialog
-      const animations = dialogElement.getAnimations({ subtree: false });
-
-      if (animations.length === 0) {
-        // Fallback if no CSS transition was active
-        this.destroy(ref);
-        return;
-      }
-
-      // Wait for active exit animations (opacity, scale, etc.) to complete
-      Promise.allSettled(animations.map(anim => anim.finished)).then(() => this.destroy(ref));
     }, { once: true });
     return ref;
   }
