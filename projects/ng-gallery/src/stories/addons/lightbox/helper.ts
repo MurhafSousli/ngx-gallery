@@ -31,8 +31,8 @@ export const defaultStylingArgs: LightboxCSSVariablesArgs = {
   'duration-in': '300ms',
   'duration-out': '300ms',
   'opacity-start': '0',
-  'scale-start': '0.95',
-  'translate-start': '0, 20px',
+  'scale-start': '1',
+  'translate-start': '0 0',
   'rotate-start': '0deg',
   'timing-in': 'ease',
   'timing-out': 'ease',
@@ -144,7 +144,7 @@ export const stylingArgTypes: ArgTypes<LightboxCSSVariablesArgs> = {
     description: 'Initial scale transformation',
     table: {
       category: 'Initial Transform State',
-      defaultValue: { summary: '0.95' }
+      defaultValue: { summary: '1' }
     }
   },
   'translate-start': {
@@ -153,7 +153,7 @@ export const stylingArgTypes: ArgTypes<LightboxCSSVariablesArgs> = {
     description: 'Initial translation (X Y format)',
     table: {
       category: 'Initial Transform State',
-      defaultValue: { summary: '0, 20px' }
+      defaultValue: { summary: '0 0' }
     }
   },
   'rotate-start': {
