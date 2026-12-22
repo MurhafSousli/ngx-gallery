@@ -3,6 +3,7 @@ export * from './lib/nav/gallery-nav-button';
 export * from './lib/thumbs/gallery-thumbs';
 export * from './lib/thumbs/gallery-thumb-click';
 export * from './lib/grid/gallery-grid';
+export * from './lib/grid/gallery-grid-view-transition';
 export * from './lib/utils/view-transition';
 export * from './lib/counter/gallery-counter';
 export * from './lib/image/gallery-image';

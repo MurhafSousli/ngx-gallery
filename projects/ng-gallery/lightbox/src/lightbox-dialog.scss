@@ -60,6 +60,9 @@
 /* --- OPEN STATE --- */
 :host[open] {
   display: flex;
+}
+
+:host[open]:not([closing]) {
   opacity: 1;
   scale: 1;
   translate: 0 0;
@@ -73,8 +76,23 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :host[open][fallback] {
+    animation: lightbox-enter var(--lb-duration-in) var(--lb-timing-in);
+  }
+}
+
+@keyframes lightbox-enter {
+  from {
+    opacity: var(--lb-opacity-start);
+    scale: var(--lb-scale-start);
+    translate: var(--lb-translate-start);
+    rotate: var(--lb-rotate-start);
+  }
+}
+
 /* --- OPENING ANIMATION (ENTER) --- */
-:host[open] {
+:host[open]:not([closing]) {
   transition:
     opacity var(--lb-duration-in) var(--lb-timing-in),
     scale var(--lb-duration-in) var(--lb-timing-in),
@@ -97,7 +115,7 @@
     overlay var(--lb-duration-out) allow-discrete;
 }
 
-:host[open]::backdrop {
+:host[open]:not([closing])::backdrop {
   /* Final state: Semi-dark and Frosted */
   background-color: var(--lb-backdrop-color, rgba(0, 0, 0, 0.4));
   backdrop-filter: var(--lb-backdrop-filter, blur(0px) saturate(100%));
@@ -118,6 +136,7 @@
 :host[pending],
 :host[pending]::backdrop {
   visibility: hidden;
+  transition: none;
 }
 
 /* --- ACCESSIBILITY: DIALOG & BACKDROP MOTION KILL --- */

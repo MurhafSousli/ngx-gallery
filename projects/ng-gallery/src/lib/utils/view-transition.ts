@@ -131,6 +131,9 @@ export interface MorphOptions {
   ratio?: number;
   /** Element to scope the transition to, it must contain `from` and the target. It defaults to the document. */
   scope?: Element;
+  onSkip?: () => void;
+  /** Called after the browser has created the transition animations. */
+  onReady?: () => void;
 }
 
 /**
@@ -141,16 +144,18 @@ export async function morphTransition(
   doc: Document,
   from: HTMLElement | null | undefined,
   update: () => Promise<HTMLElement | null | undefined>,
-  { layers, ratio = naturalRatio(from), scope }: MorphOptions = {}
+  { layers, ratio = naturalRatio(from), scope, onSkip, onReady }: MorphOptions = {}
 ): Promise<void> {
   if (!from || !canTransition(doc)) {
     await update();
+    onSkip?.();
     return;
   }
 
   let to: HTMLElement | null | undefined;
   let restoreTo: () => void = () => undefined;
   let restoreSkipped: () => void = () => undefined;
+  const restoreOriginVisibility = renderSkipped(from);
   const restoreFrom: () => void = fitImage(from);
   const named: Set<HTMLElement> = new Set<HTMLElement>();
   // The morph is drawn above the page, named layers are raised above it by `_view-transition.scss`
@@ -174,7 +179,7 @@ export async function morphTransition(
   nameLayers();
 
   try {
-    await startViewTransition(doc, scope, async () => {
+    const transition = startViewTransition(doc, scope, async () => {
       setName(from, null);
       restoreFrom();
       to = await update();
@@ -183,11 +188,26 @@ export async function morphTransition(
       restoreTo = fitImage(to, naturalRatio(to) ?? ratio);
       setName(to, HERO);
       nameLayers();
-    }).finished;
+    });
+    const ready = transition.ready.then(() => {
+      onReady?.();
+      if (!onSkip || scope) return;
+      // The page can transition without capturing both ends of the image morph.
+      const captured = doc.getAnimations().some(animation => {
+        const effect = animation.effect as KeyframeEffect | null;
+        return effect?.target === doc.documentElement && effect.pseudoElement === `::view-transition-group(${ HERO })`;
+      });
+      if (!captured) {
+        transition.skipTransition();
+        onSkip();
+      }
+    }, () => transition.updateCallbackDone.then(onSkip));
+    await Promise.all([transition.finished, ready]);
   } finally {
     setName(from, null);
     setName(to, null);
     restoreFrom();
+    restoreOriginVisibility();
     restoreTo();
     restoreSkipped();
     named.forEach((el: HTMLElement) => {

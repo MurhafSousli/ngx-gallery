@@ -72,6 +72,21 @@ describe('view transition helpers', () => {
       expect(snapshot).toEqual({ from: '', to: 'g-hero' });
     });
 
+    it('should fall back when the document transition is ready but the image group is missing', async () => {
+      const from = document.createElement('div');
+      const to = document.createElement('div');
+      const onSkip = vi.fn();
+      const start = mockStartViewTransition();
+      vi.spyOn(document, 'getAnimations').mockReturnValue([]);
+
+      await morphTransition(document, from, async () => to, { onSkip });
+
+      expect(start).toHaveBeenCalledOnce();
+      expect(onSkip).toHaveBeenCalledOnce();
+      expect(nameOf(from)).toBe('');
+      expect(nameOf(to)).toBe('');
+    });
+
     it('should remove the names when the transition ends', async () => {
       const from: HTMLElement = document.createElement('div');
       const to: HTMLElement = document.createElement('div');

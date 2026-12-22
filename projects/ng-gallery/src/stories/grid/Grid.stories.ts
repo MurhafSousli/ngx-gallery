@@ -188,4 +188,22 @@ export const LightboxViewTransition = meta.story({
       </gallery-grid>
     `
   }),
+  play: async ({ canvasElement, userEvent }) => {
+    if (!document.startViewTransition || !HTMLDialogElement.prototype.requestClose || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    await userEvent.click(canvasElement.querySelector('gallery-grid button')!);
+    const dialog = await waitFor(() => {
+      const element = canvasElement.ownerDocument.querySelector<HTMLDialogElement>('dialog[open][lightbox]');
+      expect(element).not.toBeNull();
+      return element!;
+    });
+    const hero = await waitFor(() => {
+      const animation = document.getAnimations().find(animation =>
+        (animation.effect as KeyframeEffect)?.pseudoElement === '::view-transition-group(g-hero)');
+      expect(animation?.effect?.getComputedTiming().progress).toBeGreaterThan(0);
+      return animation!;
+    });
+    dialog.requestClose();
+    await waitFor(() => expect(hero.playbackRate).toBe(-1));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
 });

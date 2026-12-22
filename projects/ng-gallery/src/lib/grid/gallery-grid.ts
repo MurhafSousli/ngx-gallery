@@ -1,6 +1,4 @@
 import {
-  afterNextRender,
-  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -9,7 +7,6 @@ import {
   effect,
   ElementRef,
   inject,
-  Injector,
   input,
   InputSignal,
   InputSignalWithTransform,
@@ -18,13 +15,11 @@ import {
   signal,
   Signal,
   TemplateRef,
-  untracked,
   WritableSignal
 } from '@angular/core';
-import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Gallery } from '../gallery';
 import { GalleryItemData } from '../models/item.model';
-import { canTransition, imageReady, morphTransition, startViewTransition, whenVisible } from '../utils/view-transition';
 
 /**
  * - `fixed`: every thumbnail has the same size.
@@ -70,8 +65,6 @@ function toNumber(value: number | string | null | undefined): number | null {
   return isNaN(n) ? null : n;
 }
 
-let nextGridId: number = 0;
-
 /**
  * A grid of thumbnails. Use it on its own, or inside a `gallery` (e.g. with `gallerySlot="start"`)
  * to display the gallery items and navigate the gallery on click.
@@ -110,13 +103,9 @@ let nextGridId: number = 0;
 export class GalleryGrid {
 
   /** @internal The parent gallery, when the grid is placed inside one. */
-  protected readonly gallery: Gallery = inject(Gallery, { optional: true });
+  readonly gallery: Gallery = inject(Gallery, { optional: true });
 
   private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-
-  private readonly document: Document = inject(DOCUMENT);
-
-  private readonly injector: Injector = inject(Injector);
 
   /** Items to display, it defaults to the items of the parent gallery. */
   readonly items: InputSignal<GalleryGridItem[] | undefined> = input<GalleryGridItem[] | undefined>(undefined);
@@ -139,33 +128,13 @@ export class GalleryGrid {
   /** Emits the index of the clicked item. */
   readonly itemClick: OutputEmitterRef<number> = output<number>();
 
-  /**
-   * Inside a gallery, morphs the clicked thumbnail into the gallery slide with a view transition.
-   * The active item is then removed from the grid.
-   */
-  readonly viewTransition: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(false, {
-    transform: booleanAttribute
-  });
-
-  /**
-   * With `viewTransition`, slides the thumbnails to their new position when the active item leaves the grid or returns to it.
-   */
-  readonly animateOrder: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(false, {
-    transform: booleanAttribute
-  });
-
-  /** Cell names must be unique in the document, also with several grids */
-  private readonly id: number = nextGridId++;
-
   /** Index left out of the grid, it follows the active index, inside a view transition when it is animated */
   private readonly hidden: WritableSignal<number | undefined> = signal<number | undefined>(undefined);
 
-  private rendered: boolean = false;
+  /** @internal */
+  readonly hiddenIndex: Signal<number | undefined> = computed(() => this.hidden());
 
-  private morphing: boolean = false;
-
-  /** The latest reorder, an older one that was skipped must not clear the names of the latest one */
-  private reorderId: number = 0;
+  private transitionHandler?: (index: number, cell: HTMLElement) => boolean;
 
   /** @internal */
   protected readonly itemDef: Signal<GalleryGridItemDef> = contentChild(GalleryGridItemDef);
@@ -173,8 +142,8 @@ export class GalleryGrid {
   /** @internal */
   protected readonly data: Signal<GalleryGridItem[]> = computed(() => this.items() ?? this.gallery?.items() ?? []);
 
-  /** @internal Active index of the parent gallery */
-  protected readonly active: Signal<number | undefined> = computed(() => this.gallery?.activeIndex());
+  /** @internal Active index of the parent gallery. */
+  readonly active: Signal<number | undefined> = computed(() => this.gallery?.activeIndex());
 
   /** @internal Items to render, the active one is left out when it lives in the gallery slide */
   protected readonly cells: Signal<{ item: GalleryGridItem; index: number }[]> = computed(() => {
@@ -206,13 +175,6 @@ export class GalleryGrid {
       }
     }, { capture: true });
 
-    afterNextRender(() => this.rendered = true);
-
-    effect(() => {
-      const index: number | undefined = this.viewTransition() ? this.active() : undefined;
-      untracked(() => this.hide(index));
-    });
-
     // Keep the active item visible, without scrolling the page like `scrollIntoView` does
     effect(() => {
       const index: number | undefined = this.active();
@@ -239,97 +201,17 @@ export class GalleryGrid {
     this.itemClick.emit(index);
     if (!this.gallery) return;
 
-    if (this.viewTransition() && cell && index !== this.active()) {
-      void this.transitionTo(index, cell);
-    } else {
-      void this.gallery.goTo({ index });
-    }
+    if (cell && this.transitionHandler?.(index, cell)) return;
+    void this.gallery.goTo({ index });
   }
 
-  private transitionTo(index: number, cell: HTMLElement): Promise<void> {
-    const gallery: HTMLElement | null = this.host.closest('gallery');
-    const slideOf = (): HTMLElement | null => gallery?.querySelector(`:scope > g-slider [galleryIndex="${ index }"]`) ?? null;
-    const animateOrder: boolean = this.animateOrder();
-
-    // The grid order changes within the morph, so it must not start a transition of its own
-    this.morphing = true;
-    if (animateOrder) this.nameCells(true);
-
-    return morphTransition(this.document, cell.querySelector('img') ?? cell, async () => {
-      await this.gallery.goTo({ index, behavior: 'auto' });
-      // The active index settles later, the cell must leave before the new state is captured
-      this.hidden.set(index);
-      await this.nextRender();
-      if (animateOrder) this.nameCells(true);
-
-      const slide: HTMLElement | null = await whenVisible(this.document, slideOf);
-      const target: HTMLElement | null = slide?.querySelector('img') ?? slide;
-      await imageReady(target);
-      return target;
-    }, {
-      // Navigation, counter and other slots stay above the morph, this grid stays below it
-      layers: () => Array.from(gallery?.children ?? []).filter((el: Element) => el.localName !== 'g-slider' && el !== this.host),
-      scope: gallery ?? undefined
-    }).finally(() => {
-      this.morphing = false;
-      if (animateOrder) this.clearCells();
-    });
+  /** @internal */
+  setTransitionHandler(handler: ((index: number, cell: HTMLElement) => boolean) | undefined): void {
+    this.transitionHandler = handler;
   }
 
-  private hide(index: number | undefined): void {
-    if (this.hidden() === index) return;
-    if (!this.rendered || this.morphing || !this.animateOrder() || !canTransition(this.document)) {
-      this.hidden.set(index);
-      return;
-    }
-    void this.reorder(index);
-  }
-
-  private async reorder(index: number | undefined): Promise<void> {
-    const id: number = ++this.reorderId;
-    // A transition scoped to the grid clips its cells by itself, on the document the grid group has to contain them
-    const contain: boolean = typeof (this.host as { startViewTransition?: unknown }).startViewTransition !== 'function';
-    this.nameCells(contain);
-    try {
-      await startViewTransition(this.document, this.host, async () => {
-        this.hidden.set(index);
-        await this.nextRender();
-        this.nameCells(contain);
-      }).finished;
-    } finally {
-      if (id === this.reorderId) this.clearCells();
-    }
-  }
-
-  private nextRender(): Promise<void> {
-    return new Promise<void>((resolve: () => void) => afterNextRender(resolve, { injector: this.injector }));
-  }
-
-  /** Names the cells in the grid viewport, cells out of it are not animated, they would slide in from far away */
-  private nameCells(contain: boolean): void {
-    this.clearCells();
-    if (contain) {
-      this.host.style.setProperty('view-transition-name', `g-grid-${ this.id }`);
-      this.host.style.setProperty('view-transition-class', 'g-grid');
-      this.host.style.setProperty('view-transition-group', 'contain');
-    }
-    const box: DOMRect = this.host.getBoundingClientRect();
-    this.host.querySelectorAll<HTMLElement>(':scope > .g-grid-item').forEach((cell: HTMLElement) => {
-      const r: DOMRect = cell.getBoundingClientRect();
-      if (r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right) {
-        cell.style.setProperty('view-transition-name', `g-grid-${ this.id }-${ cell.dataset['index'] }`);
-        cell.style.setProperty('view-transition-class', 'g-grid-item');
-      }
-    });
-  }
-
-  private clearCells(): void {
-    this.host.style.removeProperty('view-transition-name');
-    this.host.style.removeProperty('view-transition-class');
-    this.host.style.removeProperty('view-transition-group');
-    this.host.querySelectorAll<HTMLElement>(':scope > .g-grid-item').forEach((cell: HTMLElement) => {
-      cell.style.removeProperty('view-transition-name');
-      cell.style.removeProperty('view-transition-class');
-    });
+  /** @internal */
+  setHidden(index: number | undefined): void {
+    this.hidden.set(index);
   }
 }

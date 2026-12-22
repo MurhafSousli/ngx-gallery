@@ -51,7 +51,7 @@ export class lightboxForWithGalleryParentComponent {
 @Component({
   imports: [LightboxModule],
   template: `
-    <ng-template lightbox #lightbox="lightbox" disableAnimation>
+    <ng-template lightbox #lightbox="lightbox" disableAnimation viewTransition>
       <gallery [items]="items">
         <div *galleryItemDef="let item"></div>
       </gallery>
@@ -83,7 +83,8 @@ describe('LightboxFor directive', () => {
       const thumbs: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('gallery-grid button'));
       thumbs[2].click();
 
-      expect(showModalSpy).toHaveBeenCalledExactlyOnceWith(2);
+      expect(showModalSpy).toHaveBeenCalledExactlyOnceWith(2, thumbs[2]);
+      expect(component.lightbox().lightboxRef.instance.dialogElement.open).toBe(true);
       component.lightbox().lightboxRef.instance.dialogElement.close();
     });
   });

@@ -59,7 +59,7 @@ The thumbnail can morph into the image it opens, with the View Transition API. I
 
 <Canvas of={GridStories.LightboxViewTransition} />
 
-**Into the gallery.** Add `viewTransition` to a grid placed inside a `gallery`. The clicked thumbnail morphs into the gallery slide, and the active item is removed from the grid.
+**Into the gallery.** Add the `viewTransition` directive to a grid placed inside a `gallery`. The clicked thumbnail morphs into the gallery slide, and the active item is removed from the grid. `GalleryModule` includes the directive; when importing standalone components, also import `GalleryGridViewTransition` from `ng-gallery`.
 
 ```html
 <gallery-grid gallerySlot="end" viewTransition/>

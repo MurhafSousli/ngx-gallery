@@ -69,6 +69,20 @@ describe('Lightbox view transition', () => {
     await vi.waitFor(() => expect(dialog).not.toHaveAttribute('animationDisabled'));
   });
 
+  it('should animate the dialog when the browser skips the opening morph', async () => {
+    startViewTransition.mockImplementationOnce((update: () => Promise<void>) => {
+      const finished = Promise.resolve().then(update);
+      return { finished, ready: Promise.reject(new DOMException('Skipped', 'AbortError')), updateCallbackDone: finished };
+    });
+    thumb().click();
+    const dialog = component.lightbox().lightboxRef.instance.dialogElement;
+    await vi.waitFor(() => {
+      expect(dialog).not.toHaveAttribute('pending');
+      expect(dialog.getAnimations().some(animation => animation instanceof CSSAnimation)).toBe(true);
+    });
+    expect(dialog.open).toBe(true);
+  });
+
   it('should keep the dialog animation disabled when the option is set', async () => {
     component.disableAnimation.set(true);
     fixture.detectChanges();
@@ -77,6 +91,121 @@ describe('Lightbox view transition', () => {
     await vi.waitFor(() => expect(component.lightbox().lightboxRef).toBeDefined());
 
     await vi.waitFor(() => expect(component.lightbox().lightboxRef.instance.dialogElement).toHaveAttribute('animationDisabled'));
+  });
+
+  it('should keep the dialog pending until another document transition finishes', async () => {
+    let finish: () => void;
+    const finished = new Promise<void>(resolve => finish = resolve);
+    const active = vi.spyOn(document, 'activeViewTransition', 'get').mockReturnValue({ finished } as ViewTransition);
+    thumb().click();
+    const dialog = component.lightbox().lightboxRef.instance.dialogElement;
+    try {
+      await vi.waitFor(() => expect(active).toHaveBeenCalled());
+      expect(dialog).toHaveAttribute('pending');
+      expect(startViewTransition).not.toHaveBeenCalled();
+    } finally {
+      active.mockReturnValue(null);
+      finish();
+    }
+    await vi.waitFor(() => expect(dialog).not.toHaveAttribute('pending'));
+    expect(startViewTransition).toHaveBeenCalledOnce();
+  });
+
+  it('should capture the open dialog before the close button removes it from the top layer', async () => {
+    thumb().click();
+    const dialog = component.lightbox().lightboxRef.instance.dialogElement;
+    await vi.waitFor(() => expect(dialog).not.toHaveAttribute('animationDisabled'));
+    let openAtCapture = false;
+    startViewTransition.mockImplementationOnce((update: () => Promise<void>) => {
+      openAtCapture = dialog.open;
+      const finished = Promise.resolve().then(update);
+      return { finished, ready: finished, updateCallbackDone: finished, skipTransition: () => undefined };
+    });
+    dialog.querySelector<HTMLButtonElement>('.g-close-button').click();
+    await vi.waitFor(() => expect(startViewTransition).toHaveBeenCalledTimes(2));
+    expect(openAtCapture).toBe(true);
+    await vi.waitFor(() => expect(dialog.isConnected).toBe(false));
+  });
+
+  it('should reverse an opening transition when close is requested before it is ready', async () => {
+    let finishTransition: () => void;
+    let makeTransitionReady: () => void;
+    const finished = new Promise<void>(resolve => finishTransition = resolve);
+    const ready = new Promise<void>(resolve => makeTransitionReady = resolve);
+    startViewTransition.mockImplementationOnce((update: () => Promise<void>) => {
+      const updateCallbackDone = Promise.resolve().then(update);
+      return { ready: updateCallbackDone.then(() => ready), updateCallbackDone, finished, skipTransition: vi.fn() };
+    });
+    const animation = {
+      effect: { target: document.documentElement, pseudoElement: '::view-transition-group(g-hero)' },
+      reverse: vi.fn()
+    } as unknown as Animation;
+    vi.spyOn(document, 'getAnimations').mockReturnValue([animation]);
+
+    thumb().click();
+    const lightbox = component.lightbox();
+    const dialog = lightbox.lightboxRef.instance.dialogElement;
+    await vi.waitFor(() => expect(lightbox.lightboxRef.instance.phase()).toBe('opening'));
+
+    dialog.querySelector<HTMLButtonElement>('.g-close-button').click();
+    expect(dialog.open).toBe(true);
+    expect(animation.reverse).not.toHaveBeenCalled();
+
+    makeTransitionReady();
+    await vi.waitFor(() => expect(animation.reverse).toHaveBeenCalledOnce());
+    finishTransition();
+    await vi.waitFor(() => expect(dialog.isConnected).toBe(false));
+  });
+
+  it('should reverse the fallback animation if the browser skips the opening transition', async () => {
+    let rejectReady: (reason?: unknown) => void;
+    const ready = new Promise<void>((_, reject) => rejectReady = reject);
+    startViewTransition.mockImplementationOnce((update: () => Promise<void>) => {
+      const updateCallbackDone = Promise.resolve().then(update);
+      return { ready: updateCallbackDone.then(() => ready), updateCallbackDone, finished: updateCallbackDone };
+    });
+
+    thumb().click();
+    const lightbox = component.lightbox();
+    const dialog = lightbox.lightboxRef.instance.dialogElement;
+    let finishFallback: () => void;
+    const fallbackFinished = new Promise<void>(resolve => finishFallback = resolve);
+    const fallbackAnimation = { finished: fallbackFinished, reverse: vi.fn() } as unknown as Animation;
+    vi.spyOn(dialog, 'getAnimations').mockReturnValue([fallbackAnimation]);
+    await vi.waitFor(() => expect(lightbox.lightboxRef.instance.phase()).toBe('opening'));
+
+    dialog.querySelector<HTMLButtonElement>('.g-close-button').click();
+    rejectReady(new DOMException('Skipped', 'AbortError'));
+
+    await vi.waitFor(() => expect(fallbackAnimation.reverse).toHaveBeenCalledOnce());
+    expect(dialog.isConnected).toBe(true);
+    finishFallback();
+    await vi.waitFor(() => expect(dialog.isConnected).toBe(false));
+  });
+
+  it('should wait for the closing snapshot to finish before creating the next dialog', async () => {
+    const lightbox = component.lightbox();
+    thumb().click();
+    const first = lightbox.lightboxRef.instance.dialogElement;
+    await vi.waitFor(() => expect(first).not.toHaveAttribute('pending'));
+    let finishClose: () => void;
+    const closing = new Promise<void>(resolve => finishClose = resolve);
+    startViewTransition.mockImplementationOnce((update: () => Promise<void>) => {
+      const ready = Promise.resolve().then(update);
+      return { ready, updateCallbackDone: ready, finished: closing };
+    });
+
+    first.close();
+    lightbox.showModal(2, thumb());
+    try {
+      await vi.waitFor(() => expect(first.isConnected).toBe(false));
+      expect(document.querySelector('dialog[lightbox]')).toBeNull();
+      expect(lightbox.initialIndex()).toBe(1);
+    } finally {
+      finishClose();
+    }
+    await vi.waitFor(() => expect(lightbox.lightboxRef?.instance.dialogElement.open).toBe(true));
+    expect(lightbox.initialIndex()).toBe(2);
   });
 
   it('should not use a view transition when disabled', () => {

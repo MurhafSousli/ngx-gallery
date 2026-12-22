@@ -1,8 +1,8 @@
-import { Component, inject, Injector, OnDestroy, ElementRef, TemplateRef } from '@angular/core';
+import { Component, inject, Injector, OnDestroy, ElementRef, TemplateRef, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { LightboxCloseButton } from './lightbox-close-button';
 import { LIGHTBOX_DIALOG, LightboxRef, DialogClosePolicy } from './lightbox.model';
-import { DIALOG_CLOSEDBY_SUPPORTED } from './lightbox-closedby.token';
+import { DIALOG_CLOSEDBY_SUPPORTED, requestDialogClose } from './lightbox-closedby.token';
 
 @Component({
   host: {
@@ -10,7 +10,10 @@ import { DIALOG_CLOSEDBY_SUPPORTED } from './lightbox-closedby.token';
     '[attr.aria-label]': '!ariaLabelledBy ? ariaLabel : null',
     '[attr.aria-labelledby]': 'ariaLabelledBy || null',
     '[attr.closedby]': 'closedBy',
-    '[attr.animationDisabled]': 'disableAnimation ? "" : null'
+    '[attr.pending]': 'phase() === "preparing" ? "" : null',
+    '[attr.closing]': 'phase() === "closing" ? "" : null',
+    '[attr.fallback]': 'phase() === "fallback" && !disableAnimation ? "" : null',
+    '[attr.animationDisabled]': 'disableAnimation || phase() === "preparing" || phase() === "opening" ? "" : null'
   },
   selector: 'dialog[lightbox]',
   template: `
@@ -53,6 +56,8 @@ export class LightboxDialog implements LightboxRef, OnDestroy {
 
   disableAnimation: boolean;
 
+  readonly phase = signal<'preparing' | 'opening' | 'fallback' | 'open' | 'closing'>('open');
+
   class: string | string[];
 
   ariaLabelledBy: string;
@@ -84,7 +89,7 @@ export class LightboxDialog implements LightboxRef, OnDestroy {
 
       const slide: HTMLElement = target.closest('.g-slider-item');
       if (!slide) {
-        if (target.localName === 'gallery' || target.localName === 'g-slider') this.dialogElement.close();
+        if (target.localName === 'gallery' || target.localName === 'g-slider') requestDialogClose(this.dialogElement);
         return;
       }
       const content: Element = slide.querySelector(':scope > :not(.g-item-loader, .g-item-error)');
@@ -93,7 +98,7 @@ export class LightboxDialog implements LightboxRef, OnDestroy {
         && e.clientX >= rect.left && e.clientX <= rect.right
         && e.clientY >= rect.top && e.clientY <= rect.bottom;
 
-      if (!insideContent) this.dialogElement.close();
+      if (!insideContent) requestDialogClose(this.dialogElement);
     }, { signal: this.destroyer.signal });
 
     if (!this.isClosedBySupported) {
@@ -111,7 +116,7 @@ export class LightboxDialog implements LightboxRef, OnDestroy {
             e.clientY <= rect.bottom;
 
           if (!inside) {
-            this.dialogElement.close();
+            requestDialogClose(this.dialogElement);
           }
         }
       }, { signal: this.destroyer.signal });
