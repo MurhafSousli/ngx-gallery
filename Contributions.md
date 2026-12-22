@@ -1,7 +1,7 @@
 # Contributing to ng-gallery
 
 Thank you for your interest in contributing! To maintain high code quality and ensure SSR compatibility,
-please follow these guidelines. This project is built with **Angular v21** (Signals-first, Zoneless) and **Storybook v10 (CFS Next)**.
+please follow these guidelines. This project is built with **Angular v22** (Signals-first, Zoneless) and **Storybook v10 (CFS Next)**.
 
 ## 🛠️ Development Workflow
 

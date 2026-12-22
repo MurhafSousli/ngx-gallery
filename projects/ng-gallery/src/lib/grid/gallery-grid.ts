@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   contentChild,
@@ -71,7 +70,6 @@ function toNumber(value: number | string | null | undefined): number | null {
  */
 @Component({
   selector: 'gallery-grid',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet],
   host: {
     '[class.g-grid-fixed-height]': 'layout() === "fixed-height"',
