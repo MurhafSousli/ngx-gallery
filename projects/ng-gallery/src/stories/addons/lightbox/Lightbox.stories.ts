@@ -7,21 +7,12 @@ import { getHDImages } from '#.storybook/mocks/images.service';
 const meta = preview.meta({
   title: 'Addons/Lightbox',
   component: Lightbox,
-  decorators: [
-    moduleMetadata({
-      imports: [LightboxModule],
-    }),
-  ]
+  decorators: [moduleMetadata({ imports: [LightboxModule] })]
 });
-
 
 export const LightboxExample = meta.story({
   name: 'Lightbox',
-  loaders: [
-    async () => ({
-      items: await getHDImages('Cats'),
-    }),
-  ],
+  loaders: [async () => ({ items: await getHDImages('Cats') })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -36,9 +27,11 @@ export const LightboxExample = meta.story({
       <button (click)="lightbox.showModal()">Open Lightbox</button>
     `
   }),
-  decorators: [(story) => ({
-    ...story(),
-    styles: [`
+  decorators: [
+    story => ({
+      ...story(),
+      styles: [
+        `
       .grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -67,8 +60,10 @@ export const LightboxExample = meta.story({
       .grid-item:hover .grid-image {
         transform: scale(1.08);
       }
-    `],
-  })],
+    `
+      ]
+    })
+  ]
 });
 
 export const CloseOnEmptyArea = LightboxExample.extend({
@@ -90,6 +85,5 @@ export const CloseOnEmptyArea = LightboxExample.extend({
     // Clicking the empty slide area behaves like a backdrop click
     await clickAt(slide.left + 2, slide.top + 2);
     await waitFor(() => expect(dialog.open).toBe(false));
-  },
+  }
 });
-

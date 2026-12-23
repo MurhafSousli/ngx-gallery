@@ -6,50 +6,33 @@ import { getSlides } from '#.storybook/mocks/slides.service';
 const meta = preview.meta({
   title: 'Documentations/Slot',
   component: GallerySlot,
-  decorators: [
-    moduleMetadata({
-      imports: [GalleryModule],
-    }),
-  ],
-  args: {
-    gallerySlot: 'center',
-    gallerySlotAlign: 'center',
-    gallerySlotJustify: 'center'
-  },
+  decorators: [moduleMetadata({ imports: [GalleryModule] })],
+  args: { gallerySlot: 'center', gallerySlotAlign: 'center', gallerySlotJustify: 'center' },
   argTypes: {
     gallerySlot: {
       control: 'select',
       options: ['center', 'top', 'bottom', 'start', 'end'],
       table: {
         type: { summary: "'center' | 'top' | 'bottom' | 'start' | 'end'" },
-        defaultValue: { summary: "'center'" },
+        defaultValue: { summary: "'center'" }
       }
     },
     gallerySlotAlign: {
       control: 'select',
       options: ['start', 'end', 'center', 'stretch'],
-      table: {
-        type: { summary: "'start' | 'end' | 'center' | 'stretch'" },
-        defaultValue: { summary: "'center'" },
-      }
+      table: { type: { summary: "'start' | 'end' | 'center' | 'stretch'" }, defaultValue: { summary: "'center'" } }
     },
     gallerySlotJustify: {
       control: 'select',
       options: ['start', 'end', 'center', 'stretch'],
-      table: {
-        type: { summary: "'start' | 'end' | 'center' | 'stretch'" },
-        defaultValue: { summary: "'center'" },
-      }
-    },
-  },
+      table: { type: { summary: "'start' | 'end' | 'center' | 'stretch'" }, defaultValue: { summary: "'center'" } }
+    }
+  }
 });
-
 
 export const Slot = meta.story({
   name: 'Slot',
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -66,7 +49,8 @@ export const Slot = meta.story({
         </div>
       </gallery>
     `,
-    styles: [`
+    styles: [
+      `
       .gallery-example {
         height: 300px !important;
       }
@@ -82,6 +66,7 @@ export const Slot = meta.story({
         height: 75px;
         color: coral;
       }
-    `]
+    `
+    ]
   })
 });

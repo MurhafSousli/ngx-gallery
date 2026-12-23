@@ -10,11 +10,7 @@ import { galleryArgTypes } from '#src/stories/gallery/helper';
 const meta = preview.meta({
   title: 'Documentations/Gallery',
   component: Gallery,
-  decorators: [
-    moduleMetadata({
-      imports: [GalleryModule, NgOptimizedImage],
-    }),
-  ],
+  decorators: [moduleMetadata({ imports: [GalleryModule, NgOptimizedImage] })],
   args: {
     loop: false,
     snapAlign: 'center',
@@ -29,24 +25,14 @@ const meta = preview.meta({
     scrollBehavior: 'smooth',
     resizeDebounceTime: 468,
     activeIndexChange: fn() as any,
-    anchorIndexChange: fn() as any,
+    anchorIndexChange: fn() as any
   },
-  argTypes: {
-    items: {
-      control: false,
-      table: {
-        defaultValue: { summary: "[]" },
-      }
-    },
-    ...galleryArgTypes
-  },
+  argTypes: { items: { control: false, table: { defaultValue: { summary: '[]' } } }, ...galleryArgTypes }
 });
 
 export const GalleryExample = meta.story({
   name: 'Gallery',
-  loaders: [
-    async () => ({ items: await getHDImages('Boat'), }),
-  ],
+  loaders: [async () => ({ items: await getHDImages('Boat') })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -72,16 +58,13 @@ export const GalleryExample = meta.story({
 
         <gallery-nav/>
       </gallery>
-    `,
+    `
   })
 });
 
-
 export const BasicExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -91,16 +74,13 @@ export const BasicExample = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
-  }),
+    `
+  })
 });
-
 
 export const GapExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -110,15 +90,13 @@ export const GapExample = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
-  }),
+    `
+  })
 });
 
 export const MultipleExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -128,16 +106,13 @@ export const MultipleExample = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
-  }),
+    `
+  })
 });
-
 
 export const AutoHeightExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getHDImages('newyork') }),
-  ],
+  loaders: [async () => ({ items: await getHDImages('newyork') })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -150,10 +125,12 @@ export const AutoHeightExample = meta.story({
         <gallery-nav outside/>
       </gallery>
     `,
-    styles: [`
+    styles: [
+      `
       gallery.gallery-example {
         height: unset !important;
       }
-    `]
-  }),
+    `
+    ]
+  })
 });

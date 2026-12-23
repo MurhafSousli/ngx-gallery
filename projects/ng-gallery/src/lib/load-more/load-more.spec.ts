@@ -20,15 +20,17 @@ function createItems(count: number): GalleryItemData[] {
 @Component({
   imports: [GalleryModule, GalleryLoadMore],
   template: `
-    <gallery [style.width.px]="400"
-             [style.height.px]="300"
-             [items]="items()"
-             [gap]="0"
-             [orientation]="orientation()"
-             scrollBehavior="auto"
-             [loadMoreThreshold]="threshold()"
-             [loadMoreDisabled]="disabled()"
-             (loadMore)="emitted.push($event)">
+    <gallery
+      [style.width.px]="400"
+      [style.height.px]="300"
+      [items]="items()"
+      [gap]="0"
+      [orientation]="orientation()"
+      scrollBehavior="auto"
+      [loadMoreThreshold]="threshold()"
+      [loadMoreDisabled]="disabled()"
+      (loadMore)="emitted.push($event)"
+    >
       <div *galleryItemDef="let item" style="width: 100%; height: 100%"></div>
     </gallery>
   `
@@ -45,13 +47,15 @@ class LoadMoreTestComponent {
 @Component({
   imports: [GalleryModule, GalleryLoadMore, GalleryVirtualScroll],
   template: `
-    <gallery [style.width.px]="400"
-             [style.height.px]="300"
-             [items]="items"
-             [gap]="0"
-             scrollBehavior="auto"
-             virtualScroll
-             (loadMore)="emitted.push($event)">
+    <gallery
+      [style.width.px]="400"
+      [style.height.px]="300"
+      [items]="items"
+      [gap]="0"
+      scrollBehavior="auto"
+      virtualScroll
+      (loadMore)="emitted.push($event)"
+    >
       <div *galleryItemDef="let item" style="width: 100%; height: 100%"></div>
     </gallery>
   `
@@ -65,13 +69,15 @@ class LoadMoreVirtualTestComponent {
 @Component({
   imports: [GalleryModule, GalleryLoadMore, GalleryInfiniteScroll],
   template: `
-    <gallery [style.width.px]="400"
-             [style.height.px]="300"
-             [items]="items"
-             [gap]="0"
-             scrollBehavior="auto"
-             infiniteScroll
-             (loadMore)="emitted.push($event)">
+    <gallery
+      [style.width.px]="400"
+      [style.height.px]="300"
+      [items]="items"
+      [gap]="0"
+      scrollBehavior="auto"
+      infiniteScroll
+      (loadMore)="emitted.push($event)"
+    >
       <div *galleryItemDef="let item" style="width: 100%; height: 100%"></div>
     </gallery>
   `
@@ -179,7 +185,8 @@ describe('GalleryLoadMore', () => {
 
 describe('GalleryLoadMore with scroll addons', () => {
   it('should emit with virtual scroll', async () => {
-    const fixture: ComponentFixture<LoadMoreVirtualTestComponent> = TestBed.createComponent(LoadMoreVirtualTestComponent);
+    const fixture: ComponentFixture<LoadMoreVirtualTestComponent> =
+      TestBed.createComponent(LoadMoreVirtualTestComponent);
     fixture.autoDetectChanges();
     const gallery: Gallery = fixture.componentInstance.gallery();
     await vi.waitUntil(() => gallery.hasVisibleItems());
@@ -189,7 +196,8 @@ describe('GalleryLoadMore with scroll addons', () => {
   });
 
   it('should not emit with infinite scroll', async () => {
-    const fixture: ComponentFixture<LoadMoreInfiniteTestComponent> = TestBed.createComponent(LoadMoreInfiniteTestComponent);
+    const fixture: ComponentFixture<LoadMoreInfiniteTestComponent> =
+      TestBed.createComponent(LoadMoreInfiniteTestComponent);
     fixture.autoDetectChanges();
     const gallery: Gallery = fixture.componentInstance.gallery();
     await vi.waitUntil(() => gallery.hasVisibleItems());

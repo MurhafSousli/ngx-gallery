@@ -13,7 +13,12 @@ interface PagedSlides {
 }
 
 /** Simulates a paginated API, items are appended page by page */
-function createPagedSlides(initial: GalleryItemData[], pageSize: number, total: number, latency: number = 600): PagedSlides {
+function createPagedSlides(
+  initial: GalleryItemData[],
+  pageSize: number,
+  total: number,
+  latency: number = 600
+): PagedSlides {
   const items: WritableSignal<GalleryItemData[]> = signal(initial);
   const loading: WritableSignal<boolean> = signal(false);
   const hasMore: Signal<boolean> = computed(() => items().length < total);
@@ -21,7 +26,7 @@ function createPagedSlides(initial: GalleryItemData[], pageSize: number, total: 
   const loadMore = async (): Promise<void> => {
     if (loading() || !hasMore()) return;
     loading.set(true);
-    await new Promise((resolve) => setTimeout(resolve, latency));
+    await new Promise(resolve => setTimeout(resolve, latency));
     const page: GalleryItemData[] = await getSlides(Math.min(pageSize, total - items().length));
     items.update((current: GalleryItemData[]) => [...current, ...page]);
     loading.set(false);
@@ -42,28 +47,13 @@ const statusTemplate: string = `
 const meta = preview.meta({
   title: 'Addons/Load More',
   component: GalleryLoadMore,
-  decorators: [
-    moduleMetadata({
-      imports: [GalleryModule, GalleryLoadMore, GalleryVirtualScroll],
-    }),
-  ],
-  args: {
-    loadMoreThreshold: 2,
-  },
-  argTypes: {
-    loadMoreThreshold: {
-      control: { type: 'number', min: 0 },
-      table: {
-        defaultValue: { summary: '2' },
-      }
-    },
-  },
+  decorators: [moduleMetadata({ imports: [GalleryModule, GalleryLoadMore, GalleryVirtualScroll] })],
+  args: { loadMoreThreshold: 2 },
+  argTypes: { loadMoreThreshold: { control: { type: 'number', min: 0 }, table: { defaultValue: { summary: '2' } } } }
 });
 
 export const LoadMore = meta.story({
-  loaders: [
-    async () => ({ initial: await getSlides(10) }),
-  ],
+  loaders: [async () => ({ initial: await getSlides(10) })],
   render: (args, { loaded: { initial } }) => ({
     props: { ...args, ...createPagedSlides(initial, 10, 50) },
     template: `
@@ -79,8 +69,8 @@ export const LoadMore = meta.story({
         <gallery-nav/>
         <gallery-counter/>
       </gallery>
-      ${ statusTemplate }
-    `,
+      ${statusTemplate}
+    `
   }),
   play: async ({ canvas, userEvent }) => {
     await canvas.findByText('Loaded 10 items');
@@ -91,9 +81,7 @@ export const LoadMore = meta.story({
 });
 
 export const MultipleItemsPerView = meta.story({
-  loaders: [
-    async () => ({ initial: await getSlides(12) }),
-  ],
+  loaders: [async () => ({ initial: await getSlides(12) })],
   render: (args, { loaded: { initial } }) => ({
     props: { ...args, ...createPagedSlides(initial, 12, 60) },
     template: `
@@ -110,15 +98,13 @@ export const MultipleItemsPerView = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-      ${ statusTemplate }
-    `,
+      ${statusTemplate}
+    `
   })
 });
 
 export const Vertical = meta.story({
-  loaders: [
-    async () => ({ initial: await getSlides(10) }),
-  ],
+  loaders: [async () => ({ initial: await getSlides(10) })],
   render: (args, { loaded: { initial } }) => ({
     props: { ...args, ...createPagedSlides(initial, 10, 50) },
     template: `
@@ -135,15 +121,13 @@ export const Vertical = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-      ${ statusTemplate }
-    `,
+      ${statusTemplate}
+    `
   })
 });
 
 export const WithVirtualScroll = meta.story({
-  loaders: [
-    async () => ({ initial: await getSlides(100) }),
-  ],
+  loaders: [async () => ({ initial: await getSlides(100) })],
   render: (args, { loaded: { initial } }) => ({
     props: { ...args, ...createPagedSlides(initial, 100, 1000) },
     template: `
@@ -160,8 +144,8 @@ export const WithVirtualScroll = meta.story({
         <gallery-nav/>
         <gallery-counter/>
       </gallery>
-      ${ statusTemplate }
-    `,
+      ${statusTemplate}
+    `
   }),
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Go to last item' }));
@@ -171,9 +155,7 @@ export const WithVirtualScroll = meta.story({
 });
 
 export const AllPagesLoaded = meta.story({
-  loaders: [
-    async () => ({ initial: await getSlides(10) }),
-  ],
+  loaders: [async () => ({ initial: await getSlides(10) })],
   render: (args, { loaded: { initial } }) => ({
     props: { ...args, ...createPagedSlides(initial, 10, 10) },
     template: `
@@ -189,12 +171,12 @@ export const AllPagesLoaded = meta.story({
         <gallery-nav/>
         <gallery-counter/>
       </gallery>
-      ${ statusTemplate }
-    `,
+      ${statusTemplate}
+    `
   }),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Go to last item' }));
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await new Promise(resolve => setTimeout(resolve, 1000));
     await expect(canvas.getByText('All 10 items are loaded')).toBeInTheDocument();
   }
 });

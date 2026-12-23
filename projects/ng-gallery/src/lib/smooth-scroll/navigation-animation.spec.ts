@@ -1,7 +1,14 @@
 import { Component, signal, viewChild, Signal, WritableSignal, DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { BezierEasingOptions, Gallery, GalleryItemData, GalleryModule, GalleryThumbs, provideGalleryOptions } from 'ng-gallery';
+import {
+  BezierEasingOptions,
+  Gallery,
+  GalleryItemData,
+  GalleryModule,
+  GalleryThumbs,
+  provideGalleryOptions
+} from 'ng-gallery';
 import { afterTimeout } from '../tests/common';
 import { img1 } from '../tests/test-images';
 import { SmoothScroll } from './smooth-scroll.directive';
@@ -9,16 +16,16 @@ import { SmoothScroll } from './smooth-scroll.directive';
 @Component({
   imports: [GalleryModule],
   template: `
-    <gallery [style.width.px]="400"
-             [style.height.px]="300"
-             [items]="items"
-             [gap]="0"
-             [scrollDuration]="duration()"
-             [scrollEase]="ease()">
+    <gallery
+      [style.width.px]="400"
+      [style.height.px]="300"
+      [items]="items"
+      [gap]="0"
+      [scrollDuration]="duration()"
+      [scrollEase]="ease()"
+    >
       <div *galleryItemDef="let item" style="width: 100%; height: 100%"></div>
-      <gallery-thumbs [itemSize]="60" [thickness]="60"
-                      [scrollDuration]="thumbDuration()"
-                      [scrollEase]="thumbEase()">
+      <gallery-thumbs [itemSize]="60" [thickness]="60" [scrollDuration]="thumbDuration()" [scrollEase]="thumbEase()">
         <div *galleryItemDef="let item"></div>
       </gallery-thumbs>
     </gallery>
@@ -135,17 +142,16 @@ describe('Smooth navigation animation', () => {
     const thumbs: DebugElement = fixture.debugElement.query(By.directive(GalleryThumbs));
     const thumbsScroll: SmoothScroll = thumbs.query(By.directive(SmoothScroll)).injector.get(SmoothScroll);
     expect(await thumbsScroll.scrollToSlot(15, 'smooth')).toBe(true);
-    expect(getAnimation().effect.getTiming()).toMatchObject({
-      duration: 125,
-      easing: 'cubic-bezier(0, 0, 1, 1)'
-    });
+    expect(getAnimation().effect.getTiming()).toMatchObject({ duration: 125, easing: 'cubic-bezier(0, 0, 1, 1)' });
 
     expect(await gallery.goTo({ index: 1, behavior: 'smooth' })).toBe(true);
     const animations = playSpy.mock.contexts as Animation[];
-    expect(animations.some(animation => {
-      const timing = animation.effect.getTiming();
-      return timing.duration === 300 && timing.easing === 'cubic-bezier(0.1, 0.2, 0.3, 0.4)';
-    })).toBe(true);
+    expect(
+      animations.some(animation => {
+        const timing = animation.effect.getTiming();
+        return timing.duration === 300 && timing.easing === 'cubic-bezier(0.1, 0.2, 0.3, 0.4)';
+      })
+    ).toBe(true);
   });
 
   it('should independently inherit updated values when overrides are removed', async () => {
@@ -163,18 +169,12 @@ describe('Smooth navigation animation', () => {
     component.thumbDuration.set(undefined);
     fixture.detectChanges();
     expect(await thumbsScroll.scrollToSlot(15, 'smooth')).toBe(true);
-    expect(getAnimation().effect.getTiming()).toMatchObject({
-      duration: 125,
-      easing: 'cubic-bezier(0, 0, 1, 1)'
-    });
+    expect(getAnimation().effect.getTiming()).toMatchObject({ duration: 125, easing: 'cubic-bezier(0, 0, 1, 1)' });
 
     component.thumbEase.set(undefined);
     fixture.detectChanges();
     expect(await thumbsScroll.scrollToSlot(5, 'smooth')).toBe(true);
-    expect(getAnimation().effect.getTiming()).toMatchObject({
-      duration: 125,
-      easing: 'cubic-bezier(0.42, 0, 1, 1)'
-    });
+    expect(getAnimation().effect.getTiming()).toMatchObject({ duration: 125, easing: 'cubic-bezier(0.42, 0, 1, 1)' });
   });
 
   it('should cancel an active animation when the gallery is destroyed', async () => {
@@ -190,10 +190,7 @@ describe('Smooth navigation animation', () => {
 describe('Smooth navigation defaults', () => {
   it('uses the global duration and easing without a directive', async () => {
     TestBed.configureTestingModule({
-      providers: [provideGalleryOptions({
-        scrollDuration: 125,
-        scrollEase: { x1: 0, y1: 0, x2: 1, y2: 1 }
-      })]
+      providers: [provideGalleryOptions({ scrollDuration: 125, scrollEase: { x1: 0, y1: 0, x2: 1, y2: 1 } })]
     });
     const fixture = TestBed.createComponent(DefaultScrollTestComponent);
     fixture.autoDetectChanges();

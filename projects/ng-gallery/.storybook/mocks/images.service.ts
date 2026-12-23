@@ -52,7 +52,7 @@ export async function getHDImages(
 }
 
 function getHeight(photo: PicsumPhoto, width: number): number {
-  return Math.max(1, Math.round(width * photo.height / photo.width));
+  return Math.max(1, Math.round((width * photo.height) / photo.width));
 }
 
 function getListPage(seed: string): number {

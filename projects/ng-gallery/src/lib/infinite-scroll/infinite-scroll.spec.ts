@@ -11,17 +11,19 @@ function createItems(count: number): GalleryItemData[] {
 @Component({
   imports: [GalleryModule, GalleryInfiniteScroll],
   template: `
-    <gallery [style.width.px]="400"
-             [style.height.px]="300"
-             [items]="items()"
-             [gap]="0"
-             [itemsPerView]="itemsPerView()"
-             [initialIndex]="initialIndex()"
-             [loop]="loop()"
-             scrollBehavior="auto"
-             [infiniteScroll]="infiniteScroll()">
+    <gallery
+      [style.width.px]="400"
+      [style.height.px]="300"
+      [items]="items()"
+      [gap]="0"
+      [itemsPerView]="itemsPerView()"
+      [initialIndex]="initialIndex()"
+      [loop]="loop()"
+      scrollBehavior="auto"
+      [infiniteScroll]="infiniteScroll()"
+    >
       <div *galleryItemDef="let item" style="width: 100%; height: 100%"></div>
-      <gallery-nav/>
+      <gallery-nav />
     </gallery>
   `
 })
@@ -145,7 +147,7 @@ describe('GalleryInfiniteScroll', () => {
     });
     await vi.waitUntil(() => gallery.hasVisibleItems());
 
-    const indexes: number[] = gallery.renderedItems().map((item) => gallery.slotToIndex(item.slot()));
+    const indexes: number[] = gallery.renderedItems().map(item => gallery.slotToIndex(item.slot()));
     expect(indexes.filter((index: number) => index === 0).length).toBeGreaterThan(1);
   });
 

@@ -40,20 +40,14 @@ export interface BaseSliderOptions {
   snapAlign: GallerySnapAlign;
   forceSnap: boolean;
   disableScroll: boolean;
-  disableMouseScroll: boolean
+  disableMouseScroll: boolean;
   scrollBehavior: ScrollBehavior;
 }
 
 export const BASE_SLIDER_OPTIONS = new InjectionToken<BaseSliderOptions>('BASE_SLIDER_OPTIONS');
 
-@Directive({
-  host: {
-    '[style.--_slider-track-gap.px]': 'gap()',
-    '[style.--_slider-track-size]': 'trackSize()'
-  }
-})
+@Directive({ host: { '[style.--_slider-track-gap.px]': 'gap()', '[style.--_slider-track-size]': 'trackSize()' } })
 export abstract class GalleryRef {
-
   private readonly defaultOptions: BaseSliderOptions = inject(BASE_SLIDER_OPTIONS);
 
   /** @internal A11y options */
@@ -67,7 +61,8 @@ export abstract class GalleryRef {
   protected readonly resizeSensor: Signal<ResizeSensorContext> = viewChild.required(ResizeSensorContext);
 
   /** @internal */
-  protected readonly intersectionSensor: Signal<IntersectionSensorContext> = viewChild.required(IntersectionSensorContext);
+  protected readonly intersectionSensor: Signal<IntersectionSensorContext> =
+    viewChild.required(IntersectionSensorContext);
 
   /** @internal */
   readonly itemDef: Signal<GalleryItemDef> = contentChild.required(GalleryItemDef);
@@ -142,17 +137,19 @@ export abstract class GalleryRef {
    * * When `true`, it calculates the "ghost space" needed to allow every item—including
    * those at the very edges—to be fully aligned to the 'start', 'center', or 'end'.
    */
-  readonly forceSnap: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultOptions.forceSnap, {
-    transform: booleanAttribute
-  });
+  readonly forceSnap: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(
+    this.defaultOptions.forceSnap,
+    { transform: booleanAttribute }
+  );
 
   /**
    * Enables loop cycling for a finite track.
    * Ignored when `infiniteScroll` makes the track cyclic.
    */
-  readonly loop: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultOptions.loop, {
-    transform: booleanAttribute
-  });
+  readonly loop: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(
+    this.defaultOptions.loop,
+    { transform: booleanAttribute }
+  );
 
   /**
    * Set navigation steps
@@ -162,24 +159,25 @@ export abstract class GalleryRef {
    * This is useful for creating a "page-like" navigation experience, where each navigation action moves the user by a full set of visible items.
    */
   readonly steps: InputSignalWithTransform<number | 'page', string | number> = input<number | 'page', string | number>(
-    stepsTransform(this.defaultOptions.steps), {
-      transform: stepsTransform
-    }
+    stepsTransform(this.defaultOptions.steps),
+    { transform: stepsTransform }
   );
 
   /**
    * Disables sliding using mousewheel, touchpad, scroll and gestures on touch devices
    */
-  readonly disableScroll: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultOptions.disableScroll, {
-    transform: booleanAttribute
-  });
+  readonly disableScroll: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(
+    this.defaultOptions.disableScroll,
+    { transform: booleanAttribute }
+  );
 
   /**
    * Disables sliding using the mouse
    */
-  readonly disableMouseScroll: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultOptions.disableMouseScroll, {
-    transform: booleanAttribute
-  });
+  readonly disableMouseScroll: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(
+    this.defaultOptions.disableMouseScroll,
+    { transform: booleanAttribute }
+  );
 
   /**
    * Sets the scroll behavior of the slider.
@@ -191,27 +189,26 @@ export abstract class GalleryRef {
    * The space between items in pixels.
    */
   readonly gap: InputSignalWithTransform<number, string | number> = input<number, string | number>(
-    gapTransform(this.defaultOptions.gap), {
-      transform: gapTransform
-    }
+    gapTransform(this.defaultOptions.gap),
+    { transform: gapTransform }
   );
 
   /**
    * Sets a fixed width/height for items in pixels, or 'auto' to fit content.
    * If undefined, calculation falls back to itemsPerView.
    */
-  readonly itemsPerView: InputSignalWithTransform<number, string | number> = input<number, string | number>(this.defaultOptions.itemsPerView, {
-    transform: itemsPerViewTransform
-  });
+  readonly itemsPerView: InputSignalWithTransform<number, string | number> = input<number, string | number>(
+    this.defaultOptions.itemsPerView,
+    { transform: itemsPerViewTransform }
+  );
 
   /**
    * Let items fit their own content size or set explicit size in px.
    */
-  readonly itemSize: InputSignalWithTransform<string, number | string | 'auto'> = input<string, number | string | 'auto'>(
-    itemSizeTransform(this.defaultOptions.itemSize), {
-      transform: itemSizeTransform
-    }
-  );
+  readonly itemSize: InputSignalWithTransform<string, number | string | 'auto'> = input<
+    string,
+    number | string | 'auto'
+  >(itemSizeTransform(this.defaultOptions.itemSize), { transform: itemSizeTransform });
 
   /**
    * Whether the layout displays one item per view
@@ -231,14 +228,14 @@ export abstract class GalleryRef {
     const containerUnit = this.orientation() === 'horizontal' ? '100cqi' : '100cqb';
 
     const n: number = Math.min(this.itemsPerView(), this.itemsCount());
-    return `calc((${ containerUnit } - (${ this.gap() }px * ${ n - 1 })) / ${ n })`;
+    return `calc((${containerUnit} - (${this.gap()}px * ${n - 1})) / ${n})`;
   });
 
   private readonly injectedInitialIndex: Signal<number> = inject(GALLERY_INITIAL_INDEX, { optional: true });
 
   /** @internal */
-  readonly resolvedInitialIndex: Signal<number> = computed(() =>
-    this.initialIndex() ?? this.injectedInitialIndex?.() ?? 0
+  readonly resolvedInitialIndex: Signal<number> = computed(
+    () => this.initialIndex() ?? this.injectedInitialIndex?.() ?? 0
   );
 
   /**
@@ -310,7 +307,7 @@ export abstract class GalleryRef {
   /** @internal Maps a track slot to its item index */
   slotToIndex(slot: number): number {
     const count: number = this.itemsCount();
-    return count ? (slot % count + count) % count : slot;
+    return count ? ((slot % count) + count) % count : slot;
   }
 
   /** @internal Maps an item index to its nearest slot from the origin slot */
@@ -324,7 +321,7 @@ export abstract class GalleryRef {
 
   /** @internal Resolves the slot of a navigation target */
   resolveSlot(target: NavigationTarget): number {
-    return this.isCyclic() ? target.slot ?? this.indexToSlot(target.index) : target.index;
+    return this.isCyclic() ? (target.slot ?? this.indexToSlot(target.index)) : target.index;
   }
 
   /** @internal Returns the rendered item of a slot */
@@ -335,7 +332,9 @@ export abstract class GalleryRef {
   /**
    * Visible entries
    */
-  readonly visibleEntries: Signal<Record<string, IntersectionObserverEntry>> = computed(() => this.intersectionSensor().visibleEntries());
+  readonly visibleEntries: Signal<Record<string, IntersectionObserverEntry>> = computed(() =>
+    this.intersectionSensor().visibleEntries()
+  );
 
   /**
    * Signal indicates whether the Gallery has visible items
@@ -354,7 +353,9 @@ export abstract class GalleryRef {
    * Get visible items
    */
   readonly visibleItems: Signal<SliderItem[]> = computed(() => {
-    return this.visibleSlots().map((slot: number) => this.getSlotItem(slot)).filter(Boolean);
+    return this.visibleSlots()
+      .map((slot: number) => this.getSlotItem(slot))
+      .filter(Boolean);
   });
 
   /**
@@ -483,7 +484,9 @@ export abstract class GalleryRef {
    */
   goTo({ index, behavior, source, slot }: NavigationTarget): Promise<boolean> {
     if (index < 0 || index >= this.itemsCount()) {
-      console.error(`[NgGallery]: Unable to set the active item because the given index (${ index }) is outside the items range!`);
+      console.error(
+        `[NgGallery]: Unable to set the active item because the given index (${index}) is outside the items range!`
+      );
       return Promise.resolve(false);
     }
     const target: NavigationTarget = {
@@ -506,7 +509,10 @@ export abstract class GalleryRef {
    */
   settleNavigation(target: NavigationTarget | null, reached: boolean): void {
     const index: number = this.pendingNavigations.findIndex((pending: PendingNavigation) => pending.target === target);
-    const settled: PendingNavigation[] = this.pendingNavigations.splice(0, index === -1 ? this.pendingNavigations.length : index + 1);
+    const settled: PendingNavigation[] = this.pendingNavigations.splice(
+      0,
+      index === -1 ? this.pendingNavigations.length : index + 1
+    );
     settled.forEach((pending: PendingNavigation, i: number) => pending.resolve(i === index && reached));
   }
 
@@ -603,7 +609,6 @@ export abstract class GalleryRef {
     });
   }
 
-
   private calculateTargetWithFit(ctx: PageCalculationContext): number {
     const offsetProp = this.slider().adapter().offsetSize;
     const lastSlot: number = this.slotsCount() - 1;
@@ -626,7 +631,7 @@ export abstract class GalleryRef {
     }
 
     fitCount = Math.max(1, fitCount);
-    const lastFitIndex = ctx.targetIndex + (step * (fitCount - 1));
+    const lastFitIndex = ctx.targetIndex + step * (fitCount - 1);
 
     // 3. Handle Alignment logic concisely
     if (ctx.align === 'center') {
@@ -650,7 +655,7 @@ interface PendingNavigation {
 }
 
 interface PageCalculationContext {
-  targetIndex: number;      // The starting point for the search
+  targetIndex: number; // The starting point for the search
   viewportSize: number;
   gap: number;
   isForward: boolean;

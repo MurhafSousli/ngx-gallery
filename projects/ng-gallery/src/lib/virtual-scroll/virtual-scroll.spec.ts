@@ -19,15 +19,17 @@ function createItems(count: number): GalleryItemData[] {
 @Component({
   imports: [GalleryModule, GalleryVirtualScroll, Dir],
   template: `
-    <gallery [style.width.px]="400"
-             [style.height.px]="300"
-             [dir]="dir()"
-             [items]="items()"
-             [gap]="0"
-             [orientation]="orientation()"
-             [initialIndex]="initialIndex()"
-             scrollBehavior="auto"
-             [virtualScroll]="virtualScroll()">
+    <gallery
+      [style.width.px]="400"
+      [style.height.px]="300"
+      [dir]="dir()"
+      [items]="items()"
+      [gap]="0"
+      [orientation]="orientation()"
+      [initialIndex]="initialIndex()"
+      scrollBehavior="auto"
+      [virtualScroll]="virtualScroll()"
+    >
       <div *galleryItemDef="let item" style="width: 100%; height: 100%"></div>
     </gallery>
   `
@@ -144,9 +146,12 @@ describe('GalleryVirtualScroll', () => {
       expect(await gallery.goTo({ index: 80, behavior: 'smooth' })).toBe(true);
       expect(gallery.activeIndex()).toBe(80);
       expect(scrollSpy.mock.calls[0]).toEqual([{ left: 79 * 400, top: 0, behavior: 'instant' }]);
-      expect(scrollSpy.mock.calls.some(([position]: [ScrollToOptions]) =>
-        position.left > 79 * 400 && position.left < 80 * 400 && position.behavior === 'instant'
-      )).toBe(true);
+      expect(
+        scrollSpy.mock.calls.some(
+          ([position]: [ScrollToOptions]) =>
+            position.left > 79 * 400 && position.left < 80 * 400 && position.behavior === 'instant'
+        )
+      ).toBe(true);
       expect(sliderEl.scrollLeft).toBe(80 * 400);
     });
 
@@ -157,9 +162,11 @@ describe('GalleryVirtualScroll', () => {
       expect(await gallery.goTo({ index: 0, behavior: 'smooth' })).toBe(true);
       expect(gallery.activeIndex()).toBe(0);
       expect(scrollSpy.mock.calls[0]).toEqual([{ left: 400, top: 0, behavior: 'instant' }]);
-      expect(scrollSpy.mock.calls.some(([position]: [ScrollToOptions]) =>
-        position.left > 0 && position.left < 400 && position.behavior === 'instant'
-      )).toBe(true);
+      expect(
+        scrollSpy.mock.calls.some(
+          ([position]: [ScrollToOptions]) => position.left > 0 && position.left < 400 && position.behavior === 'instant'
+        )
+      ).toBe(true);
       expect(sliderEl.scrollLeft).toBe(0);
     });
 
@@ -234,7 +241,9 @@ describe('GalleryVirtualScroll', () => {
 
 describe('GalleryVirtualScroll with GalleryInfiniteScroll', () => {
   it('should warn when both scroll addons are used', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => { /* empty */ });
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {
+      /* empty */
+    });
     const fixture: ComponentFixture<BothAddonsTestComponent> = TestBed.createComponent(BothAddonsTestComponent);
     fixture.detectChanges();
 

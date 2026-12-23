@@ -15,12 +15,7 @@ import {
   InputSignalWithTransform
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import {
-  GALLERY_A11Y_OPTIONS,
-  GALLERY_INITIAL_INDEX,
-  GalleryA11yOptions,
-  canTransition
-} from 'ng-gallery';
+import { GALLERY_A11Y_OPTIONS, GALLERY_INITIAL_INDEX, GalleryA11yOptions, canTransition } from 'ng-gallery';
 import { LIGHTBOX_OPTIONS, LightboxOptions, DialogClosePolicy } from './lightbox.model';
 import { LightboxDialog } from './lightbox-dialog';
 import { LightboxTransition } from './lightbox-transition';
@@ -69,17 +64,19 @@ export class Lightbox implements OnDestroy {
    * Whether to hide the default close button.
    * If true, you must provide a custom close mechanism within the template.
    */
-  readonly hideCloseButton: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultOptions.hideCloseButton, {
-    transform: booleanAttribute
-  });
+  readonly hideCloseButton: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(
+    this.defaultOptions.hideCloseButton,
+    { transform: booleanAttribute }
+  );
 
   /**
    * Whether to disable opening and closing animations.
    * Respects user 'prefers-reduced-motion' settings automatically.
    */
-  readonly disableAnimation: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultOptions.disableAnimation, {
-    transform: booleanAttribute
-  });
+  readonly disableAnimation: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(
+    this.defaultOptions.disableAnimation,
+    { transform: booleanAttribute }
+  );
 
   lightboxRef: ComponentRef<LightboxDialog>;
 
@@ -96,9 +93,8 @@ export class Lightbox implements OnDestroy {
       if (!this.lightboxRef?.instance.dialogElement.open) this.reopen = () => this.showModal(i, origin);
       return;
     }
-    const thumb: HTMLElement | null = origin && canTransition(this.document)
-      ? origin.querySelector('img') ?? origin
-      : null;
+    const thumb: HTMLElement | null =
+      origin && canTransition(this.document) ? (origin.querySelector('img') ?? origin) : null;
 
     const ref: ComponentRef<LightboxDialog> = this.open(i, thumb);
     if (thumb) {
@@ -129,9 +125,9 @@ export class Lightbox implements OnDestroy {
     this.initialIndex.set(i);
 
     // Create the lightbox component
-    const ref: ComponentRef<LightboxDialog> = this.lightboxRef = createComponent(LightboxDialog, {
+    const ref: ComponentRef<LightboxDialog> = (this.lightboxRef = createComponent(LightboxDialog, {
       environmentInjector: this.environmentInjector
-    });
+    }));
     ref.instance.templateRef = this.templateRef;
     ref.instance.closedBy = this.closedBy();
     ref.instance.hideCloseButton = this.hideCloseButton();
@@ -154,7 +150,13 @@ export class Lightbox implements OnDestroy {
         if (!thumb || ref.instance.phase() === 'preparing') {
           await this.destroyAfterAnimation(ref);
         } else {
-          await this.transition.close(ref, i, thumb, () => this.destroy(ref), () => this.destroyAfterAnimation(ref));
+          await this.transition.close(
+            ref,
+            i,
+            thumb,
+            () => this.destroy(ref),
+            () => this.destroyAfterAnimation(ref)
+          );
         }
       } finally {
         this.closing = false;
@@ -164,7 +166,13 @@ export class Lightbox implements OnDestroy {
       }
     };
     dialogElement.addEventListener('cancel', event => {
-      if (!event.cancelable || event.defaultPrevented || ref.instance.phase() === 'opening' || ref.instance.phase() === 'preparing') return;
+      if (
+        !event.cancelable ||
+        event.defaultPrevented ||
+        ref.instance.phase() === 'opening' ||
+        ref.instance.phase() === 'preparing'
+      )
+        return;
       if (!thumb && CSS.supports('overlay: auto')) return;
       event.preventDefault();
       void close();

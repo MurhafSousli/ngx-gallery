@@ -16,7 +16,6 @@ import { GALLERY_A11Y_OPTIONS } from '../a11y/a11y.token';
   }
 })
 export class GalleryNavButton {
-
   /** @internal */
   protected readonly galleryRef: GalleryRef = inject(GalleryRef);
 
@@ -40,7 +39,10 @@ export class GalleryNavButton {
     if (this.type() === 'next') {
       const steps: number | 'page' = this.galleryRef.steps();
       const itemsPerView: number = this.galleryRef.itemsPerView();
-      if (this.galleryRef.getNextNavigationIndex(steps === 'page' ? itemsPerView : steps) === this.galleryRef.itemsCount() - 1) {
+      if (
+        this.galleryRef.getNextNavigationIndex(steps === 'page' ? itemsPerView : steps) ===
+        this.galleryRef.itemsCount() - 1
+      ) {
         if (this.galleryRef.loop() && !this.galleryRef.hasNext()) {
           return this.a11y.firstItemLabel;
         }
@@ -65,9 +67,6 @@ export class GalleryNavButton {
     if (this.userDisabled()) return true;
     if (this.galleryRef.isCyclic()) return false;
     if (this.galleryRef.loop()) return false;
-    return this.type() === 'next'
-      ? !this.galleryRef.hasNext()
-      : !this.galleryRef.hasPrev();
+    return this.type() === 'next' ? !this.galleryRef.hasNext() : !this.galleryRef.hasPrev();
   });
-
 }

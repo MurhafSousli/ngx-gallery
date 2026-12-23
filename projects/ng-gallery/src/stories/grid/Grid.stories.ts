@@ -8,21 +8,15 @@ import { getHDImages } from '#.storybook/mocks/images.service';
 const meta = preview.meta({
   title: 'Documentations/Grid',
   component: GalleryGrid,
-  decorators: [
-    moduleMetadata({
-      imports: [GalleryModule, LightboxModule],
-    }),
-  ],
-  loaders: [
-    async () => ({ items: await getHDImages('Nature', 12) }),
-  ],
+  decorators: [moduleMetadata({ imports: [GalleryModule, LightboxModule] })],
+  loaders: [async () => ({ items: await getHDImages('Nature', 12) })],
   argTypes: {
     layout: { control: 'inline-radio', options: ['fixed', 'fixed-height', 'masonry'] },
     size: { control: 'number' },
     gap: { control: 'number' },
     aspectRatio: { control: 'number' },
-    columns: { control: 'number' },
-  },
+    columns: { control: 'number' }
+  }
 });
 
 const lightboxTemplate = `
@@ -47,9 +41,9 @@ export const Fixed = meta.story({
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
-      ${ lightboxTemplate }
+      ${lightboxTemplate}
       <gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
-        ${ lightboxThumb }
+        ${lightboxThumb}
       </gallery-grid>
     `
   }),
@@ -59,7 +53,7 @@ export const Fixed = meta.story({
 
     const dialog = canvasElement.ownerDocument.querySelector<HTMLDialogElement>('dialog[open][lightbox]');
     await waitFor(() => expect(dialog.querySelector('gallery-counter').textContent).toContain('4 / 12'));
-  },
+  }
 });
 
 export const FixedHeight = meta.story({
@@ -68,12 +62,12 @@ export const FixedHeight = meta.story({
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
-      ${ lightboxTemplate }
+      ${lightboxTemplate}
       <gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap">
-        ${ lightboxThumb }
+        ${lightboxThumb}
       </gallery-grid>
     `
-  }),
+  })
 });
 
 export const Masonry = meta.story({
@@ -81,12 +75,12 @@ export const Masonry = meta.story({
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
-      ${ lightboxTemplate }
+      ${lightboxTemplate}
       <gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap">
-        ${ lightboxThumb }
+        ${lightboxThumb}
       </gallery-grid>
     `
-  }),
+  })
 });
 
 export const CustomTemplate = meta.story({
@@ -95,7 +89,7 @@ export const CustomTemplate = meta.story({
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
-      ${ lightboxTemplate }
+      ${lightboxTemplate}
       <gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
         <button *galleryGridItemDef="let item; let i = index">
           <img [src]="item.thumb" [alt]="item.alt" loading="lazy"/>
@@ -105,7 +99,7 @@ export const CustomTemplate = meta.story({
         </button>
       </gallery-grid>
     `
-  }),
+  })
 });
 
 export const InGallery = meta.story({
@@ -128,7 +122,7 @@ export const InGallery = meta.story({
     await userEvent.click(thumbs[4]);
     await waitFor(() => expect(thumbs[4]).toHaveAttribute('aria-current', 'true'));
     await expect(thumbs[0]).not.toHaveAttribute('aria-current');
-  },
+  }
 });
 
 export const GalleryViewTransition = meta.story({
@@ -143,7 +137,7 @@ export const GalleryViewTransition = meta.story({
         <gallery-grid gallerySlot="end" viewTransition [columns]="columns" [size]="size" [gap]="gap"/>
       </gallery>
     `
-  }),
+  })
 });
 
 export const LightboxViewTransition = meta.story({
@@ -152,14 +146,19 @@ export const LightboxViewTransition = meta.story({
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
-      ${ lightboxTemplate }
+      ${lightboxTemplate}
       <gallery-grid [items]="items" [lightbox]="lightbox" viewTransition [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
-        ${ lightboxThumb }
+        ${lightboxThumb}
       </gallery-grid>
     `
   }),
   play: async ({ canvas, canvasElement, userEvent }) => {
-    if (!document.startViewTransition || !HTMLDialogElement.prototype.requestClose || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (
+      !document.startViewTransition ||
+      !HTMLDialogElement.prototype.requestClose ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
     await userEvent.click(canvas.getAllByRole('button')[3]);
 
     const dialog = await waitFor(() => {
@@ -168,15 +167,16 @@ export const LightboxViewTransition = meta.story({
       return element!;
     });
     const hero = await waitFor(() => {
-      const animation = document.getAnimations().find(animation =>
-        (animation.effect as KeyframeEffect)?.pseudoElement === '::view-transition-group(g-hero)');
+      const animation = document
+        .getAnimations()
+        .find(animation => (animation.effect as KeyframeEffect)?.pseudoElement === '::view-transition-group(g-hero)');
       expect(animation?.effect?.getComputedTiming().progress).toBeGreaterThan(0);
       return animation!;
     });
     dialog.requestClose();
     await waitFor(() => expect(hero.playbackRate).toBe(-1));
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
-  },
+  }
 });
 
 export const AnimateOrder = meta.story({
@@ -198,6 +198,5 @@ export const AnimateOrder = meta.story({
     await waitFor(() => expect(grid.querySelector('[data-index="3"]')).toBeNull());
     await expect(grid.querySelector('[data-index="0"]')).not.toBeNull();
     await waitFor(() => expect(grid.querySelector('[style*="view-transition-name"]')).toBeNull());
-  },
+  }
 });
-

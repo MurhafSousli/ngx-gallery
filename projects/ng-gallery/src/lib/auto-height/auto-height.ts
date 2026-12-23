@@ -6,7 +6,6 @@ import { map, filter } from 'rxjs';
 import { Gallery } from '../gallery';
 import { SliderItem } from '../slider-item/slider-item';
 
-
 @Directive({
   selector: 'gallery[autoHeight]',
   host: {
@@ -18,8 +17,7 @@ import { SliderItem } from '../slider-item/slider-item';
   }
 })
 export class GalleryAutoHeight {
-
-  private readonly isBrowser: boolean = isPlatformBrowser(inject(PLATFORM_ID))
+  private readonly isBrowser: boolean = isPlatformBrowser(inject(PLATFORM_ID));
 
   private readonly gallery: Gallery = inject(Gallery);
 
@@ -29,9 +27,7 @@ export class GalleryAutoHeight {
     params: () => {
       const active: SliderItem = this.gallery.activeItem();
       if (!this.isBrowser || active?.state() !== 'ready') return undefined;
-      return {
-        activeEl: active.nativeElement
-      }
+      return { activeEl: active.nativeElement };
     },
     stream: ({ params }) => {
       return this.sharedResizeObserver.observe(params.activeEl).pipe(
@@ -39,7 +35,7 @@ export class GalleryAutoHeight {
           entries.find((entry: ResizeObserverEntry) => entry.target === params.activeEl)
         ),
         filter((entry: ResizeObserverEntry) => !!entry)
-      )
+      );
     }
   });
 

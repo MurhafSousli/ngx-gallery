@@ -61,7 +61,6 @@ const MIN_BUFFER: number = 1000;
  */
 @Directive()
 export abstract class VirtualScrollBase {
-
   protected readonly galleryRef: GalleryRef = inject(GalleryRef);
 
   protected readonly injector: Injector = inject(Injector);
@@ -119,10 +118,7 @@ export abstract class VirtualScrollBase {
         // A fresh observer reports every rendered item, so the window is re-measured after each render
         const observer: IntersectionObserver = new IntersectionObserver(
           (entries: IntersectionObserverEntry[]) => this.onIntersection(entries, isHorizontal),
-          {
-            root,
-            rootMargin: isHorizontal ? `0px ${ buffer }px` : `${ buffer }px 0px`
-          }
+          { root, rootMargin: isHorizontal ? `0px ${buffer}px` : `${buffer}px 0px` }
         );
         items.forEach((item: SliderItem) => observer.observe(item.nativeElement));
         onCleanup(() => observer.disconnect());
@@ -141,9 +137,9 @@ export abstract class VirtualScrollBase {
   /** Computes the slots within the observer's root bounds from the position of any rendered slot */
   private onIntersection(entries: IntersectionObserverEntry[], isHorizontal: boolean): void {
     const current: SlotWindow | null = untracked(this.window);
-    const entry: IntersectionObserverEntry | undefined = entries.filter(
-      (e: IntersectionObserverEntry) => e.target.isConnected && !!e.rootBounds
-    ).at(-1);
+    const entry: IntersectionObserverEntry | undefined = entries
+      .filter((e: IntersectionObserverEntry) => e.target.isConnected && !!e.rootBounds)
+      .at(-1);
     if (!current || !entry) return;
 
     const rect: DOMRectReadOnly = entry.boundingClientRect;
@@ -176,9 +172,8 @@ export abstract class VirtualScrollBase {
   private setWindowInPlace(next: SlotWindow, isHorizontal: boolean): void {
     const current: SlotWindow = untracked(this.window);
     const slot: number = Math.floor((Math.max(current.start, next.start) + Math.min(current.end, next.end) - 1) / 2);
-    const reference: HTMLElement | undefined = slot >= next.start && slot < next.end
-      ? this.galleryRef.getSlotItem(slot)?.nativeElement
-      : undefined;
+    const reference: HTMLElement | undefined =
+      slot >= next.start && slot < next.end ? this.galleryRef.getSlotItem(slot)?.nativeElement : undefined;
     const before: number | undefined = reference && this.getPosition(reference, isHorizontal);
 
     this.window.set(next);
@@ -188,10 +183,7 @@ export abstract class VirtualScrollBase {
     this.cdr.detectChanges();
     const delta: number = this.getPosition(reference, isHorizontal) - before;
     if (Math.abs(delta) >= 1) {
-      this.galleryRef.slider().nativeElement.scrollBy({
-        [isHorizontal ? 'left' : 'top']: delta,
-        behavior: 'instant'
-      });
+      this.galleryRef.slider().nativeElement.scrollBy({ [isHorizontal ? 'left' : 'top']: delta, behavior: 'instant' });
     }
   }
 

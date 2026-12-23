@@ -1,22 +1,26 @@
-import { Directive, inject, effect, untracked, afterNextRender, afterRenderEffect, DestroyRef, ElementRef, Injector } from '@angular/core';
+import {
+  Directive,
+  inject,
+  effect,
+  untracked,
+  afterNextRender,
+  afterRenderEffect,
+  DestroyRef,
+  ElementRef,
+  Injector
+} from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { GalleryRef } from '../gallery-ref';
 import { ScrollAnimator } from './animate-scroll';
 import { getAlignedScrollPosition, isScrolledTo, jumpTo } from './scroll-position';
-import {
-  ScrollTarget,
-  ScrollPosition
-} from './smooth-scroll.model';
+import { ScrollTarget, ScrollPosition } from './smooth-scroll.model';
 import { NavigationTarget, GallerySlotStrategy } from '../models/slider.model';
 import { SliderContext } from '../slider/slider.token';
 import { ResizeSensorContext } from '../resize-sensor/resize-sensor.token';
 import { SliderItem } from '../slider-item/slider-item';
 
-@Directive({
-  selector: '[smoothScroll]'
-})
+@Directive({ selector: '[smoothScroll]' })
 export class SmoothScroll {
-
   private readonly dir: Directionality = inject(Directionality);
 
   private readonly galleryRef: GalleryRef = inject(GalleryRef);
@@ -69,8 +73,9 @@ export class SmoothScroll {
       const behavior: ScrollBehavior = state.behavior || this.galleryRef.scrollBehavior();
 
       untracked(() => {
-        this.scrollToSlot(this.galleryRef.resolveSlot(state), behavior)
-          .then((reached: boolean) => this.galleryRef.settleNavigation(state, reached));
+        this.scrollToSlot(this.galleryRef.resolveSlot(state), behavior).then((reached: boolean) =>
+          this.galleryRef.settleNavigation(state, reached)
+        );
       });
     });
   }
@@ -89,13 +94,16 @@ export class SmoothScroll {
       const requestId: number = ++this.revealCount;
       strategy.reveal(slot);
       return new Promise<boolean>((resolve: (value: boolean | Promise<boolean>) => void) => {
-        afterNextRender({
-          write: () => {
-            if (requestId !== this.revealCount) return resolve(false);
-            const ready: Promise<void> = smooth ? this.jumpNear(slot) : Promise.resolve();
-            resolve(ready.then(() => requestId === this.revealCount && this.scrollToSlotElement(slot, smooth)));
-          }
-        }, { injector: this.injector });
+        afterNextRender(
+          {
+            write: () => {
+              if (requestId !== this.revealCount) return resolve(false);
+              const ready: Promise<void> = smooth ? this.jumpNear(slot) : Promise.resolve();
+              resolve(ready.then(() => requestId === this.revealCount && this.scrollToSlotElement(slot, smooth)));
+            }
+          },
+          { injector: this.injector }
+        );
       });
     }
     this.revealCount++;
@@ -132,12 +140,15 @@ export class SmoothScroll {
     this.slider.scrolling.set(false);
     if (strategy) {
       await new Promise<void>((resolve: () => void) => {
-        afterNextRender({
-          write: () => {
-            this.realign(slot, taskId);
-            resolve();
-          }
-        }, { injector: this.injector });
+        afterNextRender(
+          {
+            write: () => {
+              this.realign(slot, taskId);
+              resolve();
+            }
+          },
+          { injector: this.injector }
+        );
       });
     }
     // The realignment can be replaced too
@@ -159,7 +170,10 @@ export class SmoothScroll {
     const near = (from: number, to: number, size: number): number => {
       return Math.abs(to - from) > size ? to - Math.sign(to - from) * size : from;
     };
-    const position: ScrollPosition = { left: near(scrollLeft, left, clientWidth), top: near(scrollTop, top, clientHeight) };
+    const position: ScrollPosition = {
+      left: near(scrollLeft, left, clientWidth),
+      top: near(scrollTop, top, clientHeight)
+    };
     this.animator.stop();
     if (isScrolledTo(this.nativeElement, position)) return Promise.resolve();
 
@@ -182,7 +196,12 @@ export class SmoothScroll {
   }
 
   private getAlignedPosition(target: ScrollTarget): ScrollPosition {
-    return getAlignedScrollPosition(this.nativeElement, target, this.galleryRef.snapAlign(), this.dir.valueSignal() === 'rtl');
+    return getAlignedScrollPosition(
+      this.nativeElement,
+      target,
+      this.galleryRef.snapAlign(),
+      this.dir.valueSignal() === 'rtl'
+    );
   }
 
   private getScrollTarget(slot: number): ScrollTarget | undefined {
@@ -190,13 +209,15 @@ export class SmoothScroll {
     if (target) return target.nativeElement;
 
     // A slot outside the virtual window is not rendered, all slots share the same size so it is placed from a rendered one
-    const reference: SliderItem | undefined = this.galleryRef.getSlotItem(this.galleryRef.anchorSlot()) ?? this.galleryRef.renderedItems()[0];
+    const reference: SliderItem | undefined =
+      this.galleryRef.getSlotItem(this.galleryRef.anchorSlot()) ?? this.galleryRef.renderedItems()[0];
     if (!reference) return undefined;
 
     const el: HTMLElement = reference.nativeElement;
     const isHorizontal: boolean = this.galleryRef.orientation() === 'horizontal';
     const rect: DOMRect = el.getBoundingClientRect();
-    const distance: number = (slot - reference.slot()) * ((isHorizontal ? rect.width : rect.height) + this.galleryRef.gap());
+    const distance: number =
+      (slot - reference.slot()) * ((isHorizontal ? rect.width : rect.height) + this.galleryRef.gap());
     const direction: number = isHorizontal && this.dir.valueSignal() === 'rtl' ? -1 : 1;
     return {
       offsetLeft: el.offsetLeft + (isHorizontal ? distance * direction : 0),

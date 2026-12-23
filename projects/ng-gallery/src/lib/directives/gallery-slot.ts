@@ -1,4 +1,14 @@
-import { computed, Directive, InjectionToken, inject, input, InputSignal, InputSignalWithTransform, signal, Signal } from '@angular/core';
+import {
+  computed,
+  Directive,
+  InjectionToken,
+  inject,
+  input,
+  InputSignal,
+  InputSignalWithTransform,
+  signal,
+  Signal
+} from '@angular/core';
 import { GalleryAlign, GalleryPosition } from '../models/config.model';
 
 export type GallerySlotLayer = 'adjacent' | 'outer';
@@ -27,9 +37,7 @@ export class GallerySlotLayoutDirective {
 
   protected readonly gridArea: Signal<string> = computed(() => {
     const position: GalleryPosition = this.slot.slotPosition();
-    return position !== 'center' && this.slot.slotLayer() === 'adjacent'
-      ? `${ position }-adjacent`
-      : position;
+    return position !== 'center' && this.slot.slotLayer() === 'adjacent' ? `${position}-adjacent` : position;
   });
 }
 
@@ -40,31 +48,25 @@ export class GallerySlotLayoutDirective {
   host: { '[style.z-index]': '3' }
 })
 export class GallerySlot implements GallerySlotContext {
-
   /**
    * Defines the docking position of the slot inside the gallery grid.
    * - 'center' (default): slot floats over the main slider.
    */
-  readonly slotPosition: InputSignalWithTransform<GalleryPosition, GalleryPosition | ''> = input<GalleryPosition, GalleryPosition | ''>('center', {
-    alias: 'gallerySlot',
-    transform: (value: GalleryPosition | '') => !value ? 'center' : value
-  });
+  readonly slotPosition: InputSignalWithTransform<GalleryPosition, GalleryPosition | ''> = input<
+    GalleryPosition,
+    GalleryPosition | ''
+  >('center', { alias: 'gallerySlot', transform: (value: GalleryPosition | '') => (!value ? 'center' : value) });
 
   /**
    * Controls main-axis justification within the selected area.
    */
-  readonly slotJustify: InputSignal<GalleryAlign> = input<GalleryAlign>('center', {
-    alias: 'gallerySlotJustify'
-  });
+  readonly slotJustify: InputSignal<GalleryAlign> = input<GalleryAlign>('center', { alias: 'gallerySlotJustify' });
 
   /**
    * Controls cross-axis alignment within the selected area.
    */
-  readonly slotAlign: InputSignal<GalleryAlign> = input<GalleryAlign>('center', {
-    alias: 'gallerySlotAlign'
-  });
+  readonly slotAlign: InputSignal<GalleryAlign> = input<GalleryAlign>('center', { alias: 'gallerySlotAlign' });
 
   /** @internal */
   readonly slotLayer: Signal<GallerySlotLayer> = signal('outer');
 }
-

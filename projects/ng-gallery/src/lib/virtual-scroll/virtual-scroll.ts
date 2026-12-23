@@ -5,11 +5,8 @@ import { VirtualScrollBase } from './virtual-scroll-base';
  * Renders only the items near the viewport, to handle a large amount of items.
  * Items must share the same size, which is the case unless `itemSize` is set to `auto`.
  */
-@Directive({
-  selector: 'gallery[virtualScroll]'
-})
+@Directive({ selector: 'gallery[virtualScroll]' })
 export class GalleryVirtualScroll extends VirtualScrollBase {
-
   /**
    * Enables virtual scrolling
    */

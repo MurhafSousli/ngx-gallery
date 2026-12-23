@@ -18,7 +18,7 @@ export function itemSizeTransform(v: string | number): string {
   if (!v) return undefined;
   const num = typeof v === 'number' ? v : parseFloat(v);
   if (isNaN(num) || num <= 0) return undefined;
-  return `${ num }px`;
+  return `${num}px`;
 }
 
 export function stepsTransform(v: string | number): number | 'page' {

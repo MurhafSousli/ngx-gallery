@@ -6,14 +6,8 @@ import { GALLERY_SLOT_CONTEXT, GallerySlotContext } from './directives/gallery-s
 /**
  * @internal
  */
-@Directive({
-  host: {
-    '[style.grid-template]': 'gridTemplate()'
-  },
-  selector: '[galleryLayout]'
-})
+@Directive({ host: { '[style.grid-template]': 'gridTemplate()' }, selector: '[galleryLayout]' })
 export class GalleryLayoutDirective {
-
   /* v8 ignore start */
   private readonly galleryNav: Signal<GalleryNav> = contentChild(GalleryNav);
 
@@ -24,10 +18,8 @@ export class GalleryLayoutDirective {
   private readonly adjacentDocks: Signal<Set<GalleryPosition>> = computed(() => {
     const active: Set<GalleryPosition> = new Set<GalleryPosition>();
 
-    this.slots().forEach(slot =>
-      slot.slotLayer() === 'adjacent'
-      && slot.slotPosition() !== 'center'
-      && active.add(slot.slotPosition())
+    this.slots().forEach(
+      slot => slot.slotLayer() === 'adjacent' && slot.slotPosition() !== 'center' && active.add(slot.slotPosition())
     );
 
     return active;
@@ -36,13 +28,13 @@ export class GalleryLayoutDirective {
   private readonly outerDocks: Signal<Set<GalleryPosition>> = computed(() => {
     const active: Set<GalleryPosition> = new Set<GalleryPosition>();
 
-    this.slots().forEach(slot =>
-      slot.slotLayer() === 'outer'
-      && slot.slotPosition() !== 'center'
-      && active.add(slot.slotPosition())
+    this.slots().forEach(
+      slot => slot.slotLayer() === 'outer' && slot.slotPosition() !== 'center' && active.add(slot.slotPosition())
     );
 
-    this.galleryNav()?.buttons().forEach(b => b.slotPosition() !== 'center' && active.add(b.slotPosition()));
+    this.galleryNav()
+      ?.buttons()
+      .forEach(b => b.slotPosition() !== 'center' && active.add(b.slotPosition()));
 
     return active;
   });
@@ -70,13 +62,8 @@ export class GalleryLayoutDirective {
     // If 'content' is a string, we repeat it across all columns (Full Width)
     // If 'content' is an object, we map specific slots
     const createRow = (
-      content: string | {
-        start?: string;
-        'start-adjacent'?: string;
-        center?: string;
-        'end-adjacent'?: string;
-        end?: string;
-      },
+      content:
+        string | { start?: string; 'start-adjacent'?: string; center?: string; 'end-adjacent'?: string; end?: string },
       height: string
     ) => {
       let rowContent: string;
@@ -94,7 +81,7 @@ export class GalleryLayoutDirective {
         rowContent = cells.join(' ');
       }
 
-      return `"${ rowContent }" ${ height }`;
+      return `"${rowContent}" ${height}`;
     };
 
     const rows: string[] = [];
@@ -110,13 +97,18 @@ export class GalleryLayoutDirective {
     }
 
     // Center row (Mixed content)
-    rows.push(createRow({
-      start: 'start',
-      'start-adjacent': 'start-adjacent',
-      center: 'center',
-      'end-adjacent': 'end-adjacent',
-      end: 'end'
-    }, 'minmax(0, 1fr)'));
+    rows.push(
+      createRow(
+        {
+          start: 'start',
+          'start-adjacent': 'start-adjacent',
+          center: 'center',
+          'end-adjacent': 'end-adjacent',
+          end: 'end'
+        },
+        'minmax(0, 1fr)'
+      )
+    );
 
     if (thumbs.has('bottom')) {
       rows.push(createRow('bottom-adjacent', 'auto'));
@@ -127,6 +119,6 @@ export class GalleryLayoutDirective {
       rows.push(createRow('bottom', 'auto'));
     }
 
-    return `${ rows.join('\n') } / ${ columns.join(' ') }`;
+    return `${rows.join('\n')} / ${columns.join(' ')}`;
   });
 }

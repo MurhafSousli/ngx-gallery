@@ -8,10 +8,8 @@ export const routes: Routes = [
   },
   {
     path: 'lightbox',
-    loadComponent: () => import('./pages/lightbox-example/lightbox-example.component').then(m => m.LightboxExampleComponent)
+    loadComponent: () =>
+      import('./pages/lightbox-example/lightbox-example.component').then(m => m.LightboxExampleComponent)
   },
-  {
-    path: 'lab',
-    loadComponent: () => import('./pages/lab/lab.component').then(m => m.LabComponent)
-  }
+  { path: 'lab', loadComponent: () => import('./pages/lab/lab.component').then(m => m.LabComponent) }
 ];

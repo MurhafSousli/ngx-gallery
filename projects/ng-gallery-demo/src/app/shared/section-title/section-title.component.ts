@@ -8,8 +8,8 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
     <div fxLayout fxLayoutAlign="start center">
       <h2>
         <i class="fas fa-caret-right" aria-hidden="true"></i>
-        <fa-icon [icon]="iconCaretRight" size="lg"/>
-        <ng-content/>
+        <fa-icon [icon]="iconCaretRight" size="lg" />
+        <ng-content />
       </h2>
     </div>
   `,
@@ -17,6 +17,5 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
   imports: [FontAwesomeModule]
 })
 export class SectionTitleComponent {
-
   iconCaretRight = faCaretRight;
 }

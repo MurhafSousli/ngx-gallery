@@ -166,10 +166,15 @@ describe('view transition helpers', () => {
       let nameInUpdate: string;
       mockStartViewTransition();
 
-      await morphTransition(document, from, async () => {
-        nameInUpdate = nameOf(layer);
-        return null;
-      }, { layers: () => [layer] });
+      await morphTransition(
+        document,
+        from,
+        async () => {
+          nameInUpdate = nameOf(layer);
+          return null;
+        },
+        { layers: () => [layer] }
+      );
 
       expect(nameInUpdate).toBe('g-layer-0');
       expect(nameOf(layer)).toBe('');

@@ -16,23 +16,14 @@ import { img1, img2, img3 } from '../tests/test-images';
   imports: [Gallery, GalleryCounter, GalleryItemDef, GalleryImage],
   template: `
     <gallery [items]="items()" [style.width.px]="width" [style.height.px]="height">
-      <img *galleryItemDef="let item"
-           galleryImage
-           [src]="item.src"/>
+      <img *galleryItemDef="let item" galleryImage [src]="item.src" />
 
-      <gallery-counter
-        [position]="position()"
-        [docked]="docked()"
-        [placement]="placement()"/>
+      <gallery-counter [position]="position()" [docked]="docked()" [placement]="placement()" />
     </gallery>
   `
 })
 export class TestComponent {
-  items: WritableSignal<GalleryItemData[]> = signal([
-    { src: img1 },
-    { src: img2 },
-    { src: img3 }
-  ]);
+  items: WritableSignal<GalleryItemData[]> = signal([{ src: img1 }, { src: img2 }, { src: img3 }]);
   width: number = 500;
   height: number = 300;
 

@@ -5,7 +5,7 @@ import { createScroller } from '../tests/scroller';
 describe('Scroll position', () => {
   let el: HTMLElement;
 
-  beforeEach(() => el = createScroller());
+  beforeEach(() => (el = createScroller()));
 
   afterEach(() => el.remove());
 
@@ -30,14 +30,38 @@ describe('Scroll position', () => {
     });
 
     it('should clamp the position to the scrollable range', () => {
-      expect(getAlignedScrollPosition(el, { offsetLeft: 0, offsetTop: 0, offsetWidth: 200, offsetHeight: 100 }, 'center', false))
-        .toEqual({ left: 0, top: 0 });
-      expect(getAlignedScrollPosition(el, { offsetLeft: 1900, offsetTop: 950, offsetWidth: 200, offsetHeight: 100 }, 'start', false))
-        .toEqual({ left: 1600, top: 700 });
-      expect(getAlignedScrollPosition(el, { offsetLeft: 400, offsetTop: 0, offsetWidth: 200, offsetHeight: 100 }, 'start', true).left)
-        .toBe(0);
-      expect(getAlignedScrollPosition(el, { offsetLeft: -1900, offsetTop: 0, offsetWidth: 200, offsetHeight: 100 }, 'end', true).left)
-        .toBe(-1600);
+      expect(
+        getAlignedScrollPosition(
+          el,
+          { offsetLeft: 0, offsetTop: 0, offsetWidth: 200, offsetHeight: 100 },
+          'center',
+          false
+        )
+      ).toEqual({ left: 0, top: 0 });
+      expect(
+        getAlignedScrollPosition(
+          el,
+          { offsetLeft: 1900, offsetTop: 950, offsetWidth: 200, offsetHeight: 100 },
+          'start',
+          false
+        )
+      ).toEqual({ left: 1600, top: 700 });
+      expect(
+        getAlignedScrollPosition(
+          el,
+          { offsetLeft: 400, offsetTop: 0, offsetWidth: 200, offsetHeight: 100 },
+          'start',
+          true
+        ).left
+      ).toBe(0);
+      expect(
+        getAlignedScrollPosition(
+          el,
+          { offsetLeft: -1900, offsetTop: 0, offsetWidth: 200, offsetHeight: 100 },
+          'end',
+          true
+        ).left
+      ).toBe(-1600);
     });
   });
 

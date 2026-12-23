@@ -6,18 +6,12 @@ import { getSlides } from '#.storybook/mocks/slides.service';
 const meta = preview.meta({
   // title: 'Documentations/Navigation',
   component: GalleryNavButton,
-  decorators: [
-    moduleMetadata({
-      imports: [GalleryModule],
-    }),
-  ]
+  decorators: [moduleMetadata({ imports: [GalleryModule] })]
 });
 
 export const CustomNavTemplateExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -30,16 +24,13 @@ export const CustomNavTemplateExample = meta.story({
           <button galleryNavButton="next">Next ▶</button>
         </gallery-nav>
       </gallery>
-    `,
-  }),
+    `
+  })
 });
-
 
 export const CustomNavPositionExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -52,6 +43,6 @@ export const CustomNavPositionExample = meta.story({
           <button galleryNavButton="next">Next ▶</button>
         </div>
       </gallery>
-    `,
-  }),
+    `
+  })
 });

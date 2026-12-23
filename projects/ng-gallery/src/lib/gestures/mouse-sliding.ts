@@ -1,11 +1,4 @@
-import {
-  Directive,
-  inject,
-  untracked,
-  afterRenderEffect,
-  ElementRef,
-  EffectCleanupRegisterFn
-} from '@angular/core';
+import { Directive, inject, untracked, afterRenderEffect, ElementRef, EffectCleanupRegisterFn } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { Platform } from '@angular/cdk/platform';
 import { Directionality } from '@angular/cdk/bidi';
@@ -16,16 +9,13 @@ import { GalleryRef } from '../gallery-ref';
 import { SmoothScroll } from '../smooth-scroll/smooth-scroll.directive';
 import { SliderContext } from '../slider/slider.token';
 
-@Directive({
-  selector: '[mouseSliding]'
-})
+@Directive({ selector: '[mouseSliding]' })
 export class MouseSliding {
-
   private readonly galleryRef: GalleryRef = inject(GalleryRef);
 
   private readonly smoothScroll: SmoothScroll = inject(SmoothScroll);
 
-  private readonly nativeElement: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement
+  private readonly nativeElement: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
 
   private readonly _document: Document = inject(DOCUMENT);
 
@@ -51,43 +41,48 @@ export class MouseSliding {
         untracked(() => {
           gestures = new Gestures(this.nativeElement, this._document, adapter, this.dir, destroy$);
 
-          gestures.panStart.pipe(
-            tap(() => {
-              this.smoothScroll.stop();
-              this.slider.dragging.set(true);
-            }),
-            takeUntil(destroy$),
-          ).subscribe();
+          gestures.panStart
+            .pipe(
+              tap(() => {
+                this.smoothScroll.stop();
+                this.slider.dragging.set(true);
+              }),
+              takeUntil(destroy$)
+            )
+            .subscribe();
 
-          gestures.panMove.pipe(
-            tap((position: number) => this.nativeElement.scrollTo({
-              behavior: 'auto',
-              [adapter.startProperty]: position
-            })),
-            takeUntil(destroy$),
-          ).subscribe();
-          gestures.panEnd.pipe(
-            tap((event: 'swipeNext' | 'swipePrev') => {
-              // Only allow swipe gestures if the slider has one item per view
-              switch (this.galleryRef.isOneItemPerView() ? event : 'default') {
-                case 'swipeNext':
-                  this.galleryRef.next({ behavior: 'smooth', steps: 1, loop: false });
-                  break;
-                case 'swipePrev':
-                  this.galleryRef.prev({ behavior: 'smooth', steps: 1, loop: false });
-                  break;
-                default: {
-                  const slot: number = this.galleryRef.anchorSlot();
-                  this.galleryRef.goTo({ index: this.galleryRef.slotToIndex(slot), slot, behavior: 'smooth' });
-                  // const element: HTMLElement = untracked(this.slider.items)[index].nativeElement;
-                  // element.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+          gestures.panMove
+            .pipe(
+              tap((position: number) =>
+                this.nativeElement.scrollTo({ behavior: 'auto', [adapter.startProperty]: position })
+              ),
+              takeUntil(destroy$)
+            )
+            .subscribe();
+          gestures.panEnd
+            .pipe(
+              tap((event: 'swipeNext' | 'swipePrev') => {
+                // Only allow swipe gestures if the slider has one item per view
+                switch (this.galleryRef.isOneItemPerView() ? event : 'default') {
+                  case 'swipeNext':
+                    this.galleryRef.next({ behavior: 'smooth', steps: 1, loop: false });
+                    break;
+                  case 'swipePrev':
+                    this.galleryRef.prev({ behavior: 'smooth', steps: 1, loop: false });
+                    break;
+                  default: {
+                    const slot: number = this.galleryRef.anchorSlot();
+                    this.galleryRef.goTo({ index: this.galleryRef.slotToIndex(slot), slot, behavior: 'smooth' });
+                    // const element: HTMLElement = untracked(this.slider.items)[index].nativeElement;
+                    // element.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+                  }
                 }
-              }
-              // Should set dragging to false after navigation function is called.
-              this.slider.dragging.set(false);
-            }),
-            takeUntil(destroy$),
-          ).subscribe();
+                // Should set dragging to false after navigation function is called.
+                this.slider.dragging.set(false);
+              }),
+              takeUntil(destroy$)
+            )
+            .subscribe();
         });
 
         onCleanup(() => {

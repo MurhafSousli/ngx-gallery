@@ -22,11 +22,8 @@ import { GalleryRef } from '../gallery-ref';
  * or when the user leaves the threshold and comes back (e.g. to retry a failed request).
  * Not emitted with infinite scroll, which has no end.
  */
-@Directive({
-  selector: 'gallery[loadMore]'
-})
+@Directive({ selector: 'gallery[loadMore]' })
 export class GalleryLoadMore {
-
   private readonly galleryRef: GalleryRef = inject(GalleryRef);
 
   /**
@@ -39,9 +36,10 @@ export class GalleryLoadMore {
   /**
    * Stops emitting `loadMore`, e.g. when all pages are loaded
    */
-  readonly loadMoreDisabled: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(false, {
-    transform: booleanAttribute
-  });
+  readonly loadMoreDisabled: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(
+    false,
+    { transform: booleanAttribute }
+  );
 
   /**
    * Emits the current items count when the user gets close to the last item

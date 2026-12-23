@@ -9,19 +9,13 @@ import { img1, img2, img3 } from '../../src/lib/tests/test-images';
   template: `
     <ng-template lightbox [disableAnimation]="disableAnimation()" #lightbox="lightbox">
       <gallery [items]="items">
-        <img *galleryItemDef="let item"
-             galleryImage
-             [src]="item.src"/>
+        <img *galleryItemDef="let item" galleryImage [src]="item.src" />
       </gallery>
     </ng-template>
   `
 })
 export class TestComponent {
-  items: GalleryItemData[] = [
-    { src: img1 },
-    { src: img2 },
-    { src: img3 }
-  ];
+  items: GalleryItemData[] = [{ src: img1 }, { src: img2 }, { src: img3 }];
 
   disableAnimation: WritableSignal<boolean> = signal(false);
   lightboxGallery: Signal<Gallery> = viewChild(Gallery);
@@ -115,7 +109,7 @@ describe('Lightbox component', () => {
     vi.spyOn(window, 'matchMedia').mockReturnValue({
       matches: true,
       addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
+      removeEventListener: vi.fn()
     } as any);
 
     component.disableAnimation.set(false);

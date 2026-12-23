@@ -50,11 +50,8 @@ export interface GalleryGridLightbox {
 }
 
 /** Defines the template of a thumbnail. */
-@Directive({
-  selector: '[galleryGridItemDef]'
-})
+@Directive({ selector: '[galleryGridItemDef]' })
 export class GalleryGridItemDef {
-
   readonly templateRef: TemplateRef<GalleryGridItemContext> = inject(TemplateRef<GalleryGridItemContext>);
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -87,24 +84,30 @@ function toNumber(value: number | string | null | undefined): number | null {
   },
   template: `
     @for (cell of cells(); track cell.index) {
-      <div class="g-grid-item"
-           [class.g-grid-item-active]="active() === cell.index"
-           [attr.data-index]="cell.index"
-           [style.--_ratio]="ratios()[cell.index]">
-        <ng-container *ngTemplateOutlet="itemDef()?.templateRef ?? defaultTemplate; context: { $implicit: cell.item, index: cell.index, count: data().length, active: active() === cell.index }"/>
+      <div
+        class="g-grid-item"
+        [class.g-grid-item-active]="active() === cell.index"
+        [attr.data-index]="cell.index"
+        [style.--_ratio]="ratios()[cell.index]"
+      >
+        <ng-container
+          *ngTemplateOutlet="
+            itemDef()?.templateRef ?? defaultTemplate;
+            context: { $implicit: cell.item, index: cell.index, count: data().length, active: active() === cell.index }
+          "
+        />
       </div>
     }
 
     <ng-template #defaultTemplate let-item let-active="active">
       <button type="button" [attr.aria-current]="active ? 'true' : null">
-        <img loading="lazy" [src]="item.thumb || item.src" [alt]="item.alt ?? ''"/>
+        <img loading="lazy" [src]="item.thumb || item.src" [alt]="item.alt ?? ''" />
       </button>
     </ng-template>
   `,
   styleUrl: 'gallery-grid.scss'
 })
 export class GalleryGrid {
-
   /** @internal The parent gallery, when the grid is placed inside one. */
   readonly gallery: Gallery = inject(Gallery, { optional: true });
 
@@ -120,16 +123,28 @@ export class GalleryGrid {
   readonly layout: InputSignal<GalleryGridLayout> = input<GalleryGridLayout>('fixed');
 
   /** Thumbnail size in pixels: width and height in `fixed`, row height in `fixed-height`, minimum column width in `masonry`. */
-  readonly size: InputSignalWithTransform<number | null, number | string | null> = input<number | null, number | string | null>(null, { transform: toNumber });
+  readonly size: InputSignalWithTransform<number | null, number | string | null> = input<
+    number | null,
+    number | string | null
+  >(null, { transform: toNumber });
 
   /** Space between thumbnails in pixels. */
-  readonly gap: InputSignalWithTransform<number | null, number | string | null> = input<number | null, number | string | null>(null, { transform: toNumber });
+  readonly gap: InputSignalWithTransform<number | null, number | string | null> = input<
+    number | null,
+    number | string | null
+  >(null, { transform: toNumber });
 
   /** Thumbnail width to height ratio in `fixed` layout, e.g. `1.5` for 3:2. */
-  readonly aspectRatio: InputSignalWithTransform<number | null, number | string | null> = input<number | null, number | string | null>(null, { transform: toNumber });
+  readonly aspectRatio: InputSignalWithTransform<number | null, number | string | null> = input<
+    number | null,
+    number | string | null
+  >(null, { transform: toNumber });
 
   /** Number of columns in `fixed` and `masonry` layouts, it is automatic when omitted. Useful when the grid is placed in a side slot. */
-  readonly columns: InputSignalWithTransform<number | null, number | string | null> = input<number | null, number | string | null>(null, { transform: toNumber });
+  readonly columns: InputSignalWithTransform<number | null, number | string | null> = input<
+    number | null,
+    number | string | null
+  >(null, { transform: toNumber });
 
   /** Emits the index of the clicked item. */
   readonly itemClick: OutputEmitterRef<number> = output<number>();
@@ -167,24 +182,31 @@ export class GalleryGrid {
     if (this.layout() === 'fixed') return [];
     const measured: Record<number, number> = this.measured();
     return this.data().map((item: GalleryGridItem, i: number) =>
-      item.width && item.height ? item.width / item.height : measured[i] ?? FALLBACK_RATIO
+      item.width && item.height ? item.width / item.height : (measured[i] ?? FALLBACK_RATIO)
     );
   });
 
   constructor() {
     // `load` does not bubble, so capture it to also cover images inside custom templates
-    this.host.addEventListener('load', (e: Event) => {
-      const img: HTMLImageElement = e.target as HTMLImageElement;
-      const index: number = Number((img.closest?.('.g-grid-item') as HTMLElement)?.dataset['index']);
-      if (!isNaN(index) && img.naturalWidth && img.naturalHeight) {
-        this.measured.update((m: Record<number, number>) => ({ ...m, [index]: img.naturalWidth / img.naturalHeight }));
-      }
-    }, { capture: true });
+    this.host.addEventListener(
+      'load',
+      (e: Event) => {
+        const img: HTMLImageElement = e.target as HTMLImageElement;
+        const index: number = Number((img.closest?.('.g-grid-item') as HTMLElement)?.dataset['index']);
+        if (!isNaN(index) && img.naturalWidth && img.naturalHeight) {
+          this.measured.update((m: Record<number, number>) => ({
+            ...m,
+            [index]: img.naturalWidth / img.naturalHeight
+          }));
+        }
+      },
+      { capture: true }
+    );
 
     // Keep the active item visible, without scrolling the page like `scrollIntoView` does
     effect(() => {
       const index: number | undefined = this.active();
-      const cell: HTMLElement = index == null ? null : this.host.querySelector(`[data-index="${ index }"]`);
+      const cell: HTMLElement = index == null ? null : this.host.querySelector(`[data-index="${index}"]`);
       if (!cell) return;
       const c: DOMRect = cell.getBoundingClientRect();
       const h: DOMRect = this.host.getBoundingClientRect();

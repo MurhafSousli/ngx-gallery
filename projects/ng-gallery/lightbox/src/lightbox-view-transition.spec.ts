@@ -7,11 +7,11 @@ import { img1, img2, img3 } from '../../src/lib/tests/test-images';
   imports: [LightboxModule],
   template: `
     <ng-template lightbox #lightbox="lightbox" [disableAnimation]="disableAnimation()">
-      <gallery [items]="items"><img *galleryItemDef="let item" galleryImage [src]="item.src"/></gallery>
+      <gallery [items]="items"><img *galleryItemDef="let item" galleryImage [src]="item.src" /></gallery>
     </ng-template>
 
     <gallery-grid [items]="items" [lightbox]="lightbox" [viewTransition]="viewTransition()">
-      <button *galleryGridItemDef="let item" class="thumb"><img [src]="item.src" alt=""/></button>
+      <button *galleryGridItemDef="let item" class="thumb"><img [src]="item.src" alt="" /></button>
     </gallery-grid>
   `
 })
@@ -28,7 +28,9 @@ describe('Lightbox view transition', () => {
   let startViewTransition: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    startViewTransition = vi.spyOn(document, 'startViewTransition').mockImplementation(((update: () => Promise<void>) => {
+    startViewTransition = vi.spyOn(document, 'startViewTransition').mockImplementation(((
+      update: () => Promise<void>
+    ) => {
       const finished: Promise<void> = Promise.resolve().then(update);
       return { finished, ready: finished, updateCallbackDone: finished, skipTransition: () => undefined };
     }) as unknown as typeof document.startViewTransition);
@@ -75,7 +77,11 @@ describe('Lightbox view transition', () => {
   it('should animate the dialog when the browser skips the opening morph', async () => {
     startViewTransition.mockImplementationOnce((update: () => Promise<void>) => {
       const finished = Promise.resolve().then(update);
-      return { finished, ready: Promise.reject(new DOMException('Skipped', 'AbortError')), updateCallbackDone: finished };
+      return {
+        finished,
+        ready: Promise.reject(new DOMException('Skipped', 'AbortError')),
+        updateCallbackDone: finished
+      };
     });
     thumb().click();
     const dialog = component.lightbox().lightboxRef.instance.dialogElement;
@@ -93,12 +99,14 @@ describe('Lightbox view transition', () => {
     await vi.waitFor(() => expect(startViewTransition).toHaveBeenCalledOnce());
     await vi.waitFor(() => expect(component.lightbox().lightboxRef).toBeDefined());
 
-    await vi.waitFor(() => expect(component.lightbox().lightboxRef.instance.dialogElement).toHaveAttribute('animationDisabled'));
+    await vi.waitFor(() =>
+      expect(component.lightbox().lightboxRef.instance.dialogElement).toHaveAttribute('animationDisabled')
+    );
   });
 
   it('should keep the dialog pending until another document transition finishes', async () => {
     let finish: () => void;
-    const finished = new Promise<void>(resolve => finish = resolve);
+    const finished = new Promise<void>(resolve => (finish = resolve));
     const active = vi.spyOn(document, 'activeViewTransition', 'get').mockReturnValue({ finished } as ViewTransition);
     thumb().click();
     const dialog = component.lightbox().lightboxRef.instance.dialogElement;
@@ -133,8 +141,8 @@ describe('Lightbox view transition', () => {
   it('should reverse an opening transition when close is requested before it is ready', async () => {
     let finishTransition: () => void;
     let makeTransitionReady: () => void;
-    const finished = new Promise<void>(resolve => finishTransition = resolve);
-    const ready = new Promise<void>(resolve => makeTransitionReady = resolve);
+    const finished = new Promise<void>(resolve => (finishTransition = resolve));
+    const ready = new Promise<void>(resolve => (makeTransitionReady = resolve));
     startViewTransition.mockImplementationOnce((update: () => Promise<void>) => {
       const updateCallbackDone = Promise.resolve().then(update);
       return { ready: updateCallbackDone.then(() => ready), updateCallbackDone, finished, skipTransition: vi.fn() };
@@ -162,7 +170,7 @@ describe('Lightbox view transition', () => {
 
   it('should reverse the fallback animation if the browser skips the opening transition', async () => {
     let rejectReady: (reason?: unknown) => void;
-    const ready = new Promise<void>((_, reject) => rejectReady = reject);
+    const ready = new Promise<void>((_, reject) => (rejectReady = reject));
     startViewTransition.mockImplementationOnce((update: () => Promise<void>) => {
       const updateCallbackDone = Promise.resolve().then(update);
       return { ready: updateCallbackDone.then(() => ready), updateCallbackDone, finished: updateCallbackDone };
@@ -172,7 +180,7 @@ describe('Lightbox view transition', () => {
     const lightbox = component.lightbox();
     const dialog = lightbox.lightboxRef.instance.dialogElement;
     let finishFallback: () => void;
-    const fallbackFinished = new Promise<void>(resolve => finishFallback = resolve);
+    const fallbackFinished = new Promise<void>(resolve => (finishFallback = resolve));
     const fallbackAnimation = { finished: fallbackFinished, reverse: vi.fn() } as unknown as Animation;
     vi.spyOn(dialog, 'getAnimations').mockReturnValue([fallbackAnimation]);
     await vi.waitFor(() => expect(lightbox.lightboxRef.instance.phase()).toBe('opening'));
@@ -192,7 +200,7 @@ describe('Lightbox view transition', () => {
     const first = lightbox.lightboxRef.instance.dialogElement;
     await vi.waitFor(() => expect(first).not.toHaveAttribute('pending'));
     let finishClose: () => void;
-    const closing = new Promise<void>(resolve => finishClose = resolve);
+    const closing = new Promise<void>(resolve => (finishClose = resolve));
     startViewTransition.mockImplementationOnce((update: () => Promise<void>) => {
       const ready = Promise.resolve().then(update);
       return { ready, updateCallbackDone: ready, finished: closing };

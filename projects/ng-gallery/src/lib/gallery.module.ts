@@ -35,11 +35,7 @@ const GALLERY = [
   GalleryGridViewTransition,
   GalleryGridItemDef,
   GalleryDebug
-]
+];
 
-@NgModule({
-  imports: GALLERY,
-  exports: GALLERY
-})
-export class GalleryModule {
-}
+@NgModule({ imports: GALLERY, exports: GALLERY })
+export class GalleryModule {}

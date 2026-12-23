@@ -10,9 +10,11 @@ import { ResizeSensor } from '../resize-sensor/resize-sensor';
   imports: [GalleryModule],
   template: `
     <gallery autoHeight [items]="items" style="border: none" [style.width.px]="width()">
-      <div *galleryItemDef="let item; let i = index"
-           style="background: #354c6d; color: white; display: flex; justify-content: center; align-items: center;"
-           [style.height.px]="200 * (i + 1)">
+      <div
+        *galleryItemDef="let item; let i = index"
+        style="background: #354c6d; color: white; display: flex; justify-content: center; align-items: center;"
+        [style.height.px]="200 * (i + 1)"
+      >
         {{ i + 1 }}
       </div>
     </gallery>
@@ -25,7 +27,6 @@ export class TestComponent {
 
   gallery: Signal<Gallery> = viewChild(Gallery);
 }
-
 
 describe('Auto-height directive', () => {
   let fixture: ComponentFixture<TestComponent>;
@@ -50,14 +51,10 @@ describe('Auto-height directive', () => {
     expect(autoHeightElement).toHaveAttribute('autoHeight');
   });
 
-  it('should set the slider\'s transition duration via CSS variable', () => {
+  it("should set the slider's transition duration via CSS variable", () => {
     autoHeightElement.style.setProperty('--_slider-size-transition-duration', '1s');
-    expect(autoHeightElement).toHaveStyle({
-      height: 'auto'
-    });
-    expect(resizeSensorElement).toHaveStyle({
-      transitionDuration: '1s',
-    });
+    expect(autoHeightElement).toHaveStyle({ height: 'auto' });
+    expect(resizeSensorElement).toHaveStyle({ transitionDuration: '1s' });
   });
 
   it('should forward the proper CSS variables to slider item', async () => {
@@ -65,9 +62,7 @@ describe('Auto-height directive', () => {
     const initialActiveItem: SliderItem = gallery.activeItem();
     const activeItemElement: HTMLElement = initialActiveItem.nativeElement;
 
-    expect(activeItemElement).toHaveStyle({
-      willChange: '"scroll-position, inline-size, block-size"',
-    });
+    expect(activeItemElement).toHaveStyle({ willChange: '"scroll-position, inline-size, block-size"' });
 
     const expectedHeight: number = 200;
     // Wait for the data to be ready and the resize animation/transition to finish
@@ -76,15 +71,10 @@ describe('Auto-height directive', () => {
 
       expect(autoHeightDirective.activeItemHeight()).toBe(expectedHeight);
 
-      expect(sliderElement).toHaveStyle({
-        height: `${ expectedHeight }px`,
-      });
+      expect(sliderElement).toHaveStyle({ height: `${expectedHeight}px` });
 
       // The width of the slide should be equal to the slider's width, it should not be 100% for non-image slides
-      expect(activeItemElement).toHaveStyle({
-        height: `${ expectedHeight }px`,
-        width: `${ sliderElement.clientWidth }px`,
-      });
+      expect(activeItemElement).toHaveStyle({ height: `${expectedHeight}px`, width: `${sliderElement.clientWidth}px` });
     });
   });
 
@@ -98,9 +88,7 @@ describe('Auto-height directive', () => {
       expect(initialActiveItem.state()).toBe('ready');
 
       expect(autoHeightDirective.activeItemHeight()).toBe(expectedHeight);
-      expect(sliderElement).toHaveStyle({
-        height: `${ expectedHeight }px`,
-      });
+      expect(sliderElement).toHaveStyle({ height: `${expectedHeight}px` });
     });
 
     gallery.next();
@@ -113,9 +101,7 @@ describe('Auto-height directive', () => {
       expect(nextActiveItem.state()).toBe('ready');
 
       expect(autoHeightDirective.activeItemHeight()).toBe(expectedHeight);
-      expect(sliderElement).toHaveStyle({
-        height: `${ expectedHeight }px`,
-      });
+      expect(sliderElement).toHaveStyle({ height: `${expectedHeight}px` });
     });
   });
 });

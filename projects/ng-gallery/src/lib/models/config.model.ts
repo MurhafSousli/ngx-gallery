@@ -10,27 +10,13 @@ export type GalleryAutoplayPause = 'hover' | 'click' | 'never';
 
 export type GalleryAutoplayDirection = 'forward' | 'backward' | 'ping-pong';
 
-export type GalleryDock =
-  | 'top'
-  | 'bottom'
-  | 'start'
-  | 'end';
+export type GalleryDock = 'top' | 'bottom' | 'start' | 'end';
 
-export type GalleryPosition =
-  | GalleryDock
-  | 'center';
+export type GalleryPosition = GalleryDock | 'center';
 
+export type GalleryAlign = 'start' | 'end' | 'center' | 'stretch';
 
-export type GalleryAlign =
-  | 'start'
-  | 'end'
-  | 'center'
-  | 'stretch';
-
-export type GallerySnapAlign =
-  | 'start'
-  | 'end'
-  | 'center'
+export type GallerySnapAlign = 'start' | 'end' | 'center';
 
 interface SliderOptions {
   gap?: number;
@@ -90,12 +76,8 @@ interface PlayerOptions {
   autoplaySteps?: number | 'page';
 }
 
-export type GalleryOptions = SliderOptions
-  & ThumbOptions
-  & NavOptions
-  & PlayerOptions
-  & CounterOptions
-  & {
-  scrollBehavior?: ScrollBehavior;
-  resizeDebounceTime?: number;
-}
+export type GalleryOptions = SliderOptions &
+  ThumbOptions &
+  NavOptions &
+  PlayerOptions &
+  CounterOptions & { scrollBehavior?: ScrollBehavior; resizeDebounceTime?: number };

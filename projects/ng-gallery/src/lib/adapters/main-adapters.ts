@@ -1,7 +1,6 @@
 import { SliderAdapter } from './base-adapter';
 
 export class HorizontalAdapter extends SliderAdapter {
-
   readonly scrollSnapType: string = 'inline mandatory';
 
   readonly startProperty: 'left' | 'top' = 'left';
@@ -42,7 +41,6 @@ export class HorizontalAdapter extends SliderAdapter {
 }
 
 export class VerticalAdapter extends SliderAdapter {
-
   readonly startProperty: 'left' | 'top' = 'top';
 
   readonly endProperty: 'right' | 'bottom' = 'bottom';

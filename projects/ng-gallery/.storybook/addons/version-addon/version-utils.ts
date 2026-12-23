@@ -21,8 +21,12 @@ export function compareCore(a: string, b: string) {
 // Normalize a manifest entry into an object { id, version, isNext }
 export function normalizeManifestEntry(item: any) {
   const id = item.path || item.value || item.id || String(item);
-  const version = item.version || item.actualVersion || item.value || item.path || String(item.version || item.value || item.path || '');
-  const isNext = (id === 'next') || /-next\./.test(String(version)) || /next/.test(String(id));
+  const version =
+    item.version ||
+    item.actualVersion ||
+    item.value ||
+    item.path ||
+    String(item.version || item.value || item.path || '');
+  const isNext = id === 'next' || /-next\./.test(String(version)) || /next/.test(String(id));
   return { id: String(id), version: String(version), isNext };
 }
-

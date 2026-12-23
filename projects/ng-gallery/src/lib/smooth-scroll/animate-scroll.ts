@@ -7,11 +7,9 @@ import { isScrolledTo, jumpTo } from './scroll-position';
  * a transform animation would be smoother but it would not move scroll-driven animations or the scroll offset.
  */
 export class ScrollAnimator {
-
   private animation: Animation | null = null;
 
-  constructor(private readonly el: HTMLElement) {
-  }
+  constructor(private readonly el: HTMLElement) {}
 
   /** Resolves `true` when the position is reached, `false` when stopped */
   scrollTo(position: ScrollPosition, duration: number, easing: BezierEasingOptions): Promise<boolean> {
@@ -35,7 +33,7 @@ export class ScrollAnimator {
       new KeyframeEffect(null, null, {
         duration,
         fill: 'forwards',
-        easing: `cubic-bezier(${ easing.x1 }, ${ easing.y1 }, ${ easing.x2 }, ${ easing.y2 })`
+        easing: `cubic-bezier(${easing.x1}, ${easing.y1}, ${easing.x2}, ${easing.y2})`
       }),
       document.timeline
     );

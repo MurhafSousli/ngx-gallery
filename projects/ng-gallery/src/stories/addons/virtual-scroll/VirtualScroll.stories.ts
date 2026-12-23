@@ -7,28 +7,13 @@ import { getSlides } from '#.storybook/mocks/slides.service';
 const meta = preview.meta({
   title: 'Addons/Virtual Scroll',
   component: GalleryVirtualScroll,
-  decorators: [
-    moduleMetadata({
-      imports: [GalleryModule, GalleryVirtualScroll],
-    }),
-  ],
-  args: {
-    virtualScroll: true,
-  },
-  argTypes: {
-    virtualScroll: {
-      control: 'boolean',
-      table: {
-        defaultValue: { summary: 'true' },
-      }
-    },
-  },
+  decorators: [moduleMetadata({ imports: [GalleryModule, GalleryVirtualScroll] })],
+  args: { virtualScroll: true },
+  argTypes: { virtualScroll: { control: 'boolean', table: { defaultValue: { summary: 'true' } } } }
 });
 
 export const VirtualScroll = meta.story({
-  loaders: [
-    async () => ({ items: await getSlides(1000) }),
-  ],
+  loaders: [async () => ({ items: await getSlides(1000) })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -47,22 +32,22 @@ export const VirtualScroll = meta.story({
         <button (click)="gallery.goTo({ index: 499 })">Go to 500</button>
         <button (click)="gallery.goTo({ index: 999 })">Go to 1000</button>
       </div>
-    `,
+    `
   }),
   play: async ({ canvas, canvasElement, userEvent }) => {
     await waitFor(() => expect(canvas.getByLabelText('1 / 1000')).toHaveAttribute('aria-current', 'true'));
     await expect(canvasElement.querySelectorAll('[sliderItem]').length).toBeLessThan(20);
 
     await userEvent.click(canvas.getByRole('button', { name: 'Go to 500' }));
-    await waitFor(() => expect(canvas.getByLabelText('500 / 1000')).toHaveAttribute('aria-current', 'true'), { timeout: 3000 });
+    await waitFor(() => expect(canvas.getByLabelText('500 / 1000')).toHaveAttribute('aria-current', 'true'), {
+      timeout: 3000
+    });
     await expect(canvasElement.querySelectorAll('[sliderItem]').length).toBeLessThan(20);
   }
 });
 
 export const MultipleItemsPerView = meta.story({
-  loaders: [
-    async () => ({ items: await getSlides(10000) }),
-  ],
+  loaders: [async () => ({ items: await getSlides(10000) })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -77,14 +62,12 @@ export const MultipleItemsPerView = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
+    `
   })
 });
 
 export const Vertical = meta.story({
-  loaders: [
-    async () => ({ items: await getSlides(1000) }),
-  ],
+  loaders: [async () => ({ items: await getSlides(1000) })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -98,14 +81,12 @@ export const Vertical = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
+    `
   })
 });
 
 export const InitialIndex = meta.story({
-  loaders: [
-    async () => ({ items: await getSlides(1000) }),
-  ],
+  loaders: [async () => ({ items: await getSlides(1000) })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -119,7 +100,7 @@ export const InitialIndex = meta.story({
         <gallery-nav/>
         <gallery-counter/>
       </gallery>
-    `,
+    `
   }),
   play: async ({ canvas }) => {
     await waitFor(() => expect(canvas.getByLabelText('701 / 1000')).toHaveAttribute('aria-current', 'true'));

@@ -1,4 +1,14 @@
-import { Component, inject, input, computed, booleanAttribute, signal, Signal, InputSignal, InputSignalWithTransform } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  computed,
+  booleanAttribute,
+  signal,
+  Signal,
+  InputSignal,
+  InputSignalWithTransform
+} from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Gallery } from '../gallery';
 import {
@@ -9,7 +19,12 @@ import {
   GalleryPosition
 } from '../models/config.model';
 import { GALLERY_OPTIONS } from '../models/gallery.token';
-import { GALLERY_SLOT_CONTEXT, GallerySlotContext, GallerySlotLayer, GallerySlotLayoutDirective } from '../directives/gallery-slot';
+import {
+  GALLERY_SLOT_CONTEXT,
+  GallerySlotContext,
+  GallerySlotLayer,
+  GallerySlotLayoutDirective
+} from '../directives/gallery-slot';
 
 @Component({
   selector: 'gallery-counter',
@@ -23,13 +38,9 @@ import { GALLERY_SLOT_CONTEXT, GallerySlotContext, GallerySlotLayer, GallerySlot
   hostDirectives: [GallerySlotLayoutDirective],
   template: `{{ text() }}`,
   styleUrl: 'gallery-counter.scss',
-  providers: [
-    DecimalPipe,
-    { provide: GALLERY_SLOT_CONTEXT, useExisting: GalleryCounter }
-  ]
+  providers: [DecimalPipe, { provide: GALLERY_SLOT_CONTEXT, useExisting: GalleryCounter }]
 })
 export class GalleryCounter implements GallerySlotContext {
-
   private readonly defaultConfig: GalleryOptions = inject(GALLERY_OPTIONS);
 
   private readonly gallery: Gallery = inject(Gallery);
@@ -39,27 +50,25 @@ export class GalleryCounter implements GallerySlotContext {
   /**
    * Sets the edge where the counter is placed.
    */
-  readonly position: InputSignal<GalleryDock> =
-    input<GalleryDock>(this.defaultConfig.counterPosition ?? 'top');
+  readonly position: InputSignal<GalleryDock> = input<GalleryDock>(this.defaultConfig.counterPosition ?? 'top');
 
   /**
    * Places the counter in the gallery layout instead of floating over the slider.
    */
-  readonly docked: InputSignalWithTransform<boolean, string | boolean> =
-    input<boolean, string | boolean>(this.defaultConfig.counterDocked ?? false, {
-      transform: booleanAttribute
-    });
+  readonly docked: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(
+    this.defaultConfig.counterDocked ?? false,
+    { transform: booleanAttribute }
+  );
 
   /**
    * Aligns the counter along the selected edge.
    */
-  readonly placement: InputSignal<GalleryCounterPlacement> =
-    input<GalleryCounterPlacement>(this.defaultConfig.counterPlacement ?? 'center');
+  readonly placement: InputSignal<GalleryCounterPlacement> = input<GalleryCounterPlacement>(
+    this.defaultConfig.counterPlacement ?? 'center'
+  );
 
   /** @internal */
-  readonly slotPosition: Signal<GalleryPosition> = computed(() =>
-    this.docked() ? this.position() : 'center'
-  );
+  readonly slotPosition: Signal<GalleryPosition> = computed(() => (this.docked() ? this.position() : 'center'));
 
   /** @internal */
   readonly slotAlign: Signal<GalleryAlign> = computed(() => {

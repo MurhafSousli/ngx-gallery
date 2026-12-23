@@ -42,8 +42,28 @@ The demo app is a standalone Angular application used specifically to test the l
 
 ## 🧪 Testing & Quality Control
 
-Our CI pipeline enforces a strict `Build Lib` ➔ `Lint Lib` ➔ `Test Lib` ➔ `Build SSR` flow.
-Please run these locally before submitting a Pull Request.
+CI checks formatting and linting before building and testing. Please run these checks locally before submitting a Pull Request.
+
+### Format on Save and Pre-push Checks
+
+Install the recommended VS Code extensions to format TypeScript and JavaScript files on save. To format all maintained TypeScript and JavaScript files once, run:
+
+```bash
+npm run format
+```
+
+Install project dependencies to get the local `@j178/prek` executable, then enable the repository's pre-push checks:
+
+```bash
+npm exec -- prek install --hook-type pre-push --hook-command "npm exec -- prek"
+```
+
+The hook checks formatting and linting across the working tree. You can also run the checks manually:
+
+```bash
+npm run format:check
+npm run lint
+```
 
 ### 1. Build the Library
 
@@ -55,10 +75,10 @@ npm run build-lib
 
 ### 2. Linting
 
-We use angular-eslint and typescript-eslint to maintain code standards.
+We use ESLint, angular-eslint, and typescript-eslint to maintain code standards across the workspace. The full lint command also checks Angular library templates.
 
 ```bash
-npm run lint-lib
+npm run lint
 ```
 
 ### 3. Running Tests

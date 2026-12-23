@@ -1,4 +1,4 @@
-import { afterNextRender, Component, inject, Signal, viewChild } from '@angular/core';
+import { Component, inject, Signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { NgProgressHttp } from 'ngx-progressbar/http';
 import { MenuComponent } from './shared/menu/menu.component';
@@ -26,36 +26,33 @@ import { filter, tap } from 'rxjs';
     MatIconModule,
     MatToolbarModule,
     MatSidenavModule,
-    MatButtonModule,
+    MatButtonModule
   ],
   templateUrl: './app.html',
-  styleUrl: './app.scss',
-
+  styleUrl: './app.scss'
 })
 export class App {
-
   sideNav: Signal<MatSidenav> = viewChild.required(MatSidenav);
 
   private router: Router = inject(Router);
   private matIconRegistry: MatIconRegistry = inject(MatIconRegistry);
   private library: FaIconLibrary = inject(FaIconLibrary);
-  private domSanitizer: DomSanitizer = inject(DomSanitizer)
+  private domSanitizer: DomSanitizer = inject(DomSanitizer);
 
   constructor() {
     // TODO: Move the following to init function
     this.library.addIcons(faTwitter, faGithub, faExternalLinkAlt);
 
-    this.matIconRegistry.addSvgIcon(
-      'logo',
-      this.domSanitizer.bypassSecurityTrustResourceUrl('img/ng-gallery.svg')
-    );
+    this.matIconRegistry.addSvgIcon('logo', this.domSanitizer.bypassSecurityTrustResourceUrl('img/ng-gallery.svg'));
   }
 
   ngOnInit() {
     /** When router changes */
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd),
-      tap(() => this.sideNav().close())
-    ).subscribe();
+    this.router.events
+      .pipe(
+        filter(event => event instanceof NavigationEnd),
+        tap(() => this.sideNav().close())
+      )
+      .subscribe();
   }
 }

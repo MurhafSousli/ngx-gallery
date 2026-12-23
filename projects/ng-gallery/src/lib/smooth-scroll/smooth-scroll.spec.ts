@@ -11,13 +11,15 @@ import { Slider } from '../slider/slider';
 @Component({
   imports: [GalleryModule, GalleryVirtualScroll, Dir],
   template: `
-    <gallery [style.width.px]="400"
-             [style.height.px]="300"
-             [dir]="dir()"
-             [items]="items"
-             [gap]="0"
-             [orientation]="orientation()"
-             virtualScroll>
+    <gallery
+      [style.width.px]="400"
+      [style.height.px]="300"
+      [dir]="dir()"
+      [items]="items"
+      [gap]="0"
+      [orientation]="orientation()"
+      virtualScroll
+    >
       <div *galleryItemDef="let item" style="width: 100%; height: 100%"></div>
     </gallery>
   `
@@ -65,7 +67,9 @@ describe('Smooth scroll directive with virtual scroll', () => {
 
     it('should render the target when the scroll ends before the window follows it', async () => {
       const getSlotItem = gallery.getSlotItem.bind(gallery);
-      vi.spyOn(gallery, 'getSlotItem').mockImplementation((slot: number) => slot === 60 ? undefined : getSlotItem(slot));
+      vi.spyOn(gallery, 'getSlotItem').mockImplementation((slot: number) =>
+        slot === 60 ? undefined : getSlotItem(slot)
+      );
       const revealSpy = vi.spyOn(gallery.slotStrategy(), 'reveal');
 
       await smoothScroll.scrollToSlot(60, 'smooth');
@@ -111,7 +115,12 @@ describe('Smooth scroll directive', () => {
     document.dispatchEvent(new MouseEvent('mousemove', { clientX: 400, buttons: 1 }));
   }
 
-  async function testSmoothScrollTo(index: number, position: number, orientation: GalleryOrientation, dir: Direction = 'ltr'): Promise<void> {
+  async function testSmoothScrollTo(
+    index: number,
+    position: number,
+    orientation: GalleryOrientation,
+    dir: Direction = 'ltr'
+  ): Promise<void> {
     component.orientation.set(orientation);
     component.dir.set(dir);
     await vi.waitUntil(() => gallery.hasVisibleItems());
@@ -248,7 +257,9 @@ describe('Smooth scroll directive', () => {
     });
 
     it('should resolve false for an invalid index', async () => {
-      vi.spyOn(console, 'error').mockImplementation(() => { /* empty */ });
+      vi.spyOn(console, 'error').mockImplementation(() => {
+        /* empty */
+      });
       expect(await gallery.goTo({ index: 99 })).toBe(false);
       expect(sliderComponent.status()).toBe('idle');
     });
@@ -262,7 +273,9 @@ describe('Smooth scroll directive', () => {
     });
 
     it('should resolve next() and prev() with false when there are no items', async () => {
-      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => { /* empty */ });
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {
+        /* empty */
+      });
       component.items.set([]);
       await vi.waitUntil(() => !gallery.hasVisibleItems());
 

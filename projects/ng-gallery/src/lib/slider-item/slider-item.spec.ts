@@ -39,7 +39,7 @@ describe('SliderItem component', () => {
         expect(items[0].nativeElement).toHaveAttribute('state', 'ready');
         expect(items[0].nativeElement).toHaveAttribute('galleryIndex', '0');
         expect(items[0].nativeElement).not.toHaveAttribute('inert');
-      })
+      });
     });
 
     it('should sync active state when gallery index changes', async () => {

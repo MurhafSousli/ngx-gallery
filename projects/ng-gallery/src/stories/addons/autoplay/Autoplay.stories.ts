@@ -8,15 +8,13 @@ interface DemoArgs {
   showProgressbar: boolean;
   uiColor: string;
   uiBgColor: string;
-};
+}
 
 const meta = preview.meta<GalleryAutoplay & DemoArgs>({
   title: 'Addons/Autoplay',
   component: GalleryAutoplay,
   decorators: [
-    moduleMetadata({
-      imports: [GalleryModule],
-    }),
+    moduleMetadata({ imports: [GalleryModule] }),
     // Custom decorator to set the CSS variable dynamically without modifying template source code
     (storyFn, context) => {
       const story = storyFn();
@@ -36,7 +34,7 @@ const meta = preview.meta<GalleryAutoplay & DemoArgs>({
       }
 
       return story;
-    },
+    }
   ],
   args: {
     autoplay: true,
@@ -51,74 +49,34 @@ const meta = preview.meta<GalleryAutoplay & DemoArgs>({
     uiColor: '#3b78ff'
   },
   argTypes: {
-    autoplay: {
-      control: 'boolean',
-      table: {
-        defaultValue: { summary: "true" },
-      }
-    },
-    autoplayInterval: {
-      control: { type: 'number', min: 0, step: 500 },
-      table: {
-        defaultValue: { summary: "3000" },
-      }
-    },
+    autoplay: { control: 'boolean', table: { defaultValue: { summary: 'true' } } },
+    autoplayInterval: { control: { type: 'number', min: 0, step: 500 }, table: { defaultValue: { summary: '3000' } } },
     autoplayScrollBehavior: {
       control: 'radio',
       options: ['smooth', 'auto'],
-      table: {
-        defaultValue: { summary: "smooth" },
-      }
+      table: { defaultValue: { summary: 'smooth' } }
     },
     autoplayDirection: {
       control: 'radio',
       options: ['forward', 'backward', 'ping-pong'],
-      table: {
-        type: { summary: "forward | backward | ping-pong" },
-        defaultValue: { summary: "forward" },
-      }
+      table: { type: { summary: 'forward | backward | ping-pong' }, defaultValue: { summary: 'forward' } }
     },
     autoplayPause: {
       control: 'radio',
       options: ['hover', 'click', 'never'],
-      table: {
-        type: { summary: "hover | click | never" },
-        defaultValue: { summary: "hover" },
-      }
+      table: { type: { summary: 'hover | click | never' }, defaultValue: { summary: 'hover' } }
     },
-    autoplaySteps: {
-      control: 'text',
-      table: {
-        defaultValue: { summary: 'page' },
-      }
-    },
+    autoplaySteps: { control: 'text', table: { defaultValue: { summary: 'page' } } },
     // Demo Controls
-    showSpinner: {
-      control: 'boolean',
-      table: { disable: true }
-    },
-    showProgressbar: {
-      control: 'boolean',
-      table: { disable: true }
-    },
-    uiColor: {
-      control: 'color',
-      table: { disable: true }
-    },
-    uiBgColor: {
-      control: 'color',
-      table: { disable: true }
-    }
-  },
+    showSpinner: { control: 'boolean', table: { disable: true } },
+    showProgressbar: { control: 'boolean', table: { disable: true } },
+    uiColor: { control: 'color', table: { disable: true } },
+    uiBgColor: { control: 'color', table: { disable: true } }
+  }
 });
 
-
 export const Autoplay = meta.story({
-  loaders: [
-    async () => ({
-      items: await getHDImages('Boat'),
-    }),
-  ],
+  loaders: [async () => ({ items: await getHDImages('Boat') })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -139,10 +97,9 @@ export const Autoplay = meta.story({
           <gallery-autoplay gallerySlot gallerySlotAlign="end" mode="progressbar"/>
         }
       </gallery>
-    `,
+    `
   })
 });
-
 
 // export const AutoplayMultipleItemsPerView = meta.story({
 //   loaders: [

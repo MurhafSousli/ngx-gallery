@@ -1,11 +1,8 @@
 import { Directive, inject, TemplateRef } from '@angular/core';
 import { GalleryItemState } from '../models/config.model';
 
-@Directive({
-  selector: '[galleryItemDef]'
-})
+@Directive({ selector: '[galleryItemDef]' })
 export class GalleryItemDef {
-
   readonly templateRef: TemplateRef<any> = inject(TemplateRef<any>);
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -44,14 +41,8 @@ export interface GalleryItemContext<T> {
   last: boolean;
 }
 
-@Directive({
-  selector: '[galleryItemLoaderDef]'
-})
-export class GalleryItemLoaderDef extends GalleryItemDef {
-}
+@Directive({ selector: '[galleryItemLoaderDef]' })
+export class GalleryItemLoaderDef extends GalleryItemDef {}
 
-@Directive({
-  selector: '[galleryItemErrorDef]'
-})
-export class GalleryItemErrorDef extends GalleryItemDef {
-}
+@Directive({ selector: '[galleryItemErrorDef]' })
+export class GalleryItemErrorDef extends GalleryItemDef {}

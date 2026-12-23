@@ -70,19 +70,22 @@ describe('Mouse slider directive', () => {
       const start = { x: 200, y: 150 };
       const move = {
         x: direction === 'left' ? start.x - 100 : direction === 'right' ? start.x + 100 : start.x,
-        y: direction === 'top' ? start.y - 100 : direction === 'bottom' ? start.y + 100 : start.y,
+        y: direction === 'top' ? start.y - 100 : direction === 'bottom' ? start.y + 100 : start.y
       };
 
       const emit = (type: string, x: number, y: number, time: number) => {
         const target = type === 'mousedown' ? sliderElement : document;
-        target.dispatchEvent(new MouseEvent(type, {
-          clientX: x, clientY: y,
-          buttons: 1,
-          bubbles: true,
-          view: window,
-          // @ts-expect-error - overriding timestamp for velocity math
-          timeStamp: time
-        }));
+        target.dispatchEvent(
+          new MouseEvent(type, {
+            clientX: x,
+            clientY: y,
+            buttons: 1,
+            bubbles: true,
+            view: window,
+            // @ts-expect-error - overriding timestamp for velocity math
+            timeStamp: time
+          })
+        );
       };
 
       // 1. PRESS
@@ -108,13 +111,16 @@ describe('Mouse slider directive', () => {
 
       // 5. ZONE SYNC
       // Because your code runs outside Angular, we need this to trigger the Spy check
-      await vi.waitFor(() => {
-        fixture.detectChanges();
-        if (funcSpy.mock.calls.length === 0) {
-          throw new Error(`Swipe ${ direction } failed to call ${ func }. Status: ${ sliderComponent.status() }`);
-        }
-        expect(funcSpy).toHaveBeenCalled();
-      }, { timeout: 2000 });
+      await vi.waitFor(
+        () => {
+          fixture.detectChanges();
+          if (funcSpy.mock.calls.length === 0) {
+            throw new Error(`Swipe ${direction} failed to call ${func}. Status: ${sliderComponent.status()}`);
+          }
+          expect(funcSpy).toHaveBeenCalled();
+        },
+        { timeout: 2000 }
+      );
 
       // No 'scrolling' check, a navigation to the current position resolves at once
 
@@ -163,28 +169,34 @@ describe('Mouse slider directive', () => {
       const goToSpy = vi.spyOn(gallery, 'goTo');
 
       // Mousedown at the right edge of the viewport
-      sliderElement.dispatchEvent(new MouseEvent('mousedown', {
-        clientX: orientation === 'horizontal' ? start : 150,
-        clientY: orientation === 'vertical' ? start : 150,
-        buttons: 1
-      }));
+      sliderElement.dispatchEvent(
+        new MouseEvent('mousedown', {
+          clientX: orientation === 'horizontal' ? start : 150,
+          clientY: orientation === 'vertical' ? start : 150,
+          buttons: 1
+        })
+      );
 
       for (const step of steps) {
-        document.dispatchEvent(new MouseEvent('mousemove', {
-          clientX: orientation === 'horizontal' ? step : 150,
-          clientY: orientation === 'vertical' ? step : 150,
-          buttons: 1
-        }));
+        document.dispatchEvent(
+          new MouseEvent('mousemove', {
+            clientX: orientation === 'horizontal' ? step : 150,
+            clientY: orientation === 'vertical' ? step : 150,
+            buttons: 1
+          })
+        );
         // Allow the directive's scrollTo() to update the DOM
         await afterTimeout(100);
       }
       expect(sliderComponent.status()).toBe('dragging');
 
       // 3. Mouseup at the far left
-      document.dispatchEvent(new MouseEvent('mouseup', {
-        clientX: orientation === 'horizontal' ? up : 150,
-        clientY: orientation === 'vertical' ? up : 150,
-      }));
+      document.dispatchEvent(
+        new MouseEvent('mouseup', {
+          clientX: orientation === 'horizontal' ? up : 150,
+          clientY: orientation === 'vertical' ? up : 150
+        })
+      );
       expect(goToSpy).toHaveBeenCalledWith({ index: expectedIndex, slot: expectedIndex, behavior: 'smooth' });
 
       // Wait until IntersectionObserver detect it
@@ -200,7 +212,6 @@ describe('Mouse slider directive', () => {
         expect(gallery.activeIndex()).toBe(expectedIndex);
       });
     }
-
 
     it('should create [mouseSlider] directive', async () => {
       expect(mouseSliderDirective).toBeDefined();
@@ -243,13 +254,7 @@ describe('Mouse slider directive', () => {
     it('[Vertical] should select item 2 when panning forward by large movement and releasing', async () => {
       component.orientation.set('vertical');
       fixture.detectChanges();
-      await pan({
-        orientation: 'vertical',
-        start: 350,
-        up: -400,
-        steps: [300, 100, 0, -100, -400],
-        expectedIndex: 2
-      });
+      await pan({ orientation: 'vertical', start: 350, up: -400, steps: [300, 100, 0, -100, -400], expectedIndex: 2 });
     });
 
     it('should allow swipe gestures ONLY if itemsPerView is 1 and itemSize is undefined', async () => {

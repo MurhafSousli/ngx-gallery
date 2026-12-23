@@ -9,23 +9,26 @@ import { afterTimeout } from '../tests/common';
 @Component({
   imports: [GalleryModule],
   template: `
-    <gallery [loop]="loop()" [itemsPerView]="itemsPerView()" [autoplay]="autoplay()" [autoplayInterval]="autoplayInterval()"
-             [autoplayScrollBehavior]="autoplayBehavior()" [autoplayDirection]="autoplayDirection()"
-             [autoplayPause]="autoplayPause()" [autoplaySteps]="autoplaySteps()" [items]="items()"
-             [style.width.px]="width()" [style.height.px]="height()"
-             (autoplayStateChange)="onAutoplayStateChange($event)">
-      <img *galleryItemDef="let item"
-           galleryImage
-           [src]="item.src"/>
+    <gallery
+      [loop]="loop()"
+      [itemsPerView]="itemsPerView()"
+      [autoplay]="autoplay()"
+      [autoplayInterval]="autoplayInterval()"
+      [autoplayScrollBehavior]="autoplayBehavior()"
+      [autoplayDirection]="autoplayDirection()"
+      [autoplayPause]="autoplayPause()"
+      [autoplaySteps]="autoplaySteps()"
+      [items]="items()"
+      [style.width.px]="width()"
+      [style.height.px]="height()"
+      (autoplayStateChange)="onAutoplayStateChange($event)"
+    >
+      <img *galleryItemDef="let item" galleryImage [src]="item.src" />
     </gallery>
   `
 })
 export class TestComponent {
-  items: WritableSignal<GalleryItemData[]> = signal([
-    { src: img1 },
-    { src: img2 },
-    { src: img3 }
-  ]);
+  items: WritableSignal<GalleryItemData[]> = signal([{ src: img1 }, { src: img2 }, { src: img3 }]);
   width: WritableSignal<number> = signal(400);
   height: WritableSignal<number> = signal(300);
   itemsPerView: WritableSignal<number> = signal(1);
@@ -47,7 +50,6 @@ export class TestComponent {
     console.log(state);
   }
 }
-
 
 describe('Autoplay Directive', () => {
   let fixture: ComponentFixture<TestComponent>;
@@ -77,8 +79,8 @@ describe('Autoplay Directive', () => {
    * Helper to get the current animation instance from the element
    */
   function getAutoplayAnimation(): Animation {
-    return element.getAnimations().find(anim =>
-      !(anim instanceof CSSAnimation) // Exclude transitions/CSS animations
+    return element.getAnimations().find(
+      anim => !(anim instanceof CSSAnimation) // Exclude transitions/CSS animations
     );
   }
 
@@ -216,11 +218,14 @@ describe('Autoplay Directive', () => {
 
     // 2. Wait for a FRESH animation to start (must be > 0 and < 0.3)
     // This ensures we aren't looking at a '1' from a previous test
-    await vi.waitFor(() => {
-      const p = getProgress();
-      if (p >= 0.5) throw new Error('Waiting for old animation to clear...');
-      return p > 0.01;
-    }, { timeout: 4000 });
+    await vi.waitFor(
+      () => {
+        const p = getProgress();
+        if (p >= 0.5) throw new Error('Waiting for old animation to clear...');
+        return p > 0.01;
+      },
+      { timeout: 4000 }
+    );
 
     // 3. Pause
     element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
@@ -239,15 +244,18 @@ describe('Autoplay Directive', () => {
 
     // 6. Wait for the browser to render at least two more frames
     // We use a slightly longer timeout and a more relaxed check
-    await vi.waitFor(() => {
-      const current = getProgress();
-      // In a 2000ms animation, we need to wait long enough for
-      // the change to be detectable via getComputedStyle
-      if (current <= progressAtPause) {
-        throw new Error(`Still stuck at ${ current }. Animation state: ${ anim?.playState }`);
-      }
-      return true;
-    }, { timeout: 2000, interval: 50 });
+    await vi.waitFor(
+      () => {
+        const current = getProgress();
+        // In a 2000ms animation, we need to wait long enough for
+        // the change to be detectable via getComputedStyle
+        if (current <= progressAtPause) {
+          throw new Error(`Still stuck at ${current}. Animation state: ${anim?.playState}`);
+        }
+        return true;
+      },
+      { timeout: 2000, interval: 50 }
+    );
 
     expect(getProgress()).toBeGreaterThan(progressAtPause);
   });
@@ -278,19 +286,28 @@ describe('Autoplay Directive', () => {
     fixture.detectChanges();
 
     // Wait until next have been called twice
-    await vi.waitFor(() => {
-      expect(nextSpy).toHaveBeenCalledTimes(2);
-    }, { timeout: 2000 });
+    await vi.waitFor(
+      () => {
+        expect(nextSpy).toHaveBeenCalledTimes(2);
+      },
+      { timeout: 2000 }
+    );
     // Wait until prev have been called twice
-    await vi.waitFor(() => {
-      expect(prevSpy).toHaveBeenCalledTimes(2);
-    }, { timeout: 2000 });
+    await vi.waitFor(
+      () => {
+        expect(prevSpy).toHaveBeenCalledTimes(2);
+      },
+      { timeout: 2000 }
+    );
 
     // Reset spies and ensure they are called again
     nextSpy.mockClear();
-    await vi.waitFor(() => {
-      expect(nextSpy).toHaveBeenCalledOnce();
-    }, { timeout: 1000 });
+    await vi.waitFor(
+      () => {
+        expect(nextSpy).toHaveBeenCalledOnce();
+      },
+      { timeout: 1000 }
+    );
   });
 
   it('should navigate when direction is forward or backward', async () => {

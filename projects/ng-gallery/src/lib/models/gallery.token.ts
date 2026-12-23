@@ -8,10 +8,7 @@ export const GALLERY_OPTIONS: InjectionToken<GalleryOptions> = new InjectionToke
 });
 
 export function provideGalleryOptions(options: GalleryOptions): Provider {
-  return {
-    provide: GALLERY_OPTIONS,
-    useValue: { ...defaultOptions, ...options }
-  }
+  return { provide: GALLERY_OPTIONS, useValue: { ...defaultOptions, ...options } };
 }
 
 export const GALLERY_INITIAL_INDEX = new InjectionToken<Signal<number>>('GALLERY_INITIAL_INDEX');

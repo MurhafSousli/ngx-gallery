@@ -4,9 +4,7 @@ import { JsonPipe } from '@angular/common';
 import { GalleryItemData, GalleryItemDef, GalleryItemContext } from 'ng-gallery';
 
 @Component({
-  template: `
-    <div *galleryItemDef="let data">{{ data | json }}</div>
-  `,
+  template: ` <div *galleryItemDef="let data">{{ data | json }}</div> `,
   imports: [GalleryItemDef, JsonPipe]
 })
 class TestComponent {

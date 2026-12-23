@@ -1,23 +1,21 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { Component, viewChild, Signal, WritableSignal, signal } from '@angular/core';
-import {
-  Lightbox,
-  LightboxDialog,
-  LightboxModule,
-  DialogClosePolicy
-} from 'ng-gallery/lightbox';
+import { Lightbox, LightboxDialog, LightboxModule, DialogClosePolicy } from 'ng-gallery/lightbox';
 import { DIALOG_CLOSEDBY_SUPPORTED } from './lightbox-closedby.token';
 
 @Component({
   selector: 'lightbox-host',
   template: `
-    <ng-template #basic lightbox
-                 [panelClass]="class()"
-                 [closedBy]="closedBy()"
-                 [hideCloseButton]="hideCloseButton()"
-                 [disableAnimation]="disableAnimation()"
-                 [ariaLabel]="ariaLabel()"
-                 [ariaLabelledBy]="ariaLabelledBy()">
+    <ng-template
+      #basic
+      lightbox
+      [panelClass]="class()"
+      [closedBy]="closedBy()"
+      [hideCloseButton]="hideCloseButton()"
+      [disableAnimation]="disableAnimation()"
+      [ariaLabel]="ariaLabel()"
+      [ariaLabelledBy]="ariaLabelledBy()"
+    >
       <div class="projected">Hello Lightbox</div>
     </ng-template>
 
@@ -115,7 +113,7 @@ describe('LightboxDialog', () => {
     const defaultCloseButton = dialogEl.querySelector('button[defaultCloseButton]');
     expect(defaultCloseButton).toBeDefined();
     expect(defaultCloseButton).toHaveClass('g-panel', 'g-button', 'g-close-button');
-    expect(defaultCloseButton).toHaveAttribute('aria-label','Close gallery');
+    expect(defaultCloseButton).toHaveAttribute('aria-label', 'Close gallery');
   });
 
   it('should hide default close button when hideCloseButton=true', () => {
@@ -165,17 +163,22 @@ describe('LightboxDialog', () => {
 
     // Mock the dialog dimensions (e.g., a centered 100x100 slot)
     vi.spyOn(dialogEl, 'getBoundingClientRect').mockReturnValue({
-      left: 100, right: 200, top: 100, bottom: 200
+      left: 100,
+      right: 200,
+      top: 100,
+      bottom: 200
     } as DOMRect);
 
     // Simulate click on the backdrop (e.g., at coordinates 10, 10)
     dialogEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-    dialogEl.dispatchEvent(new MouseEvent('click', {
-      bubbles: true,
-      clientX: 50, // Outside
-      clientY: 50,
-      button: 0
-    }));
+    dialogEl.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        clientX: 50, // Outside
+        clientY: 50,
+        button: 0
+      })
+    );
 
     expect(dialogEl.open).toBe(false);
   });
@@ -190,18 +193,16 @@ describe('LightboxDialog', () => {
     const closeSpy = vi.spyOn(dialogEl, 'close');
 
     vi.spyOn(dialogEl, 'getBoundingClientRect').mockReturnValue({
-      left: 100, right: 300, top: 100, bottom: 300
+      left: 100,
+      right: 300,
+      top: 100,
+      bottom: 300
     } as DOMRect);
 
     dialogEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
 
     // Click at 200, 200 (Dead center of the dialog)
-    dialogEl.dispatchEvent(new MouseEvent('click', {
-      bubbles: true,
-      clientX: 200,
-      clientY: 200,
-      button: 0
-    }));
+    dialogEl.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 200, clientY: 200, button: 0 }));
 
     expect(closeSpy).not.toHaveBeenCalled();
   });
@@ -216,18 +217,16 @@ describe('LightboxDialog', () => {
     const closeSpy = vi.spyOn(dialogEl, 'close');
 
     vi.spyOn(dialogEl, 'getBoundingClientRect').mockReturnValue({
-      left: 100, right: 300, top: 100, bottom: 300
+      left: 100,
+      right: 300,
+      top: 100,
+      bottom: 300
     } as DOMRect);
 
     dialogEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
 
     // Click outside at 50, 50
-    dialogEl.dispatchEvent(new MouseEvent('click', {
-      bubbles: true,
-      clientX: 50,
-      clientY: 50,
-      button: 0
-    }));
+    dialogEl.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 50, clientY: 50, button: 0 }));
 
     expect(closeSpy).not.toHaveBeenCalled();
   });

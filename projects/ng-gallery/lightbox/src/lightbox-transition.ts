@@ -1,26 +1,32 @@
-import { Injectable, Injector, afterNextRender, inject, ComponentRef } from '@angular/core';
+import { Service, Injector, afterNextRender, inject, ComponentRef } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { canTransition, morphTransition } from 'ng-gallery';
 import type { LightboxDialog } from './lightbox-dialog';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class LightboxTransition {
   private readonly document: Document = inject(DOCUMENT);
   private readonly injector: Injector = inject(Injector);
 
   open(ref: ComponentRef<LightboxDialog>, index: number, thumb: HTMLElement, destroyDialog: () => void): void {
-    afterNextRender(() => {
-      if (ref.hostView.destroyed) return;
-      const slide = this.slide(ref, index);
-      if (!slide) return void this.reveal(ref, thumb, null, destroyDialog);
-      const observer = new IntersectionObserver(entries => {
-        if (!entries.some(entry => entry.intersectionRatio > 0)) return;
-        observer.disconnect();
-        void this.reveal(ref, thumb, this.slideImage(slide), destroyDialog);
-      }, { threshold: Number.EPSILON });
-      observer.observe(slide);
-      ref.onDestroy(() => observer.disconnect());
-    }, { injector: this.injector });
+    afterNextRender(
+      () => {
+        if (ref.hostView.destroyed) return;
+        const slide = this.slide(ref, index);
+        if (!slide) return void this.reveal(ref, thumb, null, destroyDialog);
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (!entries.some((entry) => entry.intersectionRatio > 0)) return;
+            observer.disconnect();
+            void this.reveal(ref, thumb, this.slideImage(slide), destroyDialog);
+          },
+          { threshold: Number.EPSILON }
+        );
+        observer.observe(slide);
+        ref.onDestroy(() => observer.disconnect());
+      },
+      { injector: this.injector }
+    );
   }
 
   async close(
@@ -37,11 +43,16 @@ export class LightboxTransition {
     if (!thumb.isConnected || !canTransition(this.document) || active?.getAttribute('galleryIndex') !== `${index}`) {
       return destroyAfterAnimation();
     }
-    await morphTransition(this.document, this.slideImage(active), async () => {
-      if (ref.instance.dialogElement.open) ref.instance.dialogElement.close();
-      destroyDialog();
-      return thumb;
-    }, { layers: () => this.layers(ref) });
+    await morphTransition(
+      this.document,
+      this.slideImage(active),
+      async () => {
+        if (ref.instance.dialogElement.open) ref.instance.dialogElement.close();
+        destroyDialog();
+        return thumb;
+      },
+      { layers: () => this.layers(ref) }
+    );
   }
 
   private async reveal(
@@ -64,8 +75,8 @@ export class LightboxTransition {
       this.render(ref);
       if (reversing) {
         const animations = dialog.getAnimations({ subtree: false });
-        animations.forEach(animation => animation.reverse());
-        fallbackReversal = Promise.allSettled(animations.map(animation => animation.finished)).then(() => undefined);
+        animations.forEach((animation) => animation.reverse());
+        fallbackReversal = Promise.allSettled(animations.map((animation) => animation.finished)).then(() => undefined);
       }
     };
     const bounds = target?.getBoundingClientRect();
@@ -91,18 +102,23 @@ export class LightboxTransition {
     };
     dialog.addEventListener('cancel', dismiss);
     try {
-      await morphTransition(this.document, thumb, async () => {
-        phase.set('opening');
-        this.render(ref);
-        return target;
-      }, {
-        layers: () => this.layers(ref),
-        onSkip: fallback,
-        onReady: () => {
-          transitionReady = true;
-          if (reversing) reverse();
+      await morphTransition(
+        this.document,
+        thumb,
+        async () => {
+          phase.set('opening');
+          this.render(ref);
+          return target;
+        },
+        {
+          layers: () => this.layers(ref),
+          onSkip: fallback,
+          onReady: () => {
+            transitionReady = true;
+            if (reversing) reverse();
+          }
         }
-      });
+      );
     } finally {
       dialog.removeEventListener('cancel', dismiss);
     }
@@ -126,7 +142,9 @@ export class LightboxTransition {
   }
 
   private layers(ref: ComponentRef<LightboxDialog>): Element[] {
-    return Array.from(ref.instance.dialogElement.querySelectorAll(':scope > :not(gallery), :scope > gallery > :not(g-slider)'));
+    return Array.from(
+      ref.instance.dialogElement.querySelectorAll(':scope > :not(gallery), :scope > gallery > :not(g-slider)')
+    );
   }
 
   private async waitForTransition(ref: ComponentRef<LightboxDialog>): Promise<void> {

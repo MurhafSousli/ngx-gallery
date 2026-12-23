@@ -6,26 +6,28 @@ import { img1, img2, img3 } from './test-images';
 @Component({
   imports: [GalleryModule, Dir],
   template: `
-    <gallery [style.width.px]="width()"
-             [style.height.px]="height()"
-             [dir]="dir()"
-             [items]="items()"
-             [gap]="0"
-             [itemSize]="itemSize()"
-             [itemsPerView]="itemsPerView()"
-             [scrollBehavior]="scrollBehavior()"
-             [orientation]="orientation()"
-             [snapAlign]="snapAlign()"
-             [forceSnap]="forceSnap()"
-             [disableMouseScroll]="disableMouseScroll()"
-             [disableScroll]="disableScroll()"
-             [loop]="loop()"
-             [steps]="steps()">
+    <gallery
+      [style.width.px]="width()"
+      [style.height.px]="height()"
+      [dir]="dir()"
+      [items]="items()"
+      [gap]="0"
+      [itemSize]="itemSize()"
+      [itemsPerView]="itemsPerView()"
+      [scrollBehavior]="scrollBehavior()"
+      [orientation]="orientation()"
+      [snapAlign]="snapAlign()"
+      [forceSnap]="forceSnap()"
+      [disableMouseScroll]="disableMouseScroll()"
+      [disableScroll]="disableScroll()"
+      [loop]="loop()"
+      [steps]="steps()"
+    >
       <div *galleryItemDef="let item">
-        <img  galleryImage [src]="item.src"/>
+        <img galleryImage [src]="item.src" />
       </div>
       @if (debug()) {
-        <gallery-debug/>
+        <gallery-debug />
       }
     </gallery>
   `
@@ -58,19 +60,14 @@ export class TestComponent {
 
 export async function afterTimeout(timeout: number): Promise<void> {
   // Use await with a setTimeout promise
-  await new Promise<void>((resolve) => setTimeout(resolve, timeout));
+  await new Promise<void>(resolve => setTimeout(resolve, timeout));
 }
 
 @Component({
   imports: [GalleryModule],
   template: `
-    <gallery [style.width.px]="width()"
-             [style.height.px]="height()"
-             [items]="items"
-             [gap]="0">
-      <img *galleryItemDef="let item"
-           galleryImage
-           [src]="item.src"/>
+    <gallery [style.width.px]="width()" [style.height.px]="height()" [items]="items" [gap]="0">
+      <img *galleryItemDef="let item" galleryImage [src]="item.src" />
 
       <div *galleryItemLoaderDef>Loading...</div>
       <div *galleryItemErrorDef>Error</div>

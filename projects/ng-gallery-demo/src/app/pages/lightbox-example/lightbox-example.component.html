@@ -23,16 +23,11 @@
       </gallery>
     </ng-template>
 
-    <div class="grid">
-      @for (item of photos.value(); track i; let i = $index) {
-        <button mat-raised-button
-                class="grid-item"
-                [lightboxFor]="lightbox"
-                [lightboxIndex]="i">
-          <img class="grid-image" loading="lazy" [src]="item.thumb" [alt]="item.alt"/>
-        </button>
-      }
-    </div>
+    <gallery-grid class="grid" [items]="photos.value()" [lightbox]="lightbox">
+      <button *galleryGridItemDef="let item" mat-raised-button class="grid-item">
+        <img class="grid-image" loading="lazy" [src]="item.thumb" [alt]="item.alt"/>
+      </button>
+    </gallery-grid>
 
     <p>Lightbox config can be set globally in <code class="hljs">LightboxModule.forRoot(config)</code> or directly
       with the open function.</p>

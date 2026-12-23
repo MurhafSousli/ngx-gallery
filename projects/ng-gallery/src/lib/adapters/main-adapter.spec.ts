@@ -15,16 +15,18 @@ import { HorizontalAdapter, VerticalAdapter } from './main-adapters';
       </div>
     </div>
   `,
-  styles: [`
-    .item {
-      height: 50px;
-      width: 50px;
-    }
-  `]
+  styles: [
+    `
+      .item {
+        height: 50px;
+        width: 50px;
+      }
+    `
+  ]
 })
 class TestComponent {
-  slider: Signal<ElementRef<HTMLElement>> = viewChild('slider')
-  content: Signal<ElementRef<HTMLElement>> = viewChild('content')
+  slider: Signal<ElementRef<HTMLElement>> = viewChild('slider');
+  content: Signal<ElementRef<HTMLElement>> = viewChild('content');
 }
 
 describe('HorizontalAdapter', () => {

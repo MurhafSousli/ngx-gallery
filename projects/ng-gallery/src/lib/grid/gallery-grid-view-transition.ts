@@ -18,11 +18,8 @@ import { canTransition, imageReady, morphTransition, startViewTransition, whenVi
 let nextGridTransitionId: number = 0;
 
 /** Adds thumbnail morph and reorder transitions to a gallery grid inside a gallery. */
-@Directive({
-  selector: 'gallery-grid[viewTransition]'
-})
+@Directive({ selector: 'gallery-grid[viewTransition]' })
 export class GalleryGridViewTransition implements OnDestroy {
-
   private readonly grid: GalleryGrid = inject(GalleryGrid);
 
   private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -32,9 +29,10 @@ export class GalleryGridViewTransition implements OnDestroy {
   private readonly injector: Injector = inject(Injector);
 
   /** Enables morphing the clicked thumbnail into the active gallery slide. */
-  readonly viewTransition: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(false, {
-    transform: booleanAttribute
-  });
+  readonly viewTransition: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(
+    false,
+    { transform: booleanAttribute }
+  );
 
   /** Slides thumbnails to their new position when the active item leaves or returns to the grid. */
   readonly animateOrder: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(false, {
@@ -64,7 +62,7 @@ export class GalleryGridViewTransition implements OnDestroy {
       return true;
     });
 
-    afterNextRender(() => this.rendered = true);
+    afterNextRender(() => (this.rendered = true));
 
     effect(() => {
       const index: number | undefined = this.viewTransition() && !this.grid.lightbox() ? this.grid.active() : undefined;
@@ -74,29 +72,36 @@ export class GalleryGridViewTransition implements OnDestroy {
 
   private transitionTo(index: number, cell: HTMLElement): Promise<void> {
     const gallery: HTMLElement | null = this.host.closest('gallery');
-    const slideOf = (): HTMLElement | null => gallery?.querySelector(`:scope > g-slider [galleryIndex="${ index }"]`) ?? null;
+    const slideOf = (): HTMLElement | null =>
+      gallery?.querySelector(`:scope > g-slider [galleryIndex="${index}"]`) ?? null;
     const animateOrder: boolean = this.animateOrder();
 
     // The grid order changes within the morph, so it must not start a transition of its own.
     this.morphing = true;
     if (animateOrder) this.nameCells(true);
 
-    return morphTransition(this.document, cell.querySelector('img') ?? cell, async () => {
-      await this.grid.gallery.goTo({ index, behavior: 'auto' });
-      // The active index settles later, the cell must leave before the new state is captured.
-      this.grid.setHidden(index);
-      await this.nextRender();
-      if (animateOrder) this.nameCells(true);
+    return morphTransition(
+      this.document,
+      cell.querySelector('img') ?? cell,
+      async () => {
+        await this.grid.gallery.goTo({ index, behavior: 'auto' });
+        // The active index settles later, the cell must leave before the new state is captured.
+        this.grid.setHidden(index);
+        await this.nextRender();
+        if (animateOrder) this.nameCells(true);
 
-      const slide: HTMLElement | null = await whenVisible(this.document, slideOf);
-      const target: HTMLElement | null = slide?.querySelector('img') ?? slide;
-      await imageReady(target);
-      return target;
-    }, {
-      // Navigation, counter and other slots stay above the morph, this grid stays below it.
-      layers: () => Array.from(gallery?.children ?? []).filter((el: Element) => el.localName !== 'g-slider' && el !== this.host),
-      scope: gallery ?? undefined
-    }).finally(() => {
+        const slide: HTMLElement | null = await whenVisible(this.document, slideOf);
+        const target: HTMLElement | null = slide?.querySelector('img') ?? slide;
+        await imageReady(target);
+        return target;
+      },
+      {
+        // Navigation, counter and other slots stay above the morph, this grid stays below it.
+        layers: () =>
+          Array.from(gallery?.children ?? []).filter((el: Element) => el.localName !== 'g-slider' && el !== this.host),
+        scope: gallery ?? undefined
+      }
+    ).finally(() => {
       this.morphing = false;
       if (animateOrder) this.clearCells();
     });
@@ -135,7 +140,7 @@ export class GalleryGridViewTransition implements OnDestroy {
   private nameCells(contain: boolean): void {
     this.clearCells();
     if (contain) {
-      this.host.style.setProperty('view-transition-name', `g-grid-${ this.id }`);
+      this.host.style.setProperty('view-transition-name', `g-grid-${this.id}`);
       this.host.style.setProperty('view-transition-class', 'g-grid');
       this.host.style.setProperty('view-transition-group', 'contain');
     }
@@ -145,7 +150,7 @@ export class GalleryGridViewTransition implements OnDestroy {
       const rect: DOMRect = cell.getBoundingClientRect();
       // Offscreen cells should not get snapshots; otherwise they can animate in from outside the grid viewport.
       if (rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right) {
-        cell.style.setProperty('view-transition-name', `g-grid-${ this.id }-${ cell.dataset['index'] }`);
+        cell.style.setProperty('view-transition-name', `g-grid-${this.id}-${cell.dataset['index']}`);
         cell.style.setProperty('view-transition-class', 'g-grid-item');
       }
     });

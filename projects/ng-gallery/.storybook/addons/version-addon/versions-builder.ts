@@ -61,33 +61,21 @@ export function buildVersionItems(manifest: ManifestEntry[]): VersionItem[] {
       shouldAddNext = false;
     }
     if (shouldAddNext) {
-      items.push({
-        version: highestNext.id,
-        title: 'Next',
-        right: highestNext.version
-      });
+      items.push({ version: highestNext.id, title: 'Next', right: highestNext.version });
     }
   }
 
   // Add latest stable
   if (latestStable) {
     const major = coreVersion(latestStable.version).parts[0];
-    items.push({
-      version: latestStable.id,
-      title: `${major}.0.0 (latest)`,
-      right: latestStable.version
-    });
+    items.push({ version: latestStable.id, title: `${major}.0.0 (latest)`, right: latestStable.version });
   }
 
   // Add previous majors
   for (let i = 1; i < highestByMajor.length; i++) {
     const entry = highestByMajor[i];
     const major = coreVersion(entry.version).parts[0];
-    items.push({
-      version: entry.id,
-      title: `v${major}`,
-      right: entry.version
-    });
+    items.push({ version: entry.id, title: `v${major}`, right: entry.version });
   }
 
   return items;

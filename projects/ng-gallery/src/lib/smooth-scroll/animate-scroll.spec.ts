@@ -20,10 +20,11 @@ describe('ScrollAnimator', () => {
   });
 
   /** Starts a scroll and returns its animation, paused at the given time */
-  function startPaused(duration: number, time: number, easing: BezierEasingOptions = linear): {
-    animation: Animation,
-    done: Promise<boolean>
-  } {
+  function startPaused(
+    duration: number,
+    time: number,
+    easing: BezierEasingOptions = linear
+  ): { animation: Animation; done: Promise<boolean> } {
     const playSpy = vi.spyOn(Animation.prototype, 'play');
     const done: Promise<boolean> = animator.scrollTo({ left: 1000, top: 500 }, duration, easing);
     const animation: Animation = playSpy.mock.contexts[0] as Animation;

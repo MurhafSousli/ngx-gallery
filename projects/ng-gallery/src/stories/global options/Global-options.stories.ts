@@ -2,12 +2,7 @@ import { Meta, StoryObj } from '@storybook/angular-vite';
 
 const meta: Meta = {
   title: 'Documentations/Global options',
-  parameters: {
-    viewMode: 'docs',
-    previewTabs: {
-      canvas: { hidden: true },
-    },
-  },
+  parameters: { viewMode: 'docs', previewTabs: { canvas: { hidden: true } } },
   argTypes: {
     // --- Slider Config ---
     itemSize: {
@@ -54,7 +49,11 @@ const meta: Meta = {
     },
     scrollEase: {
       description: 'Default cubic-bezier easing of smooth navigation.',
-      table: { category: 'Slider', type: { summary: 'BezierEasingOptions' }, defaultValue: { summary: '{ x1: 0.42, y1: 0, x2: 0.58, y2: 1 }' } },
+      table: {
+        category: 'Slider',
+        type: { summary: 'BezierEasingOptions' },
+        defaultValue: { summary: '{ x1: 0.42, y1: 0, x2: 0.58, y2: 1 }' }
+      },
       control: 'object'
     },
 
@@ -150,10 +149,14 @@ const meta: Meta = {
     },
     counterText: {
       description: 'Function to format the counter string.',
-      table: { category: 'Counter', type: { summary: '(active, total) => string' }, defaultValue: { summary: '`${active} / ${total}`' } },
+      table: {
+        category: 'Counter',
+        type: { summary: '(active, total) => string' },
+        defaultValue: { summary: '`${active} / ${total}`' }
+      },
       control: false
     }
-  },
+  }
 };
 
 export default meta;
@@ -162,7 +165,5 @@ type Story = StoryObj;
 
 export const APIReference: Story = {
   tags: ['!dev', 'hidden'], // Both tags to ensure it's hidden in v10
-  render: () => ({
-    template: ``,
-  }),
+  render: () => ({ template: `` })
 };

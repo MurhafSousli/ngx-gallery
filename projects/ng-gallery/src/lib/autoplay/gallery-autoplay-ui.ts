@@ -1,16 +1,14 @@
 import { Component, input, InputSignal } from '@angular/core';
 
 @Component({
-  host: {
-    '[class.is-bar]': 'mode() === "progressbar"'
-  },
+  host: { '[class.is-bar]': 'mode() === "progressbar"' },
   selector: 'gallery-autoplay',
   template: `
     @if (mode() === 'spinner') {
       <div class="g-spinner">
         <svg viewBox="0 0 38 38">
-          <circle class="g-spinner-track" cx="19" cy="19" r="15.915"/>
-          <circle class="g-spinner-fill" cx="19" cy="19" r="15.915"/>
+          <circle class="g-spinner-track" cx="19" cy="19" r="15.915" />
+          <circle class="g-spinner-fill" cx="19" cy="19" r="15.915" />
         </svg>
       </div>
     } @else {
@@ -22,7 +20,5 @@ import { Component, input, InputSignal } from '@angular/core';
   styleUrl: 'gallery-autoplay-ui.scss'
 })
 export class GalleryAutoplayUI {
-
   mode: InputSignal<'spinner' | 'progressbar'> = input<'spinner' | 'progressbar'>('spinner');
-
 }

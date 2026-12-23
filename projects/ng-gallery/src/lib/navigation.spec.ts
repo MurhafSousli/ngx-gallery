@@ -23,7 +23,7 @@ describe('Navigation', () => {
       { src: img3 },
       { src: img1 },
       { src: img2 },
-      { src: img3 },
+      { src: img3 }
     ]);
     component.scrollBehavior.set('auto');
     fixture.autoDetectChanges();
@@ -33,13 +33,14 @@ describe('Navigation', () => {
 
   describe('Single item per view navigation', () => {
     it('should not exceed the maximum index, and log to console', () => {
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => { /* empty */
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {
+        /* empty */
       });
       const invalidIndex = 99;
       gallery.goTo({ index: invalidIndex });
 
       expect(consoleSpy).toHaveBeenCalledWith(
-        `[NgGallery]: Unable to set the active item because the given index (${ invalidIndex }) is outside the items range!`
+        `[NgGallery]: Unable to set the active item because the given index (${invalidIndex}) is outside the items range!`
       );
       consoleSpy.mockRestore();
     });
@@ -136,7 +137,6 @@ describe('Navigation', () => {
   });
 
   describe('Multiple items per view navigation', () => {
-
     it('should not have next at the scroll end when the last item stays sub-pixel clipped', async () => {
       // 12 items of 401 / 7 px make a 687.43px track, its scroll size rounds down
       component.width.set(401);
@@ -146,9 +146,11 @@ describe('Navigation', () => {
       gallery.goTo({ index: gallery.itemsCount() - 1 });
       const slider: HTMLElement = fixture.nativeElement.querySelector('g-slider');
       // scrollWidth is rounded while scrollLeft keeps device pixels, e.g. 286.5 on a 2x display
-      await vi.waitFor(() => expect(Math.abs(slider.scrollLeft - (slider.scrollWidth - slider.clientWidth))).toBeLessThan(1));
+      await vi.waitFor(() =>
+        expect(Math.abs(slider.scrollLeft - (slider.scrollWidth - slider.clientWidth))).toBeLessThan(1)
+      );
 
-      const lastItem: Element = slider.querySelector(`[gallerySlot="${ gallery.itemsCount() - 1 }"]`);
+      const lastItem: Element = slider.querySelector(`[gallerySlot="${gallery.itemsCount() - 1}"]`);
       // A 2x display scrolls by half pixels, so the item fits there
       if (devicePixelRatio === 1) {
         expect(lastItem.getBoundingClientRect().right).toBeGreaterThan(slider.getBoundingClientRect().right);

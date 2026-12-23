@@ -36,19 +36,21 @@ import { GALLERY_A11Y_OPTIONS } from '../a11y/a11y.token';
     '[class.g-visible-item]': 'visible()'
   },
   template: `
-    <ng-container [ngTemplateOutlet]="template()"
-                  [ngTemplateOutletContext]="itemContext()"
-                  [ngTemplateOutletInjector]="injector"/>
+    <ng-container
+      [ngTemplateOutlet]="template()"
+      [ngTemplateOutletContext]="itemContext()"
+      [ngTemplateOutletInjector]="injector"
+    />
 
     @if (state() === 'loading' && loaderTemplate()) {
       <div class="g-item-loader">
-        <ng-container [ngTemplateOutlet]="loaderTemplate()"/>
+        <ng-container [ngTemplateOutlet]="loaderTemplate()" />
       </div>
     }
 
     @if (state() === 'error' && errorTemplate()) {
       <div class="g-item-error">
-        <ng-container [ngTemplateOutlet]="errorTemplate()!"/>
+        <ng-container [ngTemplateOutlet]="errorTemplate()!" />
       </div>
     }
   `,
@@ -56,7 +58,6 @@ import { GALLERY_A11Y_OPTIONS } from '../a11y/a11y.token';
   imports: [NgTemplateOutlet]
 })
 export class SliderItem implements AfterViewInit {
-
   readonly injector: Injector = inject(Injector);
 
   protected readonly a11y: GalleryA11yOptions = inject(GALLERY_A11Y_OPTIONS);
@@ -78,11 +79,14 @@ export class SliderItem implements AfterViewInit {
   /** The number of total items */
   readonly count: InputSignal<number> = input<number>();
 
-  readonly template: InputSignal<TemplateRef<GalleryItemContext<GalleryItemData>>> = input<TemplateRef<GalleryItemContext<GalleryItemData>>>();
+  readonly template: InputSignal<TemplateRef<GalleryItemContext<GalleryItemData>>> =
+    input<TemplateRef<GalleryItemContext<GalleryItemData>>>();
 
-  readonly loaderTemplate: InputSignal<TemplateRef<GalleryItemContext<GalleryItemData>>> = input<TemplateRef<GalleryItemContext<GalleryItemData>>>();
+  readonly loaderTemplate: InputSignal<TemplateRef<GalleryItemContext<GalleryItemData>>> =
+    input<TemplateRef<GalleryItemContext<GalleryItemData>>>();
 
-  readonly errorTemplate: InputSignal<TemplateRef<GalleryItemContext<GalleryItemData>>> = input<TemplateRef<GalleryItemContext<GalleryItemData>>>();
+  readonly errorTemplate: InputSignal<TemplateRef<GalleryItemContext<GalleryItemData>>> =
+    input<TemplateRef<GalleryItemContext<GalleryItemData>>>();
 
   readonly active: Signal<boolean> = input<boolean>();
 
@@ -114,7 +118,7 @@ export class SliderItem implements AfterViewInit {
   });
 
   protected readonly ariaCurrent: Signal<string | null> = computed(() => {
-    return !this.isThumb() && this.a11y && this.active() ? "true" : null
+    return !this.isThumb() && this.a11y && this.active() ? 'true' : null;
   });
 
   /** A flag that indicates if the item's' type is an image, it can be a custom template by the user,
@@ -128,4 +132,3 @@ export class SliderItem implements AfterViewInit {
     }
   }
 }
-

@@ -7,28 +7,13 @@ import { getSlides } from '#.storybook/mocks/slides.service';
 const meta = preview.meta({
   title: 'Addons/Infinite Scroll',
   component: GalleryInfiniteScroll,
-  decorators: [
-    moduleMetadata({
-      imports: [GalleryModule, GalleryInfiniteScroll],
-    }),
-  ],
-  args: {
-    infiniteScroll: true,
-  },
-  argTypes: {
-    infiniteScroll: {
-      control: 'boolean',
-      table: {
-        defaultValue: { summary: 'true' },
-      }
-    },
-  },
+  decorators: [moduleMetadata({ imports: [GalleryModule, GalleryInfiniteScroll] })],
+  args: { infiniteScroll: true },
+  argTypes: { infiniteScroll: { control: 'boolean', table: { defaultValue: { summary: 'true' } } } }
 });
 
 export const InfiniteScroll = meta.story({
-  loaders: [
-    async () => ({ items: await getSlides(8) }),
-  ],
+  loaders: [async () => ({ items: await getSlides(8) })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -39,7 +24,7 @@ export const InfiniteScroll = meta.story({
         <gallery-nav/>
         <gallery-counter/>
       </gallery>
-    `,
+    `
   })
 });
 
@@ -61,9 +46,7 @@ export const WrapsAround = meta.story({
 });
 
 export const MultipleItemsPerView = meta.story({
-  loaders: [
-    async () => ({ items: await getSlides(10) }),
-  ],
+  loaders: [async () => ({ items: await getSlides(10) })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -78,14 +61,12 @@ export const MultipleItemsPerView = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
+    `
   })
 });
 
 export const Vertical = meta.story({
-  loaders: [
-    async () => ({ items: await getSlides(8) }),
-  ],
+  loaders: [async () => ({ items: await getSlides(8) })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -99,14 +80,12 @@ export const Vertical = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
+    `
   })
 });
 
 export const FewItems = meta.story({
-  loaders: [
-    async () => ({ items: await getSlides(3) }),
-  ],
+  loaders: [async () => ({ items: await getSlides(3) })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -120,7 +99,7 @@ export const FewItems = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
+    `
   }),
   play: async ({ canvas }) => {
     // Items repeat when fewer items than the rendered window are available
@@ -129,12 +108,8 @@ export const FewItems = meta.story({
 });
 
 export const Disabled = meta.story({
-  args: {
-    infiniteScroll: false,
-  },
-  loaders: [
-    async () => ({ items: await getSlides(8) }),
-  ],
+  args: { infiniteScroll: false },
+  loaders: [async () => ({ items: await getSlides(8) })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -145,7 +120,7 @@ export const Disabled = meta.story({
         <gallery-nav/>
         <gallery-counter/>
       </gallery>
-    `,
+    `
   }),
   play: async ({ canvas, canvasElement }) => {
     await waitFor(() => expect(canvas.getByLabelText('1 / 8')).toHaveAttribute('aria-current', 'true'));

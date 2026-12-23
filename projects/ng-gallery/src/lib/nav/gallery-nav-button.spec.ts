@@ -7,10 +7,7 @@ import { img1, img2, img3 } from '../tests/test-images';
 @Component({
   imports: [GalleryModule],
   template: `
-    <gallery [items]="items"
-             [style.width.px]="500"
-             [style.height.px]="300"
-             loop>
+    <gallery [items]="items" [style.width.px]="500" [style.height.px]="300" loop>
       <div *galleryItemDef="let item"></div>
 
       <gallery-nav>
@@ -21,11 +18,7 @@ import { img1, img2, img3 } from '../tests/test-images';
   `
 })
 export class TestComponent {
-  items: GalleryItemData[] = [
-    { src: img1 },
-    { src: img2 },
-    { src: img3 }
-  ];
+  items: GalleryItemData[] = [{ src: img1 }, { src: img2 }, { src: img3 }];
 
   disabled = signal(false);
 
@@ -71,14 +64,10 @@ describe('Gallery nav buttons', () => {
   });
 });
 
-
 @Component({
   imports: [GalleryModule],
   template: `
-    <gallery [items]="items"
-             [style.width.px]="500"
-             [style.height.px]="300"
-             loop>
+    <gallery [items]="items" [style.width.px]="500" [style.height.px]="300" loop>
       <div *galleryItemDef="let item"></div>
 
       <div gallerySlot="bottom">
@@ -89,11 +78,7 @@ describe('Gallery nav buttons', () => {
   `
 })
 export class TestWithGallerySlotComponent {
-  items: GalleryItemData[] = [
-    { src: img1 },
-    { src: img2 },
-    { src: img3 }
-  ];
+  items: GalleryItemData[] = [{ src: img1 }, { src: img2 }, { src: img3 }];
   width: number = 500;
   height: number = 300;
 
@@ -116,4 +101,3 @@ describe('Gallery nav buttons with gallerySlot', () => {
     expect(prevButton.componentInstance).toBeDefined();
   });
 });
-

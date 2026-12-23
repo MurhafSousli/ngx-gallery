@@ -13,15 +13,19 @@ const ITEMS: GalleryGridItem[] = [
 @Component({
   imports: [GalleryModule],
   template: `
-    <gallery-grid [items]="items"
-                  [layout]="layout()"
-                  [size]="size()"
-                  [gap]="gap()"
-                  [aspectRatio]="aspectRatio()"
-                  [columns]="columns()"
-                  (itemClick)="clicked.push($event)">
+    <gallery-grid
+      [items]="items"
+      [layout]="layout()"
+      [size]="size()"
+      [gap]="gap()"
+      [aspectRatio]="aspectRatio()"
+      [columns]="columns()"
+      (itemClick)="clicked.push($event)"
+    >
       @if (customTemplate()) {
-        <span *galleryGridItemDef="let item; let i = index; let count = count" class="custom">{{ i + 1 }}/{{ count }}</span>
+        <span *galleryGridItemDef="let item; let i = index; let count = count" class="custom"
+          >{{ i + 1 }}/{{ count }}</span
+        >
       }
     </gallery-grid>
   `
@@ -41,8 +45,8 @@ class StandaloneComponent {
   imports: [GalleryModule],
   template: `
     <gallery [items]="items">
-      <img *galleryItemDef="let item" galleryImage [src]="item.src"/>
-      <gallery-grid gallerySlot="start" (itemClick)="clicked.push($event)"/>
+      <img *galleryItemDef="let item" galleryImage [src]="item.src" />
+      <gallery-grid gallerySlot="start" (itemClick)="clicked.push($event)" />
     </gallery>
   `
 })
@@ -56,8 +60,13 @@ class InGalleryComponent {
   imports: [GalleryModule],
   template: `
     <gallery [items]="items">
-      <img *galleryItemDef="let item" galleryImage [src]="item.src"/>
-      <gallery-grid gallerySlot="start" [lightbox]="lightbox" [viewTransition]="viewTransition()" (itemClick)="clicked.push($event)"/>
+      <img *galleryItemDef="let item" galleryImage [src]="item.src" />
+      <gallery-grid
+        gallerySlot="start"
+        [lightbox]="lightbox"
+        [viewTransition]="viewTransition()"
+        (itemClick)="clicked.push($event)"
+      />
     </gallery>
   `
 })
@@ -73,8 +82,8 @@ class InGalleryWithLightboxComponent {
   imports: [GalleryModule],
   template: `
     <gallery [items]="items">
-      <img *galleryItemDef="let item" galleryImage [src]="item.src"/>
-      <gallery-grid gallerySlot="start" viewTransition/>
+      <img *galleryItemDef="let item" galleryImage [src]="item.src" />
+      <gallery-grid gallerySlot="start" viewTransition />
     </gallery>
   `
 })
@@ -84,7 +93,6 @@ class ViewTransitionComponent {
 }
 
 describe('GalleryGrid', () => {
-
   const cells = (el: HTMLElement): HTMLElement[] => Array.from(el.querySelectorAll('.g-grid-item'));
 
   describe('standalone', () => {
@@ -281,7 +289,9 @@ describe('GalleryGrid', () => {
         const finished: Promise<void> = Promise.resolve().then(update);
         return { finished, ready: finished, updateCallbackDone: finished, skipTransition: () => undefined };
       };
-      startViewTransition = vi.spyOn(document, 'startViewTransition').mockImplementation(mockTransition as unknown as typeof document.startViewTransition);
+      startViewTransition = vi
+        .spyOn(document, 'startViewTransition')
+        .mockImplementation(mockTransition as unknown as typeof document.startViewTransition);
       // Chromium supports element-scoped transitions, the grid scopes its transitions to the gallery
       startScopedTransition = vi.fn(mockTransition);
       elementProto.startViewTransition = startScopedTransition;
@@ -326,7 +336,9 @@ describe('GalleryGrid', () => {
       cells(gridEl)[0].querySelector('button').click();
 
       await vi.waitFor(() => expect(indexes()).toEqual(['0', '2']));
-      await vi.waitFor(() => expect(fixture.nativeElement.querySelectorAll('[style*="view-transition-name"]').length).toBe(0));
+      await vi.waitFor(() =>
+        expect(fixture.nativeElement.querySelectorAll('[style*="view-transition-name"]').length).toBe(0)
+      );
     });
   });
 });

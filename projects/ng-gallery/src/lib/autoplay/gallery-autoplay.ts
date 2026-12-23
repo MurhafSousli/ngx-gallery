@@ -21,11 +21,8 @@ import { GALLERY_OPTIONS } from '../models/gallery.token';
 
 export type GalleryAutoplayState = 'playing' | 'paused' | 'stopped';
 
-@Directive({
-  selector: 'gallery[autoplay]'
-})
+@Directive({ selector: 'gallery[autoplay]' })
 export class GalleryAutoplay {
-
   private readonly defaultConfig: GalleryOptions = inject(GALLERY_OPTIONS);
 
   private readonly document: Document = inject(DOCUMENT);
@@ -48,14 +45,17 @@ export class GalleryAutoplay {
   /**
    * Sets the interval used for the autoplay feature
    */
-  readonly autoplayInterval: InputSignalWithTransform<number, string | number> = input<number, string | number>(this.defaultConfig.autoplayInterval, {
-    transform: numberAttribute
-  });
+  readonly autoplayInterval: InputSignalWithTransform<number, string | number> = input<number, string | number>(
+    this.defaultConfig.autoplayInterval,
+    { transform: numberAttribute }
+  );
 
   /**
    * Sets the interval used for the autoplay feature
    */
-  readonly autoplayScrollBehavior: InputSignal<ScrollBehavior> = input<ScrollBehavior>(this.defaultConfig.autoplayScrollBehavior);
+  readonly autoplayScrollBehavior: InputSignal<ScrollBehavior> = input<ScrollBehavior>(
+    this.defaultConfig.autoplayScrollBehavior
+  );
 
   /**
    * Sets the pause mode for the autoplay feature.
@@ -63,7 +63,9 @@ export class GalleryAutoplay {
    * - `click`: Pauses autoplay when the user clicks on the gallery.
    * - `never`: Autoplay will not pause based on user interaction.
    */
-  readonly autoplayPause: InputSignal<GalleryAutoplayPause> = input<GalleryAutoplayPause>(this.defaultConfig.autoplayPause);
+  readonly autoplayPause: InputSignal<GalleryAutoplayPause> = input<GalleryAutoplayPause>(
+    this.defaultConfig.autoplayPause
+  );
 
   /**
    * Specifies the direction flow for the autoplay sequence.
@@ -72,7 +74,9 @@ export class GalleryAutoplay {
    * - `backward`: Navigates in reverse order from current position toward the first item.
    * - `ping-pong`: Navigates forward to the end, then reverses direction back to the start.
    */
-  readonly autoplayDirection: InputSignal<GalleryAutoplayDirection> = input<GalleryAutoplayDirection>(this.defaultConfig.autoplayDirection);
+  readonly autoplayDirection: InputSignal<GalleryAutoplayDirection> = input<GalleryAutoplayDirection>(
+    this.defaultConfig.autoplayDirection
+  );
 
   /**
    * Specifies the number of steps to take when navigating items during autoplay.
@@ -128,7 +132,8 @@ export class GalleryAutoplay {
         /* v8 ignore next -- @preserve */
         if (!animation) return;
 
-        const shouldPause: boolean = (pauseMode === 'hover' && isHovering()) ||
+        const shouldPause: boolean =
+          (pauseMode === 'hover' && isHovering()) ||
           (pauseMode === 'hover' && isPointerDown) ||
           (pauseMode === 'click' && isPointerDown);
 
@@ -144,10 +149,7 @@ export class GalleryAutoplay {
       const startTimer = () => {
         animation?.cancel();
 
-        animation = this.nativeElement.animate([
-          { '--g-autoplay-progress': '0' },
-          { '--g-autoplay-progress': '1' }
-        ], {
+        animation = this.nativeElement.animate([{ '--g-autoplay-progress': '0' }, { '--g-autoplay-progress': '1' }], {
           duration: this.autoplayInterval(),
           easing: 'linear',
           fill: 'forwards',
@@ -167,8 +169,10 @@ export class GalleryAutoplay {
 
           // (no autoplayReversed in this implementation)
 
-          const doNext = () => this.gallery.next({ behavior: this.autoplayScrollBehavior(), steps: this.autoplaySteps(), loop: true });
-          const doPrev = () => this.gallery.prev({ behavior: this.autoplayScrollBehavior(), steps: this.autoplaySteps(), loop: true });
+          const doNext = () =>
+            this.gallery.next({ behavior: this.autoplayScrollBehavior(), steps: this.autoplaySteps(), loop: true });
+          const doPrev = () =>
+            this.gallery.prev({ behavior: this.autoplayScrollBehavior(), steps: this.autoplaySteps(), loop: true });
 
           if (mode === 'ping-pong') {
             if (currentDirection === 'forward') {
@@ -209,15 +213,23 @@ export class GalleryAutoplay {
 
       // Only add click/pointer listeners if pause mode is 'click' or 'hover'
       if (pauseMode === 'click' || pauseMode === 'hover') {
-        this.nativeElement.addEventListener('pointerdown', () => {
-          isPointerDown = true;
-          updatePlayback();
-
-          this.document.addEventListener('pointerup', () => {
-            isPointerDown = false;
+        this.nativeElement.addEventListener(
+          'pointerdown',
+          () => {
+            isPointerDown = true;
             updatePlayback();
-          }, { signal: controller.signal });
-        }, { signal: controller.signal });
+
+            this.document.addEventListener(
+              'pointerup',
+              () => {
+                isPointerDown = false;
+                updatePlayback();
+              },
+              { signal: controller.signal }
+            );
+          },
+          { signal: controller.signal }
+        );
       }
 
       onCleanup(() => {

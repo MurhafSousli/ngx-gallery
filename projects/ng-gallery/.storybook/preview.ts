@@ -12,31 +12,18 @@ import '#.storybook/styles.scss';
 import '#glass-theme.css';
 
 // Import your decoupled addon parameters
-import {
-  ThemedDocsContainer,
-  withGlobalTheme,
-} from '#.storybook/addons/theme-addon/theme-addon-preview';
+import { ThemedDocsContainer, withGlobalTheme } from '#.storybook/addons/theme-addon/theme-addon-preview';
 
 const currentPath = window.location.pathname;
 const pathSegments = currentPath.split('/').filter(Boolean);
 const activeFolderOnServer = pathSegments[1] || 'Local';
 
 export default definePreview({
-  addons: [
-    addonDocs(),
-    addonA11y(),
-  ],
+  addons: [addonDocs(), addonA11y()],
   parameters: {
     // Cleanly bound parameter
-    docs: {
-      container: ThemedDocsContainer,
-    },
+    docs: { container: ThemedDocsContainer }
   },
-  initialGlobals: {
-    theme: 'dark',
-    releaseVersion: activeFolderOnServer,
-  },
-  decorators: [
-    withGlobalTheme
-  ],
+  initialGlobals: { theme: 'dark', releaseVersion: activeFolderOnServer },
+  decorators: [withGlobalTheme]
 });

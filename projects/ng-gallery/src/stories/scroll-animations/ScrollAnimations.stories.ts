@@ -8,7 +8,7 @@ import { getHDImages } from '#.storybook/mocks/images.service';
 const withTimeline = (rules: string): string => `
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      ${ rules }
+      ${rules}
     }
   }
 `;
@@ -23,14 +23,8 @@ const baseStyles = `
 const meta = preview.meta({
   title: 'Documentations/Scroll-Driven Animations',
   component: Gallery,
-  decorators: [
-    moduleMetadata({
-      imports: [GalleryModule]
-    })
-  ],
-  loaders: [
-    async () => ({ items: await getHDImages('timeline', 10, 'fixed') })
-  ]
+  decorators: [moduleMetadata({ imports: [GalleryModule] })],
+  loaders: [async () => ({ items: await getHDImages('timeline', 10, 'fixed') })]
 });
 
 export const FadeExample = meta.story({
@@ -48,7 +42,9 @@ export const FadeExample = meta.story({
         <gallery-nav/>
       </gallery>
     `,
-    styles: [baseStyles, withTimeline(`
+    styles: [
+      baseStyles,
+      withTimeline(`
       .fx-fade {
         animation: fx-fade linear both;
         animation-timeline: --g-item-timeline;
@@ -58,7 +54,8 @@ export const FadeExample = meta.story({
         0%, 100% { opacity: 0.15; }
         50% { opacity: 1; }
       }
-    `)]
+    `)
+    ]
   }),
   play: async ({ canvas, userEvent }) => {
     const nextButton = canvas.getByRole('button', { name: 'Go to next slide' });
@@ -69,7 +66,7 @@ export const FadeExample = meta.story({
       });
     });
     await userEvent.click(nextButton);
-    await waitFor(() =>expect(canvas.getByLabelText('2 / 10')).toHaveAttribute('aria-current', 'true'));
+    await waitFor(() => expect(canvas.getByLabelText('2 / 10')).toHaveAttribute('aria-current', 'true'));
   }
 });
 
@@ -88,7 +85,9 @@ export const ScaleExample = meta.story({
         <gallery-nav/>
       </gallery>
     `,
-    styles: [baseStyles, withTimeline(`
+    styles: [
+      baseStyles,
+      withTimeline(`
       .fx-scale {
         border-radius: 16px;
         animation: fx-scale linear both;
@@ -99,7 +98,8 @@ export const ScaleExample = meta.story({
         0%, 100% { scale: 0.7; opacity: 0.5; }
         50% { scale: 1; opacity: 1; }
       }
-    `)]
+    `)
+    ]
   })
 });
 
@@ -118,7 +118,9 @@ export const CoverflowExample = meta.story({
         <gallery-nav/>
       </gallery>
     `,
-    styles: [baseStyles, withTimeline(`
+    styles: [
+      baseStyles,
+      withTimeline(`
       .fx-coverflow {
         animation: fx-coverflow linear both;
         animation-timeline: --g-item-timeline;
@@ -130,7 +132,8 @@ export const CoverflowExample = meta.story({
         50% { transform: perspective(800px) rotateY(0deg) scale(1); filter: brightness(1); }
         100% { transform: perspective(800px) rotateY(50deg) scale(0.75); filter: brightness(0.5); }
       }
-    `)]
+    `)
+    ]
   })
 });
 
@@ -144,7 +147,9 @@ export const ParallaxExample = meta.story({
         <gallery-nav/>
       </gallery>
     `,
-    styles: [baseStyles, withTimeline(`
+    styles: [
+      baseStyles,
+      withTimeline(`
       /* The item clips its content (overflow: hidden), so the enlarged image can slide inside it */
       .fx-parallax {
         scale: 1.4;
@@ -156,7 +161,8 @@ export const ParallaxExample = meta.story({
         from { translate: -18% 0; }
         to { translate: 18% 0; }
       }
-    `)]
+    `)
+    ]
   })
 });
 
@@ -170,7 +176,9 @@ export const EntryRevealExample = meta.story({
         <gallery-nav/>
       </gallery>
     `,
-    styles: [baseStyles, withTimeline(`
+    styles: [
+      baseStyles,
+      withTimeline(`
       /* Runs only while the item enters and while it exits, it stays still in between */
       .fx-reveal {
         animation: fx-reveal-in linear both, fx-reveal-out linear forwards;
@@ -186,7 +194,8 @@ export const EntryRevealExample = meta.story({
       @keyframes fx-reveal-out {
         to { opacity: 0; translate: 0 -40%; }
       }
-    `)]
+    `)
+    ]
   })
 });
 
@@ -206,7 +215,9 @@ export const VerticalExample = meta.story({
         <gallery-nav/>
       </gallery>
     `,
-    styles: [baseStyles, withTimeline(`
+    styles: [
+      baseStyles,
+      withTimeline(`
       /* Same keyframes as horizontal, the item timeline switches to the block axis automatically */
       .fx-scale {
         border-radius: 16px;
@@ -218,6 +229,7 @@ export const VerticalExample = meta.story({
         0%, 100% { scale: 0.7; opacity: 0.4; }
         50% { scale: 1; opacity: 1; }
       }
-    `)]
+    `)
+    ]
   })
 });

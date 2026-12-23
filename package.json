@@ -8,6 +8,9 @@
     "build-ssr": "ng build ng-gallery-demo",
     "build-lib": "ng build ng-gallery",
     "postbuild-lib": "node scripts/copy-readme.mjs",
+    "format": "prettier --write \"**/*.{ts,js,mjs,cjs}\"",
+    "format:check": "prettier --check \"**/*.{ts,js,mjs,cjs}\"",
+    "lint": "eslint \"**/*.{ts,js,mjs,cjs}\" && npm run lint-lib",
     "storybook-serve": "ng run ng-gallery:storybook --host",
     "storybook-build": "ng run ng-gallery:build-storybook",
     "watch": "ng build --watch --configuration development",
@@ -18,8 +21,11 @@
     "test-versions-handler": "node scripts/simulate-docs.mjs"
   },
   "prettier": {
-    "printWidth": 100,
+    "printWidth": 120,
     "singleQuote": true,
+    "arrowParens": "avoid",
+    "trailingComma": "none",
+    "objectWrap": "collapse",
     "overrides": [
       {
         "files": "*.html",
@@ -63,6 +69,7 @@
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.3",
     "@eslint/js": "^10.0.1",
+    "@j178/prek": "^0.6.2",
     "@playwright/test": "^1.66.0",
     "@storybook/addon-a11y": "^11.0.5",
     "@storybook/addon-docs": "^11.0.5",
@@ -75,9 +82,12 @@
     "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "^22.8.0",
     "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-storybook": "^11.0.5",
+    "globals": "^17.15.1",
     "playwright": "^1.66.0",
     "postcss": "^8.5.34",
+    "prettier": "^3.10.3",
     "remark-gfm": "^4.0.1",
     "storybook": "^11.0.5",
     "typescript": "~6.0.3",

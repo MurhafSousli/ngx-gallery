@@ -35,19 +35,19 @@ const TRACK_SLOTS: number = 2000;
  * - When the active slot gets within the first or last quarter of the track while idle, `recenter()` moves the window
  *   by whole cycles back to the middle, which renders the same items, and restores the scroll position.
  */
-@Directive({
-  selector: 'gallery[infiniteScroll]'
-})
+@Directive({ selector: 'gallery[infiniteScroll]' })
 export class GalleryInfiniteScroll extends VirtualScrollBase {
-
   /**
    * Enables infinite scrolling
    */
-  readonly infiniteScroll: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(true, {
-    transform: booleanAttribute
-  });
+  readonly infiniteScroll: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(
+    true,
+    { transform: booleanAttribute }
+  );
 
-  protected readonly enabled: Signal<boolean> = computed(() => this.infiniteScroll() && this.galleryRef.itemsCount() > 1);
+  protected readonly enabled: Signal<boolean> = computed(
+    () => this.infiniteScroll() && this.galleryRef.itemsCount() > 1
+  );
 
   protected readonly total: Signal<number> = computed(() => {
     const count: number = this.galleryRef.itemsCount();
@@ -76,7 +76,7 @@ export class GalleryInfiniteScroll extends VirtualScrollBase {
   private recenter(slot: number): void {
     const current: SlotWindow | null = this.window();
     if (!current || this.galleryRef.slider().status() !== 'idle') return;
-    if (slot > current.total / 4 && slot < current.total * 3 / 4) return;
+    if (slot > current.total / 4 && slot < (current.total * 3) / 4) return;
 
     const count: number = this.galleryRef.itemsCount();
     const shift: number = Math.round((current.total / 2 - slot) / count) * count;
@@ -93,16 +93,21 @@ export class GalleryInfiniteScroll extends VirtualScrollBase {
 
     this.window.set({ start: current.start + shift, end: current.end + shift, total: current.total });
 
-    afterNextRender({
-      write: () => {
-        const after: DOMRect | undefined = this.galleryRef.getSlotItem(slot + shift)?.nativeElement.getBoundingClientRect();
-        if (!after) return;
-        slider.scrollTo({
-          left: scrollLeft + after.left + slider.scrollLeft - left,
-          top: scrollTop + after.top + slider.scrollTop - top,
-          behavior: 'instant'
-        });
-      }
-    }, { injector: this.injector });
+    afterNextRender(
+      {
+        write: () => {
+          const after: DOMRect | undefined = this.galleryRef
+            .getSlotItem(slot + shift)
+            ?.nativeElement.getBoundingClientRect();
+          if (!after) return;
+          slider.scrollTo({
+            left: scrollLeft + after.left + slider.scrollLeft - left,
+            top: scrollTop + after.top + slider.scrollTop - top,
+            behavior: 'instant'
+          });
+        }
+      },
+      { injector: this.injector }
+    );
   }
 }

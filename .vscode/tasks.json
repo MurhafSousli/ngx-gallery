@@ -37,6 +37,12 @@
           }
         }
       }
+    },
+    {
+      "type": "npm",
+      "script": "format",
+      "label": "Format all TypeScript and JavaScript files",
+      "problemMatcher": []
     }
   ]
 }

@@ -5,9 +5,9 @@ import { MatIconModule } from '@angular/material/icon';
   selector: 'note',
   template: `
     <section>
-        <span class="note-icon">
-          <mat-icon>error_outline</mat-icon>
-        </span>
+      <span class="note-icon">
+        <mat-icon>error_outline</mat-icon>
+      </span>
       <div class="note-content">
         <ng-content></ng-content>
       </div>
@@ -16,6 +16,4 @@ import { MatIconModule } from '@angular/material/icon';
   styleUrl: './note.component.scss',
   imports: [MatIconModule]
 })
-export class NoteComponent {
-
-}
+export class NoteComponent {}

@@ -17,20 +17,19 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /** Returns the scroll position that aligns the target with the snap anchor, within the scrollable range */
-export function getAlignedScrollPosition(el: HTMLElement,
-                                         target: ScrollTarget,
-                                         align: GallerySnapAlign,
-                                         isRtl: boolean): ScrollPosition {
+export function getAlignedScrollPosition(
+  el: HTMLElement,
+  target: ScrollTarget,
+  align: GallerySnapAlign,
+  isRtl: boolean
+): ScrollPosition {
   // The inline start is the right edge in RTL
   const inlineAlign: GallerySnapAlign = isRtl && align !== 'center' ? (align === 'start' ? 'end' : 'start') : align;
   const left: number = alignOffset(target.offsetLeft, target.offsetWidth, el.clientWidth, inlineAlign);
   const top: number = alignOffset(target.offsetTop, target.offsetHeight, el.clientHeight, align);
   const maxLeft: number = el.scrollWidth - el.clientWidth;
   const maxTop: number = el.scrollHeight - el.clientHeight;
-  return {
-    left: isRtl ? clamp(left, -maxLeft, 0) : clamp(left, 0, maxLeft),
-    top: clamp(top, 0, maxTop)
-  };
+  return { left: isRtl ? clamp(left, -maxLeft, 0) : clamp(left, 0, maxLeft), top: clamp(top, 0, maxTop) };
 }
 
 /** Whether the element is scrolled to the position, within a pixel */
