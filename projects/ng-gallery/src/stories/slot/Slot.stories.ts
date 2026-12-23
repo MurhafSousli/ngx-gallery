@@ -31,7 +31,6 @@ const meta = preview.meta({
 });
 
 export const Slot = meta.story({
-  name: 'Slot',
   loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },

@@ -169,7 +169,7 @@ export const LightboxViewTransition = meta.story({
     const hero = await waitFor(() => {
       const animation = document
         .getAnimations()
-        .find((animation) => (animation.effect as KeyframeEffect)?.pseudoElement === '::view-transition-group(g-hero)');
+        .find(animation => (animation.effect as KeyframeEffect)?.pseudoElement === '::view-transition-group(g-hero)');
       expect(animation?.effect?.getComputedTiming().progress).toBeGreaterThan(0);
       return animation!;
     });

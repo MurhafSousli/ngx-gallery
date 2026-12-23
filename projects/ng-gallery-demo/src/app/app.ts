@@ -50,7 +50,7 @@ export class App {
     /** When router changes */
     this.router.events
       .pipe(
-        filter((event) => event instanceof NavigationEnd),
+        filter(event => event instanceof NavigationEnd),
         tap(() => this.sideNav().close())
       )
       .subscribe();

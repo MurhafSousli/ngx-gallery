@@ -12,8 +12,8 @@ export class LightboxTransition {
     const slide = this.slide(ref, index);
     if (!slide) return void this.reveal(ref, thumb, null, destroyDialog);
     const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.intersectionRatio > 0)) return;
+      entries => {
+        if (!entries.some(entry => entry.intersectionRatio > 0)) return;
         observer.disconnect();
         void this.reveal(ref, thumb, this.slideImage(slide), destroyDialog);
       },
@@ -69,8 +69,8 @@ export class LightboxTransition {
       this.render(ref);
       if (reversing) {
         const animations = dialog.getAnimations({ subtree: false });
-        animations.forEach((animation) => animation.reverse());
-        fallbackReversal = Promise.allSettled(animations.map((animation) => animation.finished)).then(() => undefined);
+        animations.forEach(animation => animation.reverse());
+        fallbackReversal = Promise.allSettled(animations.map(animation => animation.finished)).then(() => undefined);
       }
     };
     const bounds = target?.getBoundingClientRect();

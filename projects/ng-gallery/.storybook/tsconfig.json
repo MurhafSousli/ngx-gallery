@@ -1,11 +1,11 @@
 {
   "extends": "../tsconfig.lib.json",
   "compilerOptions": {
+    "rootDir": "..",
     "jsx": "react",
     "types": [
       "node"
     ],
-    "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true
   },
   "exclude": [
