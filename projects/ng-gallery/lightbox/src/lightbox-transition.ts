@@ -1,32 +1,26 @@
-import { Service, Injector, afterNextRender, inject, ComponentRef } from '@angular/core';
+import { Service, inject, ComponentRef } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { canTransition, morphTransition } from 'ng-gallery';
 import type { LightboxDialog } from './lightbox-dialog';
+import { canTransition, morphTransition } from 'ng-gallery';
 
 @Service()
 export class LightboxTransition {
   private readonly document: Document = inject(DOCUMENT);
-  private readonly injector: Injector = inject(Injector);
 
   open(ref: ComponentRef<LightboxDialog>, index: number, thumb: HTMLElement, destroyDialog: () => void): void {
-    afterNextRender(
-      () => {
-        if (ref.hostView.destroyed) return;
-        const slide = this.slide(ref, index);
-        if (!slide) return void this.reveal(ref, thumb, null, destroyDialog);
-        const observer = new IntersectionObserver(
-          (entries) => {
-            if (!entries.some((entry) => entry.intersectionRatio > 0)) return;
-            observer.disconnect();
-            void this.reveal(ref, thumb, this.slideImage(slide), destroyDialog);
-          },
-          { threshold: Number.EPSILON }
-        );
-        observer.observe(slide);
-        ref.onDestroy(() => observer.disconnect());
+    if (ref.hostView.destroyed) return;
+    const slide = this.slide(ref, index);
+    if (!slide) return void this.reveal(ref, thumb, null, destroyDialog);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.intersectionRatio > 0)) return;
+        observer.disconnect();
+        void this.reveal(ref, thumb, this.slideImage(slide), destroyDialog);
       },
-      { injector: this.injector }
+      { threshold: Number.EPSILON }
     );
+    observer.observe(slide);
+    ref.onDestroy(() => observer.disconnect());
   }
 
   async close(

@@ -5,6 +5,7 @@ const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 const globals = require('globals');
 const eslintConfigPrettier = require('eslint-config-prettier/flat');
+const unusedImports = require('eslint-plugin-unused-imports');
 
 module.exports = defineConfig([
   globalIgnores([
@@ -16,6 +17,11 @@ module.exports = defineConfig([
     '**/storybook-static/**'
   ]),
   { files: ['**/*.{js,mjs,cjs}'], extends: [eslint.configs.recommended], languageOptions: { globals: globals.node } },
+  {
+    files: ['**/*.{js,mjs,cjs,ts}'],
+    plugins: { 'unused-imports': unusedImports },
+    rules: { 'unused-imports/no-unused-imports': 'error' }
+  },
   {
     files: ['**/*.ts'],
     extends: [

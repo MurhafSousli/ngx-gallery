@@ -1,5 +1,11 @@
 {
   "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "never",
+    "source.removeUnusedImports": "always",
+    "source.fixAll.eslint": "always"
+  },
+  "eslint.codeActionsOnSave.rules": ["!unused-imports/no-unused-imports", "*"],
   "[javascript]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
