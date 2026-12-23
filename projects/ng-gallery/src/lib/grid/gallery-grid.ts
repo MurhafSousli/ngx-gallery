@@ -44,6 +44,11 @@ export interface GalleryGridItemContext {
   active: boolean;
 }
 
+/** Opens a lightbox for a grid item, optionally morphing from its thumbnail. */
+export interface GalleryGridLightbox {
+  showModal(index?: number, origin?: HTMLElement): void;
+}
+
 /** Defines the template of a thumbnail. */
 @Directive({
   selector: '[galleryGridItemDef]'
@@ -107,6 +112,9 @@ export class GalleryGrid {
 
   /** Items to display, it defaults to the items of the parent gallery. */
   readonly items: InputSignal<GalleryGridItem[] | undefined> = input<GalleryGridItem[] | undefined>(undefined);
+
+  /** Lightbox to open when a thumbnail is clicked; takes precedence over parent gallery navigation. */
+  readonly lightbox: InputSignal<GalleryGridLightbox | undefined> = input<GalleryGridLightbox>();
 
   /** Thumbnails layout. */
   readonly layout: InputSignal<GalleryGridLayout> = input<GalleryGridLayout>('fixed');
@@ -197,10 +205,13 @@ export class GalleryGrid {
   /** @internal */
   protected select(index: number, cell?: HTMLElement): void {
     this.itemClick.emit(index);
-    if (!this.gallery) return;
-
     if (cell && this.transitionHandler?.(index, cell)) return;
-    void this.gallery.goTo({ index });
+    const lightbox: GalleryGridLightbox | undefined = this.lightbox();
+    if (lightbox) {
+      lightbox.showModal(index);
+    } else if (this.gallery) {
+      void this.gallery.goTo({ index });
+    }
   }
 
   /** @internal */

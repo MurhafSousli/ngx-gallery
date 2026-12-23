@@ -3,10 +3,8 @@ import {
   input,
   inject,
   signal,
-  Injector,
   createComponent,
   booleanAttribute,
-  afterNextRender,
   OnDestroy,
   TemplateRef,
   InputSignal,
@@ -21,14 +19,14 @@ import {
   GALLERY_A11Y_OPTIONS,
   GALLERY_INITIAL_INDEX,
   GalleryA11yOptions,
-  canTransition,
-  morphTransition
+  canTransition
 } from 'ng-gallery';
 import { LIGHTBOX_OPTIONS, LightboxOptions, DialogClosePolicy } from './lightbox.model';
 import { LightboxDialog } from './lightbox-dialog';
+import { LightboxTransition } from './lightbox-transition';
 
 @Directive({
-  selector: '[lightbox]',
+  selector: 'ng-template[lightbox]',
   exportAs: 'lightbox',
   providers: [
     {
@@ -50,7 +48,7 @@ export class Lightbox implements OnDestroy {
   private readonly appRef: ApplicationRef = inject(ApplicationRef);
   private readonly templateRef: TemplateRef<any> = inject(TemplateRef);
   private readonly environmentInjector: EnvironmentInjector = inject(EnvironmentInjector);
-  private readonly injector: Injector = inject(Injector);
+  private readonly transition: LightboxTransition = inject(LightboxTransition);
 
   /** Initial index of the gallery. */
   readonly initialIndex: WritableSignal<number> = signal<number>(0);
@@ -89,14 +87,6 @@ export class Lightbox implements OnDestroy {
   private reopen?: () => void;
 
   /**
-   * Morphs the `origin` thumbnail into the lightbox image when opening, and back when closing.
-   * It requires passing the `origin` element to `showModal`, which `lightboxFor` does.
-   */
-  readonly viewTransition: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultOptions.viewTransition, {
-    transform: booleanAttribute
-  });
-
-  /**
    * Opens the lightbox.
    * @param i Index of the item to show.
    * @param origin The thumbnail the lightbox opens from, used by `viewTransition`.
@@ -106,116 +96,14 @@ export class Lightbox implements OnDestroy {
       if (!this.lightboxRef?.instance.dialogElement.open) this.reopen = () => this.showModal(i, origin);
       return;
     }
-    const thumb: HTMLElement | null = this.viewTransition() && origin && canTransition(this.document)
+    const thumb: HTMLElement | null = origin && canTransition(this.document)
       ? origin.querySelector('img') ?? origin
       : null;
 
     const ref: ComponentRef<LightboxDialog> = this.open(i, thumb);
     if (thumb) {
-      this.morphOpen(ref, i, thumb);
+      this.transition.open(ref, i, thumb, () => this.destroy(ref));
     }
-  }
-
-  /**
-   * The dialog opens hidden and settles (scroll, image load) while the page keeps rendering.
-   * Then the transition only reveals it, so rendering is never paused for long.
-   */
-  private morphOpen(ref: ComponentRef<LightboxDialog>, i: number, thumb: HTMLElement): void {
-    afterNextRender(() => {
-      if (ref.hostView.destroyed) return;
-      const slide = this.slide(ref, i);
-      if (!slide) return void this.reveal(ref, thumb, null);
-      const observer = new IntersectionObserver(entries => {
-        if (!entries.some(entry => entry.intersectionRatio > 0)) return;
-        observer.disconnect();
-        void this.reveal(ref, thumb, this.slideImage(slide));
-      }, { threshold: Number.EPSILON });
-      observer.observe(slide);
-      ref.onDestroy(() => observer.disconnect());
-    }, { injector: this.injector });
-  }
-
-  private async reveal(ref: ComponentRef<LightboxDialog>, thumb: HTMLElement, target: HTMLElement | null): Promise<void> {
-    const dialog = ref.instance.dialogElement;
-    if (target instanceof HTMLImageElement) await target.decode().catch(() => undefined);
-
-    await this.waitForTransition(ref);
-    if (!dialog.open || ref.hostView.destroyed) return;
-    const phase = ref.instance.phase;
-    let reversing = false;
-    let fallbackReversal: Promise<void> | undefined;
-    const fallback = (): void => {
-      if (!dialog.open || ref.hostView.destroyed) return;
-      phase.set('fallback');
-      this.render(ref);
-      if (reversing) {
-        const animations = dialog.getAnimations({ subtree: false });
-        animations.forEach(animation => animation.reverse());
-        fallbackReversal = Promise.allSettled(animations.map(animation => animation.finished)).then(() => undefined);
-      }
-    };
-    const bounds = target?.getBoundingClientRect();
-    if (!thumb.isConnected || !target?.isConnected || !bounds?.width || !bounds.height) {
-      fallback();
-      return;
-    }
-    let transitionReady = false;
-    const reverse = (): void => {
-      for (const animation of this.document.getAnimations()) {
-        const effect = animation.effect as KeyframeEffect | null;
-        if (effect?.target === this.document.documentElement && effect.pseudoElement?.startsWith('::view-transition')) {
-          animation.reverse();
-        }
-      }
-    };
-    const dismiss = (event: Event): void => {
-      if (!event.cancelable || event.defaultPrevented || phase() !== 'opening') return;
-      event.preventDefault();
-      if (reversing) return;
-      reversing = true;
-      if (transitionReady) reverse();
-    };
-    dialog.addEventListener('cancel', dismiss);
-    try {
-      await morphTransition(this.document, thumb, async () => {
-        phase.set('opening');
-        this.render(ref);
-        return target;
-      }, {
-        layers: () => this.layers(ref),
-        onSkip: fallback,
-        onReady: () => {
-          transitionReady = true;
-          if (reversing) reverse();
-        }
-      });
-    } finally {
-      dialog.removeEventListener('cancel', dismiss);
-    }
-    if (reversing) {
-      if (fallbackReversal) await fallbackReversal;
-      dialog.close();
-      this.destroy(ref);
-      return;
-    }
-
-    if (phase() === 'opening') phase.set('open');
-  }
-
-  private async morphClose(ref: ComponentRef<LightboxDialog>, i: number, thumb: HTMLElement): Promise<void> {
-    if (ref.instance.dialogElement.open) await this.waitForTransition(ref);
-    if (ref.hostView.destroyed) return;
-
-    // Morph back only when the user is still on the item the lightbox opened at
-    const active: HTMLElement | null = this.slide(ref);
-    if (!thumb.isConnected || !canTransition(this.document) || active?.getAttribute('galleryIndex') !== `${ i }`) {
-      return this.destroyAfterAnimation(ref);
-    }
-    await morphTransition(this.document, this.slideImage(active), async () => {
-      if (ref.instance.dialogElement.open) ref.instance.dialogElement.close();
-      this.destroy(ref);
-      return thumb;
-    }, { layers: () => this.layers(ref) });
   }
 
   /** Waits for the closing animation of the dialog, if any */
@@ -230,28 +118,6 @@ export class Lightbox implements OnDestroy {
       if (dialog.open) dialog.close();
       this.destroy(ref);
     });
-  }
-
-  /** The slide at the given index, or the active one */
-  private slide(ref: ComponentRef<LightboxDialog>, i?: number): HTMLElement | null {
-    const selector: string = i == null ? '.g-active-item' : `[galleryIndex="${ i }"]`;
-    return ref.instance.dialogElement.querySelector(`gallery > g-slider ${ selector }`);
-  }
-
-  private slideImage(slide: HTMLElement | null): HTMLElement | null {
-    return slide?.querySelector('img') ?? slide;
-  }
-
-  /** The dialog UI that stays above the morph, e.g. the close button, navigation and counter */
-  private layers(ref: ComponentRef<LightboxDialog>): Element[] {
-    return Array.from(ref.instance.dialogElement.querySelectorAll(':scope > :not(gallery), :scope > gallery > :not(g-slider)'));
-  }
-
-  /** Wait until the browser has finished its current document transition before starting another. */
-  private async waitForTransition(ref: ComponentRef<LightboxDialog>): Promise<void> {
-    while (!ref.hostView.destroyed && this.document.activeViewTransition) {
-      await this.document.activeViewTransition.finished.catch(() => undefined);
-    }
   }
 
   /** Flush signal-driven host bindings before the browser captures a state or reads its animations. */
@@ -288,7 +154,7 @@ export class Lightbox implements OnDestroy {
         if (!thumb || ref.instance.phase() === 'preparing') {
           await this.destroyAfterAnimation(ref);
         } else {
-          await this.morphClose(ref, i, thumb);
+          await this.transition.close(ref, i, thumb, () => this.destroy(ref), () => this.destroyAfterAnimation(ref));
         }
       } finally {
         this.closing = false;

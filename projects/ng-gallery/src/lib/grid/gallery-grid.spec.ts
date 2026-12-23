@@ -57,6 +57,23 @@ class InGalleryComponent {
   template: `
     <gallery [items]="items">
       <img *galleryItemDef="let item" galleryImage [src]="item.src"/>
+      <gallery-grid gallerySlot="start" [lightbox]="lightbox" [viewTransition]="viewTransition()" (itemClick)="clicked.push($event)"/>
+    </gallery>
+  `
+})
+class InGalleryWithLightboxComponent {
+  items: GalleryGridItem[] = ITEMS;
+  clicked: number[] = [];
+  lightbox = { showModal: vi.fn() };
+  viewTransition: WritableSignal<boolean> = signal(false);
+  gallery = viewChild(Gallery);
+}
+
+@Component({
+  imports: [GalleryModule],
+  template: `
+    <gallery [items]="items">
+      <img *galleryItemDef="let item" galleryImage [src]="item.src"/>
       <gallery-grid gallerySlot="start" viewTransition/>
     </gallery>
   `
@@ -211,6 +228,42 @@ describe('GalleryGrid', () => {
       await vi.waitFor(() => expect(cells(gridEl)[2]).toHaveClass('g-grid-item-active'));
       expect(cells(gridEl)[0]).not.toHaveClass('g-grid-item-active');
       expect(cells(gridEl)[0].querySelector('button')).not.toHaveAttribute('aria-current');
+    });
+  });
+
+  describe('with a lightbox input', () => {
+    let fixture: ComponentFixture<InGalleryWithLightboxComponent>;
+    let component: InGalleryWithLightboxComponent;
+    let gridEl: HTMLElement;
+
+    beforeEach(async () => {
+      fixture = TestBed.createComponent(InGalleryWithLightboxComponent);
+      component = fixture.componentInstance;
+      fixture.autoDetectChanges();
+      gridEl = fixture.debugElement.query(By.directive(GalleryGrid)).nativeElement;
+      await fixture.whenStable();
+    });
+
+    it('should open the lightbox at the clicked index instead of navigating the parent gallery', () => {
+      const goTo = vi.spyOn(component.gallery(), 'goTo');
+      cells(gridEl)[2].querySelector('button').click();
+
+      expect(component.lightbox.showModal).toHaveBeenCalledExactlyOnceWith(2);
+      expect(goTo).not.toHaveBeenCalled();
+      expect(component.clicked).toEqual([2]);
+    });
+
+    it('should pass the clicked grid cell as the morph origin when viewTransition is enabled', () => {
+      component.viewTransition.set(true);
+      fixture.detectChanges();
+      expect(cells(gridEl)).toHaveLength(3);
+      const cell = gridEl.querySelector<HTMLElement>('[data-index="2"]');
+      const goTo = vi.spyOn(component.gallery(), 'goTo');
+
+      cell.querySelector('button').click();
+
+      expect(component.lightbox.showModal).toHaveBeenCalledExactlyOnceWith(2, cell);
+      expect(goTo).not.toHaveBeenCalled();
     });
   });
 

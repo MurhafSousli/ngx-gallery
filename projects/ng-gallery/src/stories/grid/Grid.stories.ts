@@ -35,9 +35,8 @@ const lightboxTemplate = `
   </ng-template>
 `;
 
-// `lightboxFor` goes on the thumbnail element, like on any other element
 const lightboxThumb = `
-  <button *galleryGridItemDef="let item; let i = index" [lightboxFor]="lightbox" [lightboxIndex]="i">
+  <button *galleryGridItemDef="let item">
     <img [src]="item.thumb" [alt]="item.alt" loading="lazy"/>
   </button>
 `;
@@ -49,7 +48,7 @@ export const Fixed = meta.story({
     props: { ...args, items },
     template: `
       ${ lightboxTemplate }
-      <gallery-grid [items]="items" [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
+      <gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
         ${ lightboxThumb }
       </gallery-grid>
     `
@@ -70,7 +69,7 @@ export const FixedHeight = meta.story({
     props: { ...args, items },
     template: `
       ${ lightboxTemplate }
-      <gallery-grid [items]="items" [layout]="layout" [size]="size" [gap]="gap">
+      <gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap">
         ${ lightboxThumb }
       </gallery-grid>
     `
@@ -83,7 +82,7 @@ export const Masonry = meta.story({
     props: { ...args, items },
     template: `
       ${ lightboxTemplate }
-      <gallery-grid [items]="items" [layout]="layout" [size]="size" [gap]="gap">
+      <gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap">
         ${ lightboxThumb }
       </gallery-grid>
     `
@@ -97,8 +96,8 @@ export const CustomTemplate = meta.story({
     props: { ...args, items },
     template: `
       ${ lightboxTemplate }
-      <gallery-grid [items]="items" [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
-        <button *galleryGridItemDef="let item; let i = index" [lightboxFor]="lightbox" [lightboxIndex]="i">
+      <gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
+        <button *galleryGridItemDef="let item; let i = index">
           <img [src]="item.thumb" [alt]="item.alt" loading="lazy"/>
           <span style="position:absolute;inset:auto 0 0 0;padding:4px 8px;color:white;background:linear-gradient(transparent, rgba(0,0,0,.7));text-align:start">
             {{ i + 1 }}. {{ item.alt }}
@@ -147,6 +146,39 @@ export const GalleryViewTransition = meta.story({
   }),
 });
 
+export const LightboxViewTransition = meta.story({
+  name: 'View transition to the lightbox',
+  args: { layout: 'fixed', size: 160, gap: 8, aspectRatio: 1 },
+  render: (args, { loaded: { items } }) => ({
+    props: { ...args, items },
+    template: `
+      ${ lightboxTemplate }
+      <gallery-grid [items]="items" [lightbox]="lightbox" viewTransition [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
+        ${ lightboxThumb }
+      </gallery-grid>
+    `
+  }),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    if (!document.startViewTransition || !HTMLDialogElement.prototype.requestClose || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    await userEvent.click(canvas.getAllByRole('button')[3]);
+
+    const dialog = await waitFor(() => {
+      const element = canvasElement.ownerDocument.querySelector<HTMLDialogElement>('dialog[open][lightbox]');
+      expect(element).not.toBeNull();
+      return element!;
+    });
+    const hero = await waitFor(() => {
+      const animation = document.getAnimations().find(animation =>
+        (animation.effect as KeyframeEffect)?.pseudoElement === '::view-transition-group(g-hero)');
+      expect(animation?.effect?.getComputedTiming().progress).toBeGreaterThan(0);
+      return animation!;
+    });
+    dialog.requestClose();
+    await waitFor(() => expect(hero.playbackRate).toBe(-1));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+});
+
 export const AnimateOrder = meta.story({
   name: 'Animated order in a gallery',
   args: { columns: 2, size: 96, gap: 6 },
@@ -169,41 +201,3 @@ export const AnimateOrder = meta.story({
   },
 });
 
-export const LightboxViewTransition = meta.story({
-  name: 'View transition to the lightbox',
-  args: { layout: 'fixed', size: 160, gap: 8, aspectRatio: 1 },
-  render: (args, { loaded: { items } }) => ({
-    props: { ...args, items },
-    template: `
-      <ng-template lightbox #lightbox="lightbox" viewTransition>
-        <gallery [items]="items">
-          <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
-          <gallery-nav/>
-          <gallery-counter/>
-        </gallery>
-      </ng-template>
-
-      <gallery-grid [items]="items" [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
-        ${ lightboxThumb }
-      </gallery-grid>
-    `
-  }),
-  play: async ({ canvasElement, userEvent }) => {
-    if (!document.startViewTransition || !HTMLDialogElement.prototype.requestClose || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    await userEvent.click(canvasElement.querySelector('gallery-grid button')!);
-    const dialog = await waitFor(() => {
-      const element = canvasElement.ownerDocument.querySelector<HTMLDialogElement>('dialog[open][lightbox]');
-      expect(element).not.toBeNull();
-      return element!;
-    });
-    const hero = await waitFor(() => {
-      const animation = document.getAnimations().find(animation =>
-        (animation.effect as KeyframeEffect)?.pseudoElement === '::view-transition-group(g-hero)');
-      expect(animation?.effect?.getComputedTiming().progress).toBeGreaterThan(0);
-      return animation!;
-    });
-    dialog.requestClose();
-    await waitFor(() => expect(hero.playbackRate).toBe(-1));
-    await waitFor(() => expect(dialog).not.toBeInTheDocument());
-  },
-});

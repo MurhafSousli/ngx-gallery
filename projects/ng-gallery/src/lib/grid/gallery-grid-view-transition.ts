@@ -53,7 +53,13 @@ export class GalleryGridViewTransition implements OnDestroy {
 
   constructor() {
     this.grid.setTransitionHandler((index: number, cell: HTMLElement) => {
-      if (!this.viewTransition() || index === this.grid.active()) return false;
+      if (!this.viewTransition()) return false;
+      const lightbox = this.grid.lightbox();
+      if (lightbox) {
+        lightbox.showModal(index, cell);
+        return true;
+      }
+      if (index === this.grid.active()) return false;
       void this.transitionTo(index, cell);
       return true;
     });
@@ -61,7 +67,7 @@ export class GalleryGridViewTransition implements OnDestroy {
     afterNextRender(() => this.rendered = true);
 
     effect(() => {
-      const index: number | undefined = this.viewTransition() ? this.grid.active() : undefined;
+      const index: number | undefined = this.viewTransition() && !this.grid.lightbox() ? this.grid.active() : undefined;
       untracked(() => this.hide(index));
     });
   }
@@ -133,9 +139,11 @@ export class GalleryGridViewTransition implements OnDestroy {
       this.host.style.setProperty('view-transition-class', 'g-grid');
       this.host.style.setProperty('view-transition-group', 'contain');
     }
+    // Compare viewport-relative rectangles so scrolling and every grid layout use the same visible bounds.
     const box: DOMRect = this.host.getBoundingClientRect();
     this.host.querySelectorAll<HTMLElement>(':scope > .g-grid-item').forEach((cell: HTMLElement) => {
       const rect: DOMRect = cell.getBoundingClientRect();
+      // Offscreen cells should not get snapshots; otherwise they can animate in from outside the grid viewport.
       if (rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right) {
         cell.style.setProperty('view-transition-name', `g-grid-${ this.id }-${ cell.dataset['index'] }`);
         cell.style.setProperty('view-transition-class', 'g-grid-item');

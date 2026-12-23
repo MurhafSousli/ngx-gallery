@@ -25,13 +25,23 @@ Use `gallerySlot` to place it, and `columns` to set the width of a side slot. Th
 </gallery>
 ```
 
-<Canvas of={GridStories.InGallery} />
+<Canvas
+  of={GridStories.InGallery}
+  source={{
+    language: 'html',
+    code: `<gallery [items]="items" style="height: 480px">
+  <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+  <gallery-nav/>
+  <gallery-grid gallerySlot="end" [columns]="columns" [size]="size" [gap]="gap"/>
+</gallery>`
+  }}
+/>
 
 `fixed-height` needs a width in a side slot, set it on the grid element. `masonry` does not scroll, so prefer it outside of a slot.
 
 ## Open a lightbox
 
-The grid has no knowledge of the lightbox. Define the thumbnail with `galleryGridItemDef` and add `lightboxFor` to the thumbnail element, with its index.
+Pass the lightbox to the grid to open it at the clicked thumbnail's index.
 
 ```html
 <ng-template lightbox #lightbox="lightbox">
@@ -40,40 +50,36 @@ The grid has no knowledge of the lightbox. Define the thumbnail with `galleryGri
   </gallery>
 </ng-template>
 
-<gallery-grid [items]="items">
-  <button *galleryGridItemDef="let item; let i = index" [lightboxFor]="lightbox" [lightboxIndex]="i">
+<gallery-grid [items]="items" [lightbox]="lightbox">
+  <button *galleryGridItemDef="let item">
     <img [src]="item.thumb" [alt]="item.alt"/>
   </button>
 </gallery-grid>
 ```
 
-## View transition
-
-The thumbnail can morph into the image it opens, with the View Transition API. It is opt-in, ignored when the browser does not support it or the user prefers reduced motion.
-
-**Into the lightbox.** Add `viewTransition` to the `lightbox` template. The thumbnail with `lightboxFor` morphs into the lightbox image, and back when the lightbox closes on the item it opened at.
-
-```html
-<ng-template lightbox #lightbox="lightbox" viewTransition>...</ng-template>
-```
-
-<Canvas of={GridStories.LightboxViewTransition} />
-
-**Into the gallery.** Add the `viewTransition` directive to a grid placed inside a `gallery`. The clicked thumbnail morphs into the gallery slide, and the active item is removed from the grid. `GalleryModule` includes the directive; when importing standalone components, also import `GalleryGridViewTransition` from `ng-gallery`.
-
-```html
-<gallery-grid gallerySlot="end" viewTransition/>
-```
-
-<Canvas of={GridStories.GalleryViewTransition} />
-
-The transition waits briefly for the target image to load, so it looks best when the image is cached. Set `--g-view-transition-duration` on `:root` to change the duration (350ms by default).
-
 ## Fixed size
 
 Every thumbnail has the same size. Use `size` and `aspectRatio` to control it.
 
-<Canvas of={GridStories.Fixed} />
+<Canvas
+  of={GridStories.Fixed}
+  source={{
+    language: 'html',
+    code: `<ng-template lightbox #lightbox="lightbox">
+  <gallery [items]="items">
+    <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+    <gallery-nav/>
+    <gallery-counter/>
+  </gallery>
+</ng-template>
+
+<gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
+  <button *galleryGridItemDef="let item">
+    <img [src]="item.thumb" [alt]="item.alt" loading="lazy"/>
+  </button>
+</gallery-grid>`
+  }}
+/>
 
 ## Fixed height
 
@@ -84,7 +90,25 @@ Add `width` and `height` to the items to reserve the space before the images loa
 <gallery-grid [items]="items" layout="fixed-height" [size]="160"/>
 ```
 
-<Canvas of={GridStories.FixedHeight} />
+<Canvas
+  of={GridStories.FixedHeight}
+  source={{
+    language: 'html',
+    code: `<ng-template lightbox #lightbox="lightbox">
+  <gallery [items]="items">
+    <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+    <gallery-nav/>
+    <gallery-counter/>
+  </gallery>
+</ng-template>
+
+<gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap">
+  <button *galleryGridItemDef="let item">
+    <img [src]="item.thumb" [alt]="item.alt" loading="lazy"/>
+  </button>
+</gallery-grid>`
+  }}
+/>
 
 ## Masonry
 
@@ -95,14 +119,53 @@ Items flow down each column, so the visual order differs from the keyboard order
 <gallery-grid [items]="items" layout="masonry" [size]="200"/>
 ```
 
-<Canvas of={GridStories.Masonry} />
+<Canvas
+  of={GridStories.Masonry}
+  source={{
+    language: 'html',
+    code: `<ng-template lightbox #lightbox="lightbox">
+  <gallery [items]="items">
+    <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+    <gallery-nav/>
+    <gallery-counter/>
+  </gallery>
+</ng-template>
+
+<gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap">
+  <button *galleryGridItemDef="let item">
+    <img [src]="item.thumb" [alt]="item.alt" loading="lazy"/>
+  </button>
+</gallery-grid>`
+  }}
+/>
 
 ## Custom thumbnail template
 
 Use `galleryGridItemDef` to render your own thumbnail. It provides `$implicit` (the item), `index`, `count` and `active`.
 The grid wraps it in a cell, so a thumbnail can be any element, usually a `button` for keyboard access. A direct child `button` fills the cell. Clicks still reach `itemClick` and the parent gallery.
 
-<Canvas of={GridStories.CustomTemplate} />
+<Canvas
+  of={GridStories.CustomTemplate}
+  source={{
+    language: 'html',
+    code: `<ng-template lightbox #lightbox="lightbox">
+  <gallery [items]="items">
+    <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+    <gallery-nav/>
+    <gallery-counter/>
+  </gallery>
+</ng-template>
+
+<gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
+  <button *galleryGridItemDef="let item; let i = index">
+    <img [src]="item.thumb" [alt]="item.alt" loading="lazy"/>
+    <span style="position:absolute;inset:auto 0 0 0;padding:4px 8px;color:white;background:linear-gradient(transparent, rgba(0,0,0,.7));text-align:start">
+      {{ i + 1 }}. {{ item.alt }}
+    </span>
+  </button>
+</gallery-grid>`
+  }}
+/>
 
 ## Responsive sizing
 

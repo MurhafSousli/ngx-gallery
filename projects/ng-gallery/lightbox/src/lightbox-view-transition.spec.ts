@@ -6,11 +6,13 @@ import { img1, img2, img3 } from '../../src/lib/tests/test-images';
 @Component({
   imports: [LightboxModule],
   template: `
-    <ng-template lightbox #lightbox="lightbox" [viewTransition]="viewTransition()" [disableAnimation]="disableAnimation()">
+    <ng-template lightbox #lightbox="lightbox" [disableAnimation]="disableAnimation()">
       <gallery [items]="items"><img *galleryItemDef="let item" galleryImage [src]="item.src"/></gallery>
     </ng-template>
 
-    <button class="thumb" [lightboxFor]="lightbox" [lightboxIndex]="1"><img [src]="items[1].src" alt=""/></button>
+    <gallery-grid [items]="items" [lightbox]="lightbox" [viewTransition]="viewTransition()">
+      <button *galleryGridItemDef="let item" class="thumb"><img [src]="item.src" alt=""/></button>
+    </gallery-grid>
   `
 })
 class TestComponent {
@@ -41,13 +43,14 @@ describe('Lightbox view transition', () => {
     vi.restoreAllMocks();
   });
 
-  const thumb = (): HTMLButtonElement => fixture.nativeElement.querySelector('button.thumb');
+  const thumb = (): HTMLButtonElement => fixture.nativeElement.querySelector('[data-index="1"] button.thumb');
+  const thumbCell = (): HTMLElement => thumb().closest('.g-grid-item');
 
   it('should pass the clicked element as the origin when enabled', async () => {
     const showModal = vi.spyOn(component.lightbox(), 'showModal');
     thumb().click();
 
-    expect(showModal).toHaveBeenCalledExactlyOnceWith(1, thumb());
+    expect(showModal).toHaveBeenCalledExactlyOnceWith(1, thumbCell());
     await vi.waitFor(() => expect(startViewTransition).toHaveBeenCalledOnce());
   });
 
