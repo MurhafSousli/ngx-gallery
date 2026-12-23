@@ -83,12 +83,13 @@ class InGalleryWithLightboxComponent {
   template: `
     <gallery [items]="items">
       <img *galleryItemDef="let item" galleryImage [src]="item.src" />
-      <gallery-grid gallerySlot="start" viewTransition />
+      <gallery-grid gallerySlot="start" viewTransition [animateOrder]="animateOrder()" />
     </gallery>
   `
 })
 class ViewTransitionComponent {
   items: GalleryGridItem[] = ITEMS;
+  animateOrder: WritableSignal<boolean> = signal(true);
   gallery = viewChild(Gallery);
 }
 
@@ -318,6 +319,30 @@ describe('GalleryGrid', () => {
       await vi.waitFor(() => expect(indexes()).toEqual(['1', '2']));
     });
 
+    it('should not morph when the active item is selected', async () => {
+      await vi.waitFor(() => expect(indexes()).toEqual(['1', '2']));
+      const grid = fixture.debugElement.query(By.directive(GalleryGrid)).componentInstance as GalleryGrid;
+      grid.setHidden(undefined);
+      fixture.detectChanges();
+      const goTo = vi.spyOn(component.gallery(), 'goTo').mockResolvedValue(false);
+
+      gridEl.querySelector<HTMLElement>('[data-index="0"] button').click();
+
+      expect(startScopedTransition).not.toHaveBeenCalled();
+      expect(goTo).toHaveBeenCalledWith({ index: 0 });
+    });
+
+    it('should render the reordered grid before completing its transition', async () => {
+      await vi.waitFor(() => expect(indexes()).toEqual(['1', '2']));
+
+      await component.gallery().goTo({ index: 2, behavior: 'auto' });
+      await vi.waitFor(() => expect(startScopedTransition).toHaveBeenCalledOnce());
+
+      const transition = startScopedTransition.mock.results[0].value;
+      await transition.finished;
+      expect(indexes()).toEqual(['0', '1']);
+    });
+
     it('should navigate in a view transition and swap the active item', async () => {
       await vi.waitFor(() => expect(indexes()).toEqual(['1', '2']));
       const goTo = vi.spyOn(component.gallery(), 'goTo');
@@ -329,6 +354,22 @@ describe('GalleryGrid', () => {
       expect(startViewTransition).not.toHaveBeenCalled();
       await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith({ index: 2, behavior: 'auto' }));
       await vi.waitFor(() => expect(indexes()).toEqual(['0', '1']));
+    });
+
+    it('should morph a custom cell without animating grid order', async () => {
+      await vi.waitFor(() => expect(indexes()).toEqual(['1', '2']));
+      component.animateOrder.set(false);
+      fixture.detectChanges();
+
+      const cell = gridEl.querySelector<HTMLElement>('[data-index="2"]');
+      cell.querySelector('img').remove();
+      cell.querySelector('button').click();
+
+      await vi.waitFor(() => expect(startScopedTransition).toHaveBeenCalledOnce());
+      await startScopedTransition.mock.results[0].value.finished;
+
+      expect(indexes()).toEqual(['0', '1']);
+      expect(cell.style.getPropertyValue('view-transition-name')).toBe('');
     });
 
     it('should not leave a view transition name behind', async () => {

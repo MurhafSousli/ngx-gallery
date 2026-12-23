@@ -95,8 +95,8 @@ export class GalleryCounter implements GallerySlotContext {
   protected readonly text: Signal<string> = computed(() => {
     const totalCount = this.gallery.itemsCount();
     const activeIndex = totalCount ? this.gallery.activeIndex() + 1 : 0;
-    const active = this.decimalPipe.transform(activeIndex) ?? String(activeIndex);
-    const total = this.decimalPipe.transform(totalCount) ?? String(totalCount);
+    const active = this.decimalPipe.transform(activeIndex)!;
+    const total = this.decimalPipe.transform(totalCount)!;
     return this.defaultConfig.counterText(active, total);
   });
 }

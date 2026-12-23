@@ -92,6 +92,24 @@ describe('Gallery counter component', () => {
     expect(counterComponent.slotJustify()).toBe('start');
   });
 
+  it.each([
+    { position: 'start', docked: false, placement: 'end', align: 'end', justify: 'start' },
+    { position: 'end', docked: false, placement: 'start', align: 'start', justify: 'end' },
+    { position: 'start', docked: true, placement: 'center', align: 'center', justify: 'center' },
+    { position: 'end', docked: true, placement: 'end', align: 'end', justify: 'center' }
+  ] as const)(
+    'should align a counter at $position when docked=$docked',
+    ({ position, docked, placement, align, justify }) => {
+      component.position.set(position);
+      component.docked.set(docked);
+      component.placement.set(placement);
+      fixture.detectChanges();
+
+      expect(counterComponent.slotAlign()).toBe(align);
+      expect(counterComponent.slotJustify()).toBe(justify);
+    }
+  );
+
   it('should calculate counter based on current index and total number of items', async () => {
     await vi.waitUntil(() => component.gallery().hasVisibleItems());
     expect(counterComponentElement.nativeElement).toHaveTextContent('1 / 3');
