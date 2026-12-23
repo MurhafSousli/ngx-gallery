@@ -1,7 +1,6 @@
 import { Component, inject, Signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { NgProgressHttp } from 'ngx-progressbar/http';
-import { MenuComponent } from './shared/menu/menu.component';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { NgProgressRouter } from 'ngx-progressbar/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -13,6 +12,7 @@ import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faExternalLinkAlt } from '@fortawesome/free-solid-svg-icons';
 import { faGithub, faTwitter } from '@fortawesome/free-brands-svg-icons';
 import { filter, tap } from 'rxjs';
+import { MenuComponent } from './shared/menu/menu.component';
 
 @Component({
   selector: 'app-root',
@@ -50,7 +50,7 @@ export class App {
     /** When router changes */
     this.router.events
       .pipe(
-        filter(event => event instanceof NavigationEnd),
+        filter((event) => event instanceof NavigationEnd),
         tap(() => this.sideNav().close())
       )
       .subscribe();

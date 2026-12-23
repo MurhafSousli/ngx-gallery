@@ -6,6 +6,7 @@ const angular = require('angular-eslint');
 const globals = require('globals');
 const eslintConfigPrettier = require('eslint-config-prettier/flat');
 const unusedImports = require('eslint-plugin-unused-imports');
+const importX = require('eslint-plugin-import-x');
 
 module.exports = defineConfig([
   globalIgnores([
@@ -19,8 +20,18 @@ module.exports = defineConfig([
   { files: ['**/*.{js,mjs,cjs}'], extends: [eslint.configs.recommended], languageOptions: { globals: globals.node } },
   {
     files: ['**/*.{js,mjs,cjs,ts}'],
-    plugins: { 'unused-imports': unusedImports },
-    rules: { 'unused-imports/no-unused-imports': 'error' }
+    plugins: { 'unused-imports': unusedImports, 'import-x': importX },
+    rules: {
+      'unused-imports/no-unused-imports': 'error',
+      'import-x/order': [
+        'error',
+        {
+          groups: [['builtin', 'external', 'internal', 'unknown'], ['parent', 'sibling', 'index'], 'object', 'type'],
+          pathGroups: [{ pattern: '#**', group: 'sibling' }],
+          pathGroupsExcludedImportTypes: ['builtin']
+        }
+      ]
+    }
   },
   {
     files: ['**/*.ts'],

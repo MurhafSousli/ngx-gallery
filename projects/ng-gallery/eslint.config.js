@@ -1,9 +1,9 @@
 // @ts-check
 const { defineConfig } = require('eslint/config');
-const rootConfig = require('../../eslint.config.js');
 const eslintConfigPrettier = require('eslint-config-prettier/flat');
 
 const storybook = require('eslint-plugin-storybook');
+const rootConfig = require('../../eslint.config.js');
 
 module.exports = defineConfig([
   ...rootConfig,

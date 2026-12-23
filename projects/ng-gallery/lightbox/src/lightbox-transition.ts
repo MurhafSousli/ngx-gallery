@@ -1,7 +1,7 @@
 import { Service, inject, ComponentRef } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import type { LightboxDialog } from './lightbox-dialog';
 import { canTransition, morphTransition } from 'ng-gallery';
+import type { LightboxDialog } from './lightbox-dialog';
 
 @Service()
 export class LightboxTransition {
