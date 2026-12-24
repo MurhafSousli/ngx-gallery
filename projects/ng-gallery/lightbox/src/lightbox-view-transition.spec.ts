@@ -7,7 +7,10 @@ import { img1, img2, img3 } from '../../src/lib/tests/test-images';
   imports: [LightboxModule],
   template: `
     <ng-template lightbox #lightbox="lightbox" [disableAnimation]="disableAnimation()">
-      <gallery [items]="items"><img *galleryItemDef="let item" galleryImage [src]="item.src" /></gallery>
+      <gallery [items]="items">
+        <img *galleryItemDef="let item" galleryImage [src]="item.src" />
+        <gallery-nav />
+      </gallery>
     </ng-template>
 
     <gallery-grid [items]="items" [lightbox]="lightbox" [viewTransition]="viewTransition()">
@@ -78,7 +81,12 @@ describe('Lightbox view transition', () => {
     startViewTransition.mockImplementationOnce((update: () => Promise<void>) => {
       const finished: Promise<void> = Promise.resolve()
         .then(update)
-        .then(() => component.lightbox().lightboxRef.instance.dialogElement.querySelector<HTMLButtonElement>('.g-close-button')?.focus());
+        .then(() =>
+          component
+            .lightbox()
+            .lightboxRef.instance.dialogElement.querySelector<HTMLButtonElement>('.g-close-button')
+            ?.focus()
+        );
       return { finished, ready: finished, updateCallbackDone: finished, skipTransition: () => undefined };
     });
 
@@ -150,6 +158,38 @@ describe('Lightbox view transition', () => {
     dialog.querySelector<HTMLButtonElement>('.g-close-button').click();
     await vi.waitFor(() => expect(startViewTransition).toHaveBeenCalledTimes(2));
     expect(openAtCapture).toBe(true);
+    await vi.waitFor(() => expect(dialog.isConnected).toBe(false));
+  });
+
+  it('should morph the active item back to its thumbnail after navigating', async () => {
+    thumb().click();
+    const dialog = component.lightbox().lightboxRef.instance.dialogElement;
+    await vi.waitFor(() => expect(dialog).not.toHaveAttribute('animationDisabled'));
+
+    dialog.querySelector<HTMLButtonElement>('[galleryNavButton="next"]').click();
+    await vi.waitFor(() => expect(dialog.querySelector('.g-active-item')).toHaveAttribute('galleryIndex', '2'));
+
+    let sourceElement: HTMLElement | undefined;
+    let targetElement: HTMLElement | undefined;
+    startViewTransition.mockImplementationOnce((update: () => Promise<void>) => {
+      sourceElement = Array.from(document.querySelectorAll<HTMLElement>('*')).find(
+        element => element.style.getPropertyValue('view-transition-name') === 'g-hero'
+      );
+      const finished = Promise.resolve()
+        .then(update)
+        .then(() => {
+          targetElement = Array.from(document.querySelectorAll<HTMLElement>('*')).find(
+            element => element.style.getPropertyValue('view-transition-name') === 'g-hero'
+          );
+        });
+      return { finished, ready: finished, updateCallbackDone: finished, skipTransition: () => undefined };
+    });
+
+    dialog.querySelector<HTMLButtonElement>('.g-close-button').click();
+    await vi.waitFor(() => expect(startViewTransition).toHaveBeenCalledTimes(2));
+
+    expect(sourceElement).toBe(dialog.querySelector('.g-active-item img'));
+    expect(targetElement).toBe(fixture.nativeElement.querySelector('[data-index="2"] img'));
     await vi.waitFor(() => expect(dialog.isConnected).toBe(false));
   });
 

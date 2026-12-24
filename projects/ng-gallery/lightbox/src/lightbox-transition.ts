@@ -34,7 +34,9 @@ export class LightboxTransition {
     if (ref.hostView.destroyed) return;
 
     const active: HTMLElement | null = this.slide(ref);
-    if (!thumb.isConnected || !canTransition(this.document) || active?.getAttribute('galleryIndex') !== `${index}`) {
+    const activeIndex: string | null = active?.getAttribute('galleryIndex') ?? null;
+    const target: HTMLElement | null = activeIndex === `${index}` ? thumb : this.thumbnail(thumb, activeIndex);
+    if (!thumb.isConnected || !target?.isConnected || !canTransition(this.document) || !active) {
       return destroyAfterAnimation();
     }
     await morphTransition(
@@ -43,10 +45,20 @@ export class LightboxTransition {
       async () => {
         if (ref.instance.dialogElement.open) ref.instance.dialogElement.close();
         destroyDialog();
-        return thumb;
+        return target;
       },
       { layers: () => this.layers(ref) }
     );
+  }
+
+  private thumbnail(origin: HTMLElement, index: string | null): HTMLElement | null {
+    if (index == null) return null;
+    const grid: HTMLElement | null = origin.closest('gallery-grid');
+    const cell: HTMLElement | null =
+      Array.from(grid?.querySelectorAll<HTMLElement>('.g-grid-item') ?? []).find(
+        item => item.dataset['index'] === index
+      ) ?? null;
+    return cell?.querySelector<HTMLElement>('img') ?? cell;
   }
 
   private async reveal(
