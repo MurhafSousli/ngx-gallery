@@ -28,7 +28,7 @@ import {
 } from './lightbox.model';
 import { LightboxDialog } from './lightbox-dialog';
 import { LightboxTransition } from './lightbox-transition';
-import { takeDialogCloseReason } from './lightbox-closedby.token';
+import { requestDialogClose, takeDialogCloseReason } from './lightbox-closedby.token';
 
 @Directive({
   selector: 'ng-template[lightbox]',
@@ -111,15 +111,15 @@ export class Lightbox implements OnDestroy {
    * @param i Index of the item to show.
    * @param origin The thumbnail the lightbox opens from, used by `viewTransition`.
    */
-  showModal(i: number = 0, origin?: HTMLElement): void {
+  open(i: number = 0, origin?: HTMLElement): void {
     if (this.closing || this.lightboxRef) {
-      if (!this.lightboxRef?.instance.dialogElement.open) this.reopen = () => this.showModal(i, origin);
+      if (!this.lightboxRef?.instance.dialogElement.open) this.reopen = () => this.open(i, origin);
       return;
     }
     const thumb: HTMLElement | null =
       origin && canTransition(this.document) ? (origin.querySelector('img') ?? origin) : null;
 
-    const ref: ComponentRef<LightboxDialog> = this.open(i, thumb);
+    const ref: ComponentRef<LightboxDialog> = this.createDialog(i, thumb);
     if (thumb) {
       let closingEvent: LightboxCloseEvent | null = null;
       this.transition.open(ref, i, thumb, () => this.destroy(ref), {
@@ -134,6 +134,12 @@ export class Lightbox implements OnDestroy {
     } else {
       void this.emitOpenedAfterAnimations(ref, i);
     }
+  }
+
+  /** Closes the lightbox with the `programmatic` close reason. */
+  close(): void {
+    const dialog: HTMLDialogElement | undefined = this.lightboxRef?.instance.dialogElement;
+    if (dialog?.open && !this.closing) requestDialogClose(dialog, 'programmatic');
   }
 
   private async emitOpenedAfterAnimations(ref: ComponentRef<LightboxDialog>, index: number): Promise<void> {
@@ -161,7 +167,7 @@ export class Lightbox implements OnDestroy {
     ref.changeDetectorRef.detectChanges();
   }
 
-  private open(i: number, thumb: HTMLElement | null): ComponentRef<LightboxDialog> {
+  private createDialog(i: number, thumb: HTMLElement | null): ComponentRef<LightboxDialog> {
     this.initialIndex.set(i);
 
     // Create the lightbox component
@@ -207,13 +213,12 @@ export class Lightbox implements OnDestroy {
     dialogElement.addEventListener('cancel', event => {
       const reason: LightboxCloseReason = takeDialogCloseReason(dialogElement) ?? 'escape';
       ref.instance.closeReason = reason;
-      if (
-        !event.cancelable ||
-        event.defaultPrevented ||
-        ref.instance.phase() === 'opening' ||
-        ref.instance.phase() === 'preparing'
-      )
+      if (!event.cancelable || event.defaultPrevented || ref.instance.phase() === 'opening') return;
+      if (ref.instance.phase() === 'preparing') {
+        event.preventDefault();
+        void close(reason);
         return;
+      }
       if (!thumb && CSS.supports('overlay: auto')) {
         void close(reason);
         return;

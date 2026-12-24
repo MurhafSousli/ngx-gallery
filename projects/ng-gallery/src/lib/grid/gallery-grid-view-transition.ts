@@ -54,7 +54,7 @@ export class GalleryGridViewTransition implements OnDestroy {
       if (!this.viewTransition()) return false;
       const lightbox = this.grid.lightbox();
       if (lightbox) {
-        lightbox.showModal(index, cell);
+        lightbox.open(index, cell);
         return true;
       }
       if (index === this.grid.active()) return false;

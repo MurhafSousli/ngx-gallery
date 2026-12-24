@@ -43,7 +43,7 @@ export const StylingExample = meta.story({
         </gallery>
       </ng-template>
 
-      <button (click)="lightbox.showModal()">Open Lightbox</button>
+      <button (click)="lightbox.open()">Open Lightbox</button>
     `
   })
 });

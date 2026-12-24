@@ -70,7 +70,7 @@ describe('LightboxDialog', () => {
   });
 
   function showDialog(lb: Lightbox = lightbox) {
-    lb.showModal();
+    lb.open();
     lightboxDialog = lb.lightboxRef.instance;
     dialogEl = lightboxDialog.dialogElement;
     fixture.detectChanges();

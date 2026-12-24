@@ -5,7 +5,7 @@ import * as LightboxStories from './Lightbox.stories';
 
 # Lightbox
 
-Define a template with the `lightbox` directive, then call `showModal` with the index of the item to display.
+Define a template with the `lightbox` directive, then call `open` with the index of the item to display. Call `close` to dismiss it programmatically.
 
 ```html
 <ng-template lightbox #lightbox="lightbox">
@@ -14,7 +14,7 @@ Define a template with the `lightbox` directive, then call `showModal` with the 
   </gallery>
 </ng-template>
 
-<button (click)="lightbox.showModal(initialIndex)">Open lightbox</button>
+<button (click)="lightbox.open(initialIndex)">Open lightbox</button>
 ```
 
 <Canvas of={LightboxStories.LightboxExample} />

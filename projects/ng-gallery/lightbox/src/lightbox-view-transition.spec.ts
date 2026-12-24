@@ -52,10 +52,10 @@ describe('Lightbox view transition', () => {
   const thumbCell = (): HTMLElement => thumb().closest('.g-grid-item');
 
   it('should pass the clicked element as the origin when enabled', async () => {
-    const showModal = vi.spyOn(component.lightbox(), 'showModal');
+    const open = vi.spyOn(component.lightbox(), 'open');
     thumb().click();
 
-    expect(showModal).toHaveBeenCalledExactlyOnceWith(1, thumbCell());
+    expect(open).toHaveBeenCalledExactlyOnceWith(1, thumbCell());
     await vi.waitFor(() => expect(startViewTransition).toHaveBeenCalledOnce());
   });
 
@@ -282,7 +282,7 @@ describe('Lightbox view transition', () => {
     });
 
     first.close();
-    lightbox.showModal(2, thumb());
+    lightbox.open(2, thumb());
     try {
       await vi.waitFor(() => expect(first.isConnected).toBe(false));
       expect(document.querySelector('dialog[lightbox]')).toBeNull();
@@ -298,16 +298,16 @@ describe('Lightbox view transition', () => {
     component.viewTransition.set(false);
     fixture.detectChanges();
 
-    const showModal = vi.spyOn(component.lightbox(), 'showModal');
+    const open = vi.spyOn(component.lightbox(), 'open');
     thumb().click();
 
-    expect(showModal).toHaveBeenCalledExactlyOnceWith(1);
+    expect(open).toHaveBeenCalledExactlyOnceWith(1);
     expect(startViewTransition).not.toHaveBeenCalled();
     expect(component.lightbox().lightboxRef.instance.dialogElement).not.toHaveAttribute('animationDisabled');
   });
 
   it('should open without a transition when there is no origin element', () => {
-    component.lightbox().showModal(2);
+    component.lightbox().open(2);
 
     expect(startViewTransition).not.toHaveBeenCalled();
     expect(component.lightbox().lightboxRef.instance.dialogElement.open).toBe(true);

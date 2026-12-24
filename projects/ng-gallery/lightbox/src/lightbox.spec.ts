@@ -39,8 +39,8 @@ describe('Lightbox component', () => {
     expect(lightbox.lightboxRef).toBeUndefined();
   });
 
-  it('should open lightbox.showModal() should open gallery with initial index 0', async () => {
-    lightbox.showModal();
+  it('should open the gallery with initial index 0', async () => {
+    lightbox.open();
     expect(lightbox.lightboxRef.instance).toBeDefined();
     expect(lightbox.initialIndex()).toBe(0);
     expect(document.activeElement).toBe(lightbox.lightboxRef.instance.dialogElement.querySelector('g-slider'));
@@ -54,7 +54,7 @@ describe('Lightbox component', () => {
 
   it('should open the gallery in lightbox on the target initial index', async () => {
     // Open the lightbox at index 2
-    lightbox.showModal(2);
+    lightbox.open(2);
     expect(lightbox.initialIndex()).toBe(2);
     fixture.detectChanges();
 
@@ -80,7 +80,7 @@ describe('Lightbox component', () => {
     lightbox.beforeClosed.subscribe(beforeClosed);
     lightbox.closed.subscribe(closed);
 
-    lightbox.showModal(1);
+    lightbox.open(1);
     expect(beforeOpened).toHaveBeenCalledWith({ index: 1 });
     await vi.waitFor(() => expect(opened).toHaveBeenCalledWith({ index: 1 }));
 
@@ -97,7 +97,7 @@ describe('Lightbox component', () => {
     const closed = vi.fn();
     lightbox.closed.subscribe(closed);
 
-    lightbox.showModal();
+    lightbox.open();
     const dialog = lightbox.lightboxRef.instance.dialogElement;
     dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
 
@@ -110,12 +110,27 @@ describe('Lightbox component', () => {
     const closed = vi.fn();
     lightbox.closed.subscribe(closed);
 
-    lightbox.showModal();
+    lightbox.open();
     const dialog = lightbox.lightboxRef.instance.dialogElement;
     dialog.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     await vi.waitFor(() => expect(closed).toHaveBeenCalledWith({ index: 0, reason: 'backdrop' }));
+  });
+
+  it('should close programmatically and emit the close lifecycle', async () => {
+    component.disableAnimation.set(true);
+    fixture.detectChanges();
+    const beforeClosed = vi.fn();
+    const closed = vi.fn();
+    lightbox.beforeClosed.subscribe(beforeClosed);
+    lightbox.closed.subscribe(closed);
+
+    lightbox.open(1);
+    lightbox.close();
+
+    expect(beforeClosed).toHaveBeenCalledWith({ index: 1, reason: 'programmatic' });
+    await vi.waitFor(() => expect(closed).toHaveBeenCalledWith({ index: 1, reason: 'programmatic' }));
   });
 
   it('should destroy lightbox immediately when animations are disabled', async () => {
@@ -124,7 +139,7 @@ describe('Lightbox component', () => {
     const closed = vi.fn();
     lightbox.closed.subscribe(closed);
 
-    lightbox.showModal();
+    lightbox.open();
     const dialogEl: HTMLDialogElement = lightbox.lightboxRef.instance.dialogElement;
     const destroySpy = vi.spyOn(lightbox.lightboxRef, 'destroy');
 
@@ -142,7 +157,7 @@ describe('Lightbox component', () => {
     component.disableAnimation.set(false);
     fixture.detectChanges();
 
-    lightbox.showModal();
+    lightbox.open();
     const dialogEl: HTMLDialogElement = lightbox.lightboxRef.instance.dialogElement;
     const destroySpy = vi.spyOn(lightbox.lightboxRef, 'destroy');
 
@@ -173,7 +188,7 @@ describe('Lightbox component', () => {
     component.disableAnimation.set(false);
     fixture.detectChanges();
 
-    lightbox.showModal();
+    lightbox.open();
     const dialogEl: HTMLDialogElement = lightbox.lightboxRef.instance.dialogElement;
     const destroySpy = vi.spyOn(lightbox.lightboxRef, 'destroy');
 
@@ -196,7 +211,7 @@ describe('Lightbox component', () => {
     component.disableAnimation.set(true);
     fixture.detectChanges();
 
-    lightbox.showModal();
+    lightbox.open();
     const dialogEl: HTMLDialogElement = lightbox.lightboxRef.instance.dialogElement;
 
     // Verify it's actually in the body

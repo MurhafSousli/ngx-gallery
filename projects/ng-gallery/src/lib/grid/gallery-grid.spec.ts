@@ -73,7 +73,7 @@ class InGalleryComponent {
 class InGalleryWithLightboxComponent {
   items: GalleryGridItem[] = ITEMS;
   clicked: number[] = [];
-  lightbox = { showModal: vi.fn() };
+  lightbox = { open: vi.fn() };
   viewTransition: WritableSignal<boolean> = signal(false);
   gallery = viewChild(Gallery);
 }
@@ -257,7 +257,7 @@ describe('GalleryGrid', () => {
       const goTo = vi.spyOn(component.gallery(), 'goTo');
       cells(gridEl)[2].querySelector('button').click();
 
-      expect(component.lightbox.showModal).toHaveBeenCalledExactlyOnceWith(2);
+      expect(component.lightbox.open).toHaveBeenCalledExactlyOnceWith(2);
       expect(goTo).not.toHaveBeenCalled();
       expect(component.clicked).toEqual([2]);
     });
@@ -271,7 +271,7 @@ describe('GalleryGrid', () => {
 
       cell.querySelector('button').click();
 
-      expect(component.lightbox.showModal).toHaveBeenCalledExactlyOnceWith(2, cell);
+      expect(component.lightbox.open).toHaveBeenCalledExactlyOnceWith(2, cell);
       expect(goTo).not.toHaveBeenCalled();
     });
   });

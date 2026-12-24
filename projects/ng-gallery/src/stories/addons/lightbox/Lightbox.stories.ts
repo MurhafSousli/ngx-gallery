@@ -9,9 +9,14 @@ const meta = preview.meta({
   component: Lightbox,
   decorators: [moduleMetadata({ imports: [LightboxModule] })],
   argTypes: {
-    showModal: {
+    open: {
       description: 'Opens the lightbox at an index. Pass the originating thumbnail to enable its view transition.',
       table: { category: 'Methods', type: { summary: '(index?: number, origin?: HTMLElement) => void' } },
+      control: false
+    },
+    close: {
+      description: 'Closes the lightbox with the programmatic close reason.',
+      table: { category: 'Methods', type: { summary: '() => void' } },
       control: false
     },
     beforeOpened: {
@@ -52,7 +57,7 @@ export const LightboxExample = meta.story({
         </gallery>
       </ng-template>
 
-      <button (click)="lightbox.showModal()">Open Lightbox</button>
+      <button (click)="lightbox.open()">Open Lightbox</button>
     `
   }),
   decorators: [

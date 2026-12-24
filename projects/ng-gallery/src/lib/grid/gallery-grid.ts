@@ -46,7 +46,7 @@ export interface GalleryGridItemContext {
 
 /** Opens a lightbox for a grid item, optionally morphing from its thumbnail. */
 export interface GalleryGridLightbox {
-  showModal(index?: number, origin?: HTMLElement): void;
+  open(index?: number, origin?: HTMLElement): void;
 }
 
 /** Defines the template of a thumbnail. */
@@ -230,7 +230,7 @@ export class GalleryGrid {
     if (cell && this.transitionHandler?.(index, cell)) return;
     const lightbox: GalleryGridLightbox | undefined = this.lightbox();
     if (lightbox) {
-      lightbox.showModal(index);
+      lightbox.open(index);
     } else if (this.gallery) {
       void this.gallery.goTo({ index });
     }

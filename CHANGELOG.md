@@ -2,6 +2,7 @@
 
 ## 13.0.0-next.4
 
+- feat(lightbox): Add `open()` and `close()` methods and lifecycle outputs.
 - feat(gallery): Add a virtual scroll directive.
 - feat(gallery): Add an infinite scroll directive.
 - feat(gallery): Add native scroll engine as default and refactor the existing animtion scroll engine.
@@ -13,6 +14,7 @@
 
 ### Breaking Changes
 
+- breaking(lightbox): Rename `showModal()` to `open()` and add `close()` for programmatic dismissal. Replace `lightbox.showModal(index, origin)` with `lightbox.open(index, origin)`; use `lightbox.close()` to dismiss.
 - breaking(gallery-counter): Replace `align="top|bottom"` with `position`, `placement`, and `docked` inputs.
 
 ## 13.0.0-next.3
