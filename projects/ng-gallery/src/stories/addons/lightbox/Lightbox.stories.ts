@@ -7,7 +7,35 @@ import { getHDImages } from '#.storybook/mocks/images.service';
 const meta = preview.meta({
   title: 'Addons/Lightbox',
   component: Lightbox,
-  decorators: [moduleMetadata({ imports: [LightboxModule] })]
+  decorators: [moduleMetadata({ imports: [LightboxModule] })],
+  argTypes: {
+    showModal: {
+      description: 'Opens the lightbox at an index. Pass the originating thumbnail to enable its view transition.',
+      table: { category: 'Methods', type: { summary: '(index?: number, origin?: HTMLElement) => void' } },
+      control: false
+    },
+    beforeOpened: {
+      description: 'Emits the requested index immediately before the opening transition starts.',
+      table: { category: 'Outputs', type: { summary: 'LightboxOpenEvent' } },
+      control: false
+    },
+    opened: {
+      description: 'Emits the requested index after the opening transition completes.',
+      table: { category: 'Outputs', type: { summary: 'LightboxOpenEvent' } },
+      control: false
+    },
+    beforeClosed: {
+      description:
+        'Emits the final index and close reason when closing is accepted. Reasons: escape, backdrop, close-button, or programmatic.',
+      table: { category: 'Outputs', type: { summary: 'LightboxCloseEvent' } },
+      control: false
+    },
+    closed: {
+      description: 'Emits the final index and close reason after the closing transition and dialog teardown complete.',
+      table: { category: 'Outputs', type: { summary: 'LightboxCloseEvent' } },
+      control: false
+    }
+  }
 });
 
 export const LightboxExample = meta.story({
@@ -87,3 +115,5 @@ export const CloseOnEmptyArea = LightboxExample.extend({
     await waitFor(() => expect(dialog.open).toBe(false));
   }
 });
+
+export const APIReference = meta.story({ tags: ['!dev', 'hidden'], render: () => ({ template: '' }) });

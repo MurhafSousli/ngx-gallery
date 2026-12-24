@@ -69,12 +69,19 @@ describe('Lightbox view transition', () => {
   });
 
   it('should open the dialog and restore its animation once the morph is done', async () => {
+    const beforeOpened = vi.fn();
+    const opened = vi.fn();
+    component.lightbox().beforeOpened.subscribe(beforeOpened);
+    component.lightbox().opened.subscribe(opened);
+
     thumb().click();
+    expect(beforeOpened).toHaveBeenCalledWith({ index: 1 });
     await vi.waitFor(() => expect(component.lightbox().lightboxRef).toBeDefined());
 
     const dialog: HTMLDialogElement = component.lightbox().lightboxRef.instance.dialogElement;
     expect(dialog.open).toBe(true);
     await vi.waitFor(() => expect(dialog).not.toHaveAttribute('animationDisabled'));
+    await vi.waitFor(() => expect(opened).toHaveBeenCalledWith({ index: 1 }));
   });
 
   it('should restore slider focus after the opening morph', async () => {
@@ -208,8 +215,18 @@ describe('Lightbox view transition', () => {
     } as unknown as Animation;
     vi.spyOn(document, 'getAnimations').mockReturnValue([animation]);
 
-    thumb().click();
     const lightbox = component.lightbox();
+    const beforeOpened = vi.fn();
+    const opened = vi.fn();
+    const beforeClosed = vi.fn();
+    const closed = vi.fn();
+    lightbox.beforeOpened.subscribe(beforeOpened);
+    lightbox.opened.subscribe(opened);
+    lightbox.beforeClosed.subscribe(beforeClosed);
+    lightbox.closed.subscribe(closed);
+
+    thumb().click();
+    expect(beforeOpened).toHaveBeenCalledWith({ index: 1 });
     const dialog = lightbox.lightboxRef.instance.dialogElement;
     await vi.waitFor(() => expect(lightbox.lightboxRef.instance.phase()).toBe('opening'));
 
@@ -221,6 +238,9 @@ describe('Lightbox view transition', () => {
     await vi.waitFor(() => expect(animation.reverse).toHaveBeenCalledOnce());
     finishTransition();
     await vi.waitFor(() => expect(dialog.isConnected).toBe(false));
+    expect(opened).not.toHaveBeenCalled();
+    expect(beforeClosed).toHaveBeenCalledWith({ index: 1, reason: 'close-button' });
+    expect(closed).toHaveBeenCalledWith({ index: 1, reason: 'close-button' });
   });
 
   it('should reverse the fallback animation if the browser skips the opening transition', async () => {

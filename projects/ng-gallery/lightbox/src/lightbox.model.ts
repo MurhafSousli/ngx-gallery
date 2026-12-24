@@ -8,6 +8,16 @@ export const LIGHTBOX_OPTIONS: InjectionToken<LightboxOptions> = new InjectionTo
 
 export type DialogClosePolicy = 'any' | 'closerequest' | 'none';
 
+export type LightboxCloseReason = 'escape' | 'backdrop' | 'close-button' | 'programmatic';
+
+export interface LightboxOpenEvent {
+  index: number;
+}
+
+export interface LightboxCloseEvent extends LightboxOpenEvent {
+  reason: LightboxCloseReason;
+}
+
 export interface LightboxRef {
   hasCustomCloseButton: boolean;
   dialogElement: HTMLDialogElement;

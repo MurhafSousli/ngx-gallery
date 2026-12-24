@@ -48,7 +48,7 @@ describe('requestDialogClose', () => {
     const cancelSpy = vi.fn((event: Event) => event.preventDefault());
     dialog.addEventListener('cancel', cancelSpy);
 
-    requestDialogClose(dialog);
+    requestDialogClose(dialog, 'programmatic');
 
     expect(cancelSpy).toHaveBeenCalledOnce();
     expect(closeSpy).not.toHaveBeenCalled();

@@ -12,13 +12,23 @@ import {
   WritableSignal,
   ApplicationRef,
   EnvironmentInjector,
-  InputSignalWithTransform
+  InputSignalWithTransform,
+  output,
+  OutputEmitterRef
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { GALLERY_A11Y_OPTIONS, GALLERY_INITIAL_INDEX, GalleryA11yOptions, canTransition } from 'ng-gallery';
-import { LIGHTBOX_OPTIONS, LightboxOptions, DialogClosePolicy } from './lightbox.model';
+import {
+  LIGHTBOX_OPTIONS,
+  LightboxOptions,
+  DialogClosePolicy,
+  LightboxCloseEvent,
+  LightboxCloseReason,
+  LightboxOpenEvent
+} from './lightbox.model';
 import { LightboxDialog } from './lightbox-dialog';
 import { LightboxTransition } from './lightbox-transition';
+import { takeDialogCloseReason } from './lightbox-closedby.token';
 
 @Directive({
   selector: 'ng-template[lightbox]',
@@ -45,8 +55,20 @@ export class Lightbox implements OnDestroy {
   private readonly environmentInjector: EnvironmentInjector = inject(EnvironmentInjector);
   private readonly transition: LightboxTransition = inject(LightboxTransition);
 
-  /** Initial index of the gallery. */
+  /** @internal Initial index used to initialize the gallery. */
   readonly initialIndex: WritableSignal<number> = signal<number>(0);
+
+  /** Emits immediately before the lightbox starts opening. */
+  readonly beforeOpened: OutputEmitterRef<LightboxOpenEvent> = output<LightboxOpenEvent>();
+
+  /** Emits after the lightbox opening transition completes. */
+  readonly opened: OutputEmitterRef<LightboxOpenEvent> = output<LightboxOpenEvent>();
+
+  /** Emits immediately before the lightbox starts closing. */
+  readonly beforeClosed: OutputEmitterRef<LightboxCloseEvent> = output<LightboxCloseEvent>();
+
+  /** Emits after the lightbox closing transition and teardown complete. */
+  readonly closed: OutputEmitterRef<LightboxCloseEvent> = output<LightboxCloseEvent>();
 
   /** Determines if the dialog closes via backdrop click, escape key, or only via close button. */
   readonly closedBy: InputSignal<DialogClosePolicy> = input<DialogClosePolicy>(this.defaultOptions.closedBy);
@@ -78,6 +100,7 @@ export class Lightbox implements OnDestroy {
     { transform: booleanAttribute }
   );
 
+  /** @internal */
   lightboxRef: ComponentRef<LightboxDialog>;
 
   private closing = false;
@@ -98,8 +121,25 @@ export class Lightbox implements OnDestroy {
 
     const ref: ComponentRef<LightboxDialog> = this.open(i, thumb);
     if (thumb) {
-      this.transition.open(ref, i, thumb, () => this.destroy(ref));
+      let closingEvent: LightboxCloseEvent | null = null;
+      this.transition.open(ref, i, thumb, () => this.destroy(ref), {
+        opened: () => this.opened.emit({ index: i }),
+        beforeClosed: (reason: LightboxCloseReason) => {
+          closingEvent = this.beginClose(ref, i, reason);
+        },
+        closed: () => {
+          if (closingEvent) this.endClose(closingEvent);
+        }
+      });
+    } else {
+      void this.emitOpenedAfterAnimations(ref, i);
     }
+  }
+
+  private async emitOpenedAfterAnimations(ref: ComponentRef<LightboxDialog>, index: number): Promise<void> {
+    const dialog = ref.instance.dialogElement;
+    await Promise.allSettled(dialog.getAnimations({ subtree: false }).map(animation => animation.finished));
+    if (dialog.open && !ref.hostView.destroyed) this.opened.emit({ index });
   }
 
   /** Waits for the closing animation of the dialog, if any */
@@ -141,12 +181,13 @@ export class Lightbox implements OnDestroy {
     this.appRef.attachView(ref.hostView);
     this.document.body.appendChild(ref.location.nativeElement);
     this.render(ref);
+    this.beforeOpened.emit({ index: i });
     dialogElement.showModal();
     dialogElement.querySelector<HTMLElement>('g-slider')?.focus();
 
-    const close = async (): Promise<void> => {
-      if (this.closing || ref.hostView.destroyed) return;
-      this.closing = true;
+    const close = async (reason: LightboxCloseReason): Promise<void> => {
+      const closingEvent: LightboxCloseEvent | null = this.beginClose(ref, i, reason);
+      if (!closingEvent) return;
       try {
         if (!thumb || ref.instance.phase() === 'preparing') {
           await this.destroyAfterAnimation(ref);
@@ -160,13 +201,12 @@ export class Lightbox implements OnDestroy {
           );
         }
       } finally {
-        this.closing = false;
-        const reopen = this.reopen;
-        this.reopen = undefined;
-        reopen?.();
+        this.endClose(closingEvent);
       }
     };
     dialogElement.addEventListener('cancel', event => {
+      const reason: LightboxCloseReason = takeDialogCloseReason(dialogElement) ?? 'escape';
+      ref.instance.closeReason = reason;
       if (
         !event.cancelable ||
         event.defaultPrevented ||
@@ -174,12 +214,39 @@ export class Lightbox implements OnDestroy {
         ref.instance.phase() === 'preparing'
       )
         return;
-      if (!thumb && CSS.supports('overlay: auto')) return;
+      if (!thumb && CSS.supports('overlay: auto')) {
+        void close(reason);
+        return;
+      }
       event.preventDefault();
-      void close();
+      void close(reason);
     });
-    dialogElement.addEventListener('close', close, { once: true });
+    dialogElement.addEventListener('close', () => void close(ref.instance.closeReason ?? 'programmatic'), {
+      once: true
+    });
     return ref;
+  }
+
+  private beginClose(
+    ref: ComponentRef<LightboxDialog>,
+    initialIndex: number,
+    reason: LightboxCloseReason
+  ): LightboxCloseEvent | null {
+    if (this.closing || ref.hostView.destroyed) return null;
+    this.closing = true;
+    const active: HTMLElement | null = ref.instance.dialogElement.querySelector('.g-active-item');
+    const index: number = Number(active?.getAttribute('galleryIndex'));
+    const event: LightboxCloseEvent = { index: Number.isInteger(index) ? index : initialIndex, reason };
+    this.beforeClosed.emit(event);
+    return event;
+  }
+
+  private endClose(event: LightboxCloseEvent): void {
+    this.closed.emit(event);
+    this.closing = false;
+    const reopen = this.reopen;
+    this.reopen = undefined;
+    reopen?.();
   }
 
   /** Destroys the given dialog, a newer one that opened meanwhile stays */
@@ -190,6 +257,7 @@ export class Lightbox implements OnDestroy {
     if (this.lightboxRef === ref) this.lightboxRef = null;
   }
 
+  /** @internal */
   ngOnDestroy(): void {
     this.reopen = undefined;
     this.destroy();

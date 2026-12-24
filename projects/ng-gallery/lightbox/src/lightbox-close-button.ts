@@ -27,6 +27,6 @@ export class LightboxCloseButton {
   }
 
   protected close(): void {
-    requestDialogClose(this.dialog.dialogElement);
+    requestDialogClose(this.dialog.dialogElement, 'close-button');
   }
 }

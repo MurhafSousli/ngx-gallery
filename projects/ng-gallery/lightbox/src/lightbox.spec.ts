@@ -64,9 +64,65 @@ describe('Lightbox component', () => {
     });
   });
 
+  it('should emit lifecycle outputs with the close button reason', async () => {
+    component.disableAnimation.set(true);
+    fixture.detectChanges();
+    const order: string[] = [];
+    const beforeOpened = vi.fn(() => order.push('beforeOpened'));
+    const opened = vi.fn(() => order.push('opened'));
+    const beforeClosed = vi.fn(() => {
+      order.push('beforeClosed');
+      expect(lightbox.lightboxRef.instance.dialogElement.open).toBe(true);
+    });
+    const closed = vi.fn(() => order.push('closed'));
+    lightbox.beforeOpened.subscribe(beforeOpened);
+    lightbox.opened.subscribe(opened);
+    lightbox.beforeClosed.subscribe(beforeClosed);
+    lightbox.closed.subscribe(closed);
+
+    lightbox.showModal(1);
+    expect(beforeOpened).toHaveBeenCalledWith({ index: 1 });
+    await vi.waitFor(() => expect(opened).toHaveBeenCalledWith({ index: 1 }));
+
+    lightbox.lightboxRef.instance.dialogElement.querySelector<HTMLButtonElement>('.g-close-button').click();
+    await vi.waitFor(() => expect(closed).toHaveBeenCalledWith({ index: 1, reason: 'close-button' }));
+
+    expect(beforeClosed).toHaveBeenCalledWith({ index: 1, reason: 'close-button' });
+    expect(order).toEqual(['beforeOpened', 'opened', 'beforeClosed', 'closed']);
+  });
+
+  it('should report Escape as the close reason', async () => {
+    component.disableAnimation.set(true);
+    fixture.detectChanges();
+    const closed = vi.fn();
+    lightbox.closed.subscribe(closed);
+
+    lightbox.showModal();
+    const dialog = lightbox.lightboxRef.instance.dialogElement;
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+
+    await vi.waitFor(() => expect(closed).toHaveBeenCalledWith({ index: 0, reason: 'escape' }));
+  });
+
+  it('should report backdrop clicks as the close reason', async () => {
+    component.disableAnimation.set(true);
+    fixture.detectChanges();
+    const closed = vi.fn();
+    lightbox.closed.subscribe(closed);
+
+    lightbox.showModal();
+    const dialog = lightbox.lightboxRef.instance.dialogElement;
+    dialog.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    await vi.waitFor(() => expect(closed).toHaveBeenCalledWith({ index: 0, reason: 'backdrop' }));
+  });
+
   it('should destroy lightbox immediately when animations are disabled', async () => {
     component.disableAnimation.set(true);
     fixture.detectChanges();
+    const closed = vi.fn();
+    lightbox.closed.subscribe(closed);
 
     lightbox.showModal();
     const dialogEl: HTMLDialogElement = lightbox.lightboxRef.instance.dialogElement;
@@ -78,6 +134,7 @@ describe('Lightbox component', () => {
     await vi.waitFor(() => {
       expect(destroySpy).toHaveBeenCalled();
     });
+    await vi.waitFor(() => expect(closed).toHaveBeenCalledWith({ index: 0, reason: 'programmatic' }));
     expect(dialogEl.open).toBe(false);
   });
 

@@ -1,7 +1,7 @@
 import { Component, inject, Injector, OnDestroy, ElementRef, TemplateRef, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { LightboxCloseButton } from './lightbox-close-button';
-import { LIGHTBOX_DIALOG, LightboxRef, DialogClosePolicy } from './lightbox.model';
+import { LIGHTBOX_DIALOG, LightboxRef, DialogClosePolicy, LightboxCloseReason } from './lightbox.model';
 import { DIALOG_CLOSEDBY_SUPPORTED, requestDialogClose } from './lightbox-closedby.token';
 
 @Component({
@@ -46,6 +46,8 @@ export class LightboxDialog implements LightboxRef, OnDestroy {
   readonly dialogElement: HTMLDialogElement = inject(ElementRef<HTMLDialogElement>).nativeElement;
 
   closedBy: DialogClosePolicy;
+
+  closeReason: LightboxCloseReason | null = null;
 
   hideCloseButton: boolean;
 
@@ -92,7 +94,9 @@ export class LightboxDialog implements LightboxRef, OnDestroy {
 
         const slide: HTMLElement = target.closest('.g-slider-item');
         if (!slide) {
-          if (target.localName === 'gallery' || target.localName === 'g-slider') requestDialogClose(this.dialogElement);
+          if (target === this.dialogElement || target.localName === 'gallery' || target.localName === 'g-slider') {
+            requestDialogClose(this.dialogElement, 'backdrop');
+          }
           return;
         }
         const content: Element = slide.querySelector(':scope > :not(.g-item-loader, .g-item-error)');
@@ -104,7 +108,7 @@ export class LightboxDialog implements LightboxRef, OnDestroy {
           e.clientY >= rect.top &&
           e.clientY <= rect.bottom;
 
-        if (!insideContent) requestDialogClose(this.dialogElement);
+        if (!insideContent) requestDialogClose(this.dialogElement, 'backdrop');
       },
       { signal: this.destroyer.signal }
     );
@@ -123,7 +127,7 @@ export class LightboxDialog implements LightboxRef, OnDestroy {
               e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
 
             if (!inside) {
-              requestDialogClose(this.dialogElement);
+              requestDialogClose(this.dialogElement, 'backdrop');
             }
           }
         },

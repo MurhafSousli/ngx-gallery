@@ -7,6 +7,9 @@
 - feat(gallery): Add native scroll engine as default and refactor the existing animtion scroll engine.
 - feat(gallery): Add load more directive for pagination.
 - feat(gallery-counter): More options for positioning.
+- feat(gallery-grid): Add new component to display thumbnails.
+- feat(lightbox): Morph transition using `viewTransition` directive.
+- refactor(lightbox): Change default styles, while keeping the contain style optional.
 
 ### Breaking Changes
 

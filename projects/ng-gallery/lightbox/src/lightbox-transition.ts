@@ -1,21 +1,34 @@
 import { Service, inject, ComponentRef } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { canTransition, morphTransition } from 'ng-gallery';
+import { LightboxCloseReason } from './lightbox.model';
 import type { LightboxDialog } from './lightbox-dialog';
+
+interface LightboxTransitionLifecycle {
+  opened: () => void;
+  beforeClosed: (reason: LightboxCloseReason) => void;
+  closed: (reason: LightboxCloseReason) => void;
+}
 
 @Service()
 export class LightboxTransition {
   private readonly document: Document = inject(DOCUMENT);
 
-  open(ref: ComponentRef<LightboxDialog>, index: number, thumb: HTMLElement, destroyDialog: () => void): void {
+  open(
+    ref: ComponentRef<LightboxDialog>,
+    index: number,
+    thumb: HTMLElement,
+    destroyDialog: () => void,
+    lifecycle: LightboxTransitionLifecycle
+  ): void {
     if (ref.hostView.destroyed) return;
     const slide = this.slide(ref, index);
-    if (!slide) return void this.reveal(ref, thumb, null, destroyDialog);
+    if (!slide) return void this.reveal(ref, thumb, null, destroyDialog, lifecycle);
     const observer = new IntersectionObserver(
       entries => {
         if (!entries.some(entry => entry.intersectionRatio > 0)) return;
         observer.disconnect();
-        void this.reveal(ref, thumb, this.slideImage(slide), destroyDialog);
+        void this.reveal(ref, thumb, this.slideImage(slide), destroyDialog, lifecycle);
       },
       { threshold: Number.EPSILON }
     );
@@ -65,7 +78,8 @@ export class LightboxTransition {
     ref: ComponentRef<LightboxDialog>,
     thumb: HTMLElement,
     target: HTMLElement | null,
-    destroyDialog: () => void
+    destroyDialog: () => void,
+    lifecycle: LightboxTransitionLifecycle
   ): Promise<void> {
     const dialog = ref.instance.dialogElement;
     if (target instanceof HTMLImageElement) await target.decode().catch(() => undefined);
@@ -88,6 +102,12 @@ export class LightboxTransition {
     const bounds = target?.getBoundingClientRect();
     if (!thumb.isConnected || !target?.isConnected || !bounds?.width || !bounds.height) {
       fallback();
+      dialog.querySelector<HTMLElement>('g-slider')?.focus();
+      await this.waitForAnimations(dialog);
+      if (dialog.open && !ref.hostView.destroyed) {
+        if (phase() === 'fallback') phase.set('open');
+        lifecycle.opened();
+      }
       return;
     }
     let transitionReady = false;
@@ -103,6 +123,7 @@ export class LightboxTransition {
       if (!event.cancelable || event.defaultPrevented || phase() !== 'opening') return;
       event.preventDefault();
       if (reversing) return;
+      lifecycle.beforeClosed(ref.instance.closeReason ?? 'escape');
       reversing = true;
       if (transitionReady) reverse();
     };
@@ -129,14 +150,20 @@ export class LightboxTransition {
       dialog.removeEventListener('cancel', dismiss);
     }
     if (reversing) {
+      const reason: LightboxCloseReason = ref.instance.closeReason ?? 'escape';
       if (fallbackReversal) await fallbackReversal;
       dialog.close();
       destroyDialog();
+      lifecycle.closed(reason);
       return;
     }
 
     if (phase() === 'opening') phase.set('open');
-    if (dialog.open) dialog.querySelector<HTMLElement>('g-slider')?.focus();
+    if (dialog.open) {
+      dialog.querySelector<HTMLElement>('g-slider')?.focus();
+      if (phase() === 'fallback') await this.waitForAnimations(dialog);
+      if (dialog.open && !ref.hostView.destroyed) lifecycle.opened();
+    }
   }
 
   private slide(ref: ComponentRef<LightboxDialog>, index?: number): HTMLElement | null {
@@ -162,5 +189,10 @@ export class LightboxTransition {
 
   private render(ref: ComponentRef<LightboxDialog>): void {
     ref.changeDetectorRef.detectChanges();
+  }
+
+  private async waitForAnimations(element: HTMLElement): Promise<void> {
+    const animations = element.getAnimations({ subtree: false });
+    await Promise.allSettled(animations.map(animation => animation.finished));
   }
 }
