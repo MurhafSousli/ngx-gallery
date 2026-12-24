@@ -43,6 +43,7 @@ describe('Lightbox component', () => {
     lightbox.showModal();
     expect(lightbox.lightboxRef.instance).toBeDefined();
     expect(lightbox.initialIndex()).toBe(0);
+    expect(document.activeElement).toBe(lightbox.lightboxRef.instance.dialogElement.querySelector('g-slider'));
     fixture.detectChanges();
 
     expect(component.lightboxGallery().resolvedInitialIndex()).toBe(0);

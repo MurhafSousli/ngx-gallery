@@ -124,6 +124,7 @@ export class LightboxTransition {
     }
 
     if (phase() === 'opening') phase.set('open');
+    if (dialog.open) dialog.querySelector<HTMLElement>('g-slider')?.focus();
   }
 
   private slide(ref: ComponentRef<LightboxDialog>, index?: number): HTMLElement | null {

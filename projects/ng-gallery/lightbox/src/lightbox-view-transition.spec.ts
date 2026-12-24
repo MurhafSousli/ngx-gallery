@@ -74,6 +74,21 @@ describe('Lightbox view transition', () => {
     await vi.waitFor(() => expect(dialog).not.toHaveAttribute('animationDisabled'));
   });
 
+  it('should restore slider focus after the opening morph', async () => {
+    startViewTransition.mockImplementationOnce((update: () => Promise<void>) => {
+      const finished: Promise<void> = Promise.resolve()
+        .then(update)
+        .then(() => component.lightbox().lightboxRef.instance.dialogElement.querySelector<HTMLButtonElement>('.g-close-button')?.focus());
+      return { finished, ready: finished, updateCallbackDone: finished, skipTransition: () => undefined };
+    });
+
+    thumb().click();
+    const dialog = component.lightbox().lightboxRef.instance.dialogElement;
+    await vi.waitFor(() => expect(dialog).not.toHaveAttribute('animationDisabled'));
+
+    expect(document.activeElement).toBe(dialog.querySelector('g-slider'));
+  });
+
   it('should animate the dialog when the browser skips the opening morph', async () => {
     startViewTransition.mockImplementationOnce((update: () => Promise<void>) => {
       const finished = Promise.resolve().then(update);

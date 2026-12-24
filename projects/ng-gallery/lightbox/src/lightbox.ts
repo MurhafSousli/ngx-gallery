@@ -140,8 +140,9 @@ export class Lightbox implements OnDestroy {
 
     this.appRef.attachView(ref.hostView);
     this.document.body.appendChild(ref.location.nativeElement);
-    if (thumb) this.render(ref);
+    this.render(ref);
     dialogElement.showModal();
+    dialogElement.querySelector<HTMLElement>('g-slider')?.focus();
 
     const close = async (): Promise<void> => {
       if (this.closing || ref.hostView.destroyed) return;
