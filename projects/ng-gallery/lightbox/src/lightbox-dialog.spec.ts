@@ -1,7 +1,7 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { Component, viewChild, Signal, WritableSignal, signal } from '@angular/core';
 import { Lightbox, LightboxDialog, LightboxModule, DialogClosePolicy } from 'ng-gallery/lightbox';
-import { DIALOG_CLOSEDBY_SUPPORTED } from './lightbox-closedby.token';
+import { DIALOG_CLOSEDBY_SUPPORTED, requestDialogClose } from './lightbox-closedby.token';
 
 @Component({
   selector: 'lightbox-host',
@@ -39,6 +39,21 @@ class TestComponent {
   lightbox: Signal<Lightbox> = viewChild.required('basic', { read: Lightbox });
   lightboxWithCustomButton: Signal<Lightbox> = viewChild.required('custom', { read: Lightbox });
 }
+
+describe('requestDialogClose', () => {
+  it('does not close the dialog when the cancel event is prevented', () => {
+    const dialog = document.createElement('dialog');
+    Object.defineProperty(dialog, 'requestClose', { value: undefined, configurable: true });
+    const closeSpy = vi.spyOn(dialog, 'close');
+    const cancelSpy = vi.fn((event: Event) => event.preventDefault());
+    dialog.addEventListener('cancel', cancelSpy);
+
+    requestDialogClose(dialog);
+
+    expect(cancelSpy).toHaveBeenCalledOnce();
+    expect(closeSpy).not.toHaveBeenCalled();
+  });
+});
 
 describe('LightboxDialog', () => {
   let fixture: ComponentFixture<TestComponent>;
