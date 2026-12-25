@@ -1,0 +1,186 @@
+import { Canvas, ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import * as GridStories from './Grid.stories';
+
+<Meta of={GridStories}/>
+
+# Grid
+
+`gallery-grid` displays thumbnails in a grid. Use it on its own, or inside a `gallery` where it navigates the gallery.
+
+```html
+<gallery-grid [items]="items" (itemClick)="onClick($event)"/>
+```
+
+The thumbnail image uses `item.thumb`, falling back to `item.src`.
+
+## Inside a gallery
+
+When placed inside a `gallery`, the grid takes the gallery items, navigates the gallery on click and marks the active thumbnail with `aria-current`.
+Use `gallerySlot` to place it, and `columns` to set the width of a side slot. The grid scrolls inside the slot and keeps the active thumbnail visible.
+
+```html
+<gallery [items]="items">
+  <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+  <gallery-grid gallerySlot="start" [columns]="2" [size]="96"/>
+</gallery>
+```
+
+<Canvas
+  of={GridStories.InGallery}
+  source={{
+    language: 'html',
+    code: `<gallery [items]="items" style="height: 480px">
+  <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+  <gallery-nav/>
+  <gallery-grid gallerySlot="end" [columns]="columns" [size]="size" [gap]="gap"/>
+</gallery>`
+  }}
+/>
+
+`fixed-height` needs a width in a side slot, set it on the grid element. `masonry` does not scroll, so prefer it outside of a slot.
+
+## Open a lightbox
+
+Pass the lightbox to the grid to open it at the clicked thumbnail's index.
+
+```html
+<ng-template lightbox #lightbox="lightbox">
+  <gallery [items]="items">
+    <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+  </gallery>
+</ng-template>
+
+<gallery-grid [items]="items" [lightbox]="lightbox">
+  <button *galleryGridItemDef="let item">
+    <img [src]="item.thumb" [alt]="item.alt"/>
+  </button>
+</gallery-grid>
+```
+
+## Fixed size
+
+Every thumbnail has the same size. Use `size` and `aspectRatio` to control it.
+
+<Canvas
+  of={GridStories.Fixed}
+  source={{
+    language: 'html',
+    code: `<ng-template lightbox #lightbox="lightbox">
+  <gallery [items]="items">
+    <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+    <gallery-nav/>
+    <gallery-counter/>
+  </gallery>
+</ng-template>
+
+<gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
+  <button *galleryGridItemDef="let item">
+    <img [src]="item.thumb" [alt]="item.alt" loading="lazy"/>
+  </button>
+</gallery-grid>`
+  }}
+/>
+
+## Fixed height
+
+Rows have the same height and fill the full width, each thumbnail keeps its aspect ratio. `size` is the target row height.
+Add `width` and `height` to the items to reserve the space before the images load, otherwise the ratio is measured when the image loads and the layout shifts.
+
+```html
+<gallery-grid [items]="items" layout="fixed-height" [size]="160"/>
+```
+
+<Canvas
+  of={GridStories.FixedHeight}
+  source={{
+    language: 'html',
+    code: `<ng-template lightbox #lightbox="lightbox">
+  <gallery [items]="items">
+    <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+    <gallery-nav/>
+    <gallery-counter/>
+  </gallery>
+</ng-template>
+
+<gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap">
+  <button *galleryGridItemDef="let item">
+    <img [src]="item.thumb" [alt]="item.alt" loading="lazy"/>
+  </button>
+</gallery-grid>`
+  }}
+/>
+
+## Masonry
+
+Columns of equal width, each thumbnail keeps its aspect ratio. `size` is the minimum column width, the number of columns adapts to the available width.
+Items flow down each column, so the visual order differs from the keyboard order across columns.
+
+```html
+<gallery-grid [items]="items" layout="masonry" [size]="200"/>
+```
+
+<Canvas
+  of={GridStories.Masonry}
+  source={{
+    language: 'html',
+    code: `<ng-template lightbox #lightbox="lightbox">
+  <gallery [items]="items">
+    <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+    <gallery-nav/>
+    <gallery-counter/>
+  </gallery>
+</ng-template>
+
+<gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap">
+  <button *galleryGridItemDef="let item">
+    <img [src]="item.thumb" [alt]="item.alt" loading="lazy"/>
+  </button>
+</gallery-grid>`
+  }}
+/>
+
+## Custom thumbnail template
+
+Use `galleryGridItemDef` to render your own thumbnail. It provides `$implicit` (the item), `index`, `count` and `active`.
+The grid wraps it in a cell, so a thumbnail can be any element, usually a `button` for keyboard access. A direct child `button` fills the cell. Clicks still reach `itemClick` and the parent gallery.
+
+<Canvas
+  of={GridStories.CustomTemplate}
+  source={{
+    language: 'html',
+    code: `<ng-template lightbox #lightbox="lightbox">
+  <gallery [items]="items">
+    <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+    <gallery-nav/>
+    <gallery-counter/>
+  </gallery>
+</ng-template>
+
+<gallery-grid [items]="items" [lightbox]="lightbox" [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
+  <button *galleryGridItemDef="let item; let i = index">
+    <img [src]="item.thumb" [alt]="item.alt" loading="lazy"/>
+    <span style="position:absolute;inset:auto 0 0 0;padding:4px 8px;color:white;background:linear-gradient(transparent, rgba(0,0,0,.7));text-align:start">
+      {{ i + 1 }}. {{ item.alt }}
+    </span>
+  </button>
+</gallery-grid>`
+  }}
+/>
+
+## Responsive sizing
+
+Without inputs, or to override them for a breakpoint, use the `grid-*` keys of the `ng-gallery-overrides` mixin. These CSS variables take precedence over the inputs.
+
+```scss
+@use 'ng-gallery' as gallery;
+
+.my-grid {
+  @include gallery.ng-gallery-overrides((grid-size: 160px, grid-gap: 12px));
+
+  @media (max-width: 767px) {
+    @include gallery.ng-gallery-overrides((grid-size: 96px, grid-gap: 4px));
+  }
+}
+```
+
+<ArgTypes of={GridStories} />

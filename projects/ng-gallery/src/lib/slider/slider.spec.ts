@@ -77,30 +77,22 @@ describe('Gallery slider', () => {
     sliderComponent.scrolling.set(true);
     fixture.detectChanges();
 
-    expect(sliderElement).toHaveStyle({
-      scrollSnapType: 'none'
-    });
+    expect(sliderElement).toHaveStyle({ scrollSnapType: 'none' });
   });
 
   it('should compute "scrollSnapType" to none when gallery is sliding', () => {
     sliderComponent.dragging.set(true);
     fixture.detectChanges();
 
-    expect(sliderElement).toHaveStyle({
-      scrollSnapType: 'none'
-    });
-   });
+    expect(sliderElement).toHaveStyle({ scrollSnapType: 'none' });
+  });
 
   it('should compute "scrollSnapType" to adapter scroll snap type value', () => {
     expect(sliderComponent.status()).toBe('idle');
-    expect(sliderElement).toHaveStyle({
-      scrollSnapType: 'inline mandatory'
-    });
+    expect(sliderElement).toHaveStyle({ scrollSnapType: 'inline mandatory' });
 
     component.orientation.set('vertical');
     fixture.detectChanges();
-    expect(sliderElement).toHaveStyle({
-      scrollSnapType: 'block mandatory'
-    });
+    expect(sliderElement).toHaveStyle({ scrollSnapType: 'block mandatory' });
   });
 });

@@ -1,0 +1,37 @@
+// View transition pseudo elements belong to the document, so they need `::ng-deep` to escape the emulated encapsulation
+::ng-deep ::view-transition-group(g-hero) {
+  animation-duration: var(--g-view-transition-duration, 350ms);
+  animation-timing-function: ease;
+  overflow: clip;
+}
+
+// Groups paint in DOM order: the hero stays above the grid cells, the layers (e.g. the navigation) above the hero
+::ng-deep ::view-transition-group(g-hero) {
+  z-index: 1;
+}
+
+::ng-deep ::view-transition-group(*.g-layer) {
+  z-index: 2;
+}
+
+::ng-deep ::view-transition-group(*.g-grid-item) {
+  animation-duration: var(--g-view-transition-duration, 350ms);
+}
+
+// The grid scrolls, its cells are nested in its group, so they are clipped like in the page
+::ng-deep ::view-transition-group-children(*.g-grid) {
+  overflow: clip;
+}
+
+::ng-deep ::view-transition-image-pair(g-hero) {
+  isolation: auto;
+}
+
+::ng-deep ::view-transition-old(g-hero),
+::ng-deep ::view-transition-new(g-hero) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+  animation: none;
+}

@@ -19,6 +19,9 @@
   scroll-snap-align: var(--_slider-snap-align);
   scroll-snap-stop: var(--_item-scroll-snap-stop);
 
+  // Lets item content bind animations to this item's scroll progress.
+  view-timeline: --g-item-animation-timeline var(--_slider-timeline-axis, inline);
+
   // Disable highlighting the elements on mouse move or click
   user-select: none;
   -webkit-user-drag: none;
@@ -105,6 +108,29 @@
 
       &[disabled] {
         cursor: initial;
+      }
+    }
+  }
+}
+
+@mixin scroll-animation($target) {
+  animation-name: var(--g-#{$target}-animation-name, none);
+  animation-timeline: var(--g-#{$target}-animation-timeline, --g-item-animation-timeline);
+  animation-range: var(--g-#{$target}-animation-range, cover);
+  animation-timing-function: var(--g-#{$target}-animation-easing, linear);
+  animation-fill-mode: var(--g-#{$target}-animation-fill, both);
+}
+
+// Unlayered template animations take precedence over the gallery defaults.
+@layer ng-gallery {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      :host ::ng-deep > :not(.g-item-loader, .g-item-error) {
+        @include scroll-animation(item);
+      }
+
+      :host-context(gallery-thumbs) ::ng-deep > :not(.g-item-loader, .g-item-error) {
+        @include scroll-animation(thumb);
       }
     }
   }

@@ -4,33 +4,19 @@ export type GalleryItemState = 'ready' | 'loading' | 'error';
 
 export type GalleryOrientation = 'horizontal' | 'vertical';
 
-export type GalleryCounterPosition = 'top' | 'bottom';
+export type GalleryCounterPlacement = 'start' | 'center' | 'end';
 
 export type GalleryAutoplayPause = 'hover' | 'click' | 'never';
 
 export type GalleryAutoplayDirection = 'forward' | 'backward' | 'ping-pong';
 
-export type GalleryDock =
-  | 'top'
-  | 'bottom'
-  | 'start'
-  | 'end';
+export type GalleryDock = 'top' | 'bottom' | 'start' | 'end';
 
-export type GalleryPosition =
-  | GalleryDock
-  | 'center';
+export type GalleryPosition = GalleryDock | 'center';
 
+export type GalleryAlign = 'start' | 'end' | 'center' | 'stretch';
 
-export type GalleryAlign =
-  | 'start'
-  | 'end'
-  | 'center'
-  | 'stretch';
-
-export type GallerySnapAlign =
-  | 'start'
-  | 'end'
-  | 'center'
+export type GallerySnapAlign = 'start' | 'end' | 'center';
 
 interface SliderOptions {
   gap?: number;
@@ -38,12 +24,14 @@ interface SliderOptions {
   forceSnap?: boolean;
   itemsPerView?: number;
   steps?: number | 'page';
+  /** Default duration of smooth navigation in milliseconds */
   scrollDuration?: number;
   disableScroll?: boolean;
   orientation?: GalleryOrientation;
   itemSize?: number | 'auto';
   disableMouseScroll?: boolean;
   snapAlign?: GallerySnapAlign;
+  /** Default cubic-bezier easing of smooth navigation */
   scrollEase?: BezierEasingOptions;
   resizeTransitionDuration?: number;
 }
@@ -69,10 +57,13 @@ export interface ThumbOptions {
 interface NavOptions {
   showNavDisabledButtons?: boolean;
   navOutside?: boolean;
+  navAutoHide?: boolean;
 }
 
 interface CounterOptions {
-  counterAlign?: GalleryCounterPosition;
+  counterPosition?: GalleryDock;
+  counterDocked?: boolean;
+  counterPlacement?: GalleryCounterPlacement;
   counterText?: (active: string, total: string) => string;
 }
 
@@ -85,12 +76,8 @@ interface PlayerOptions {
   autoplaySteps?: number | 'page';
 }
 
-export type GalleryOptions = SliderOptions
-  & ThumbOptions
-  & NavOptions
-  & PlayerOptions
-  & CounterOptions
-  & {
-  scrollBehavior?: ScrollBehavior;
-  resizeDebounceTime?: number;
-}
+export type GalleryOptions = SliderOptions &
+  ThumbOptions &
+  NavOptions &
+  PlayerOptions &
+  CounterOptions & { scrollBehavior?: ScrollBehavior; resizeDebounceTime?: number };

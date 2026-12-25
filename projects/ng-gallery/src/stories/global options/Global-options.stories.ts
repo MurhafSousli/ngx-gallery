@@ -2,12 +2,7 @@ import { Meta, StoryObj } from '@storybook/angular-vite';
 
 const meta: Meta = {
   title: 'Documentations/Global options',
-  parameters: {
-    viewMode: 'docs',
-    previewTabs: {
-      canvas: { hidden: true },
-    },
-  },
+  parameters: { viewMode: 'docs', previewTabs: { canvas: { hidden: true } } },
   argTypes: {
     // --- Slider Config ---
     itemSize: {
@@ -48,13 +43,17 @@ const meta: Meta = {
       table: { category: 'Slider', type: { summary: 'GallerySnapAlign' }, defaultValue: { summary: 'center' } }
     },
     scrollDuration: {
-      description: 'Duration of scroll animation in ms.',
+      description: 'Default duration in ms of smooth navigation.',
       table: { category: 'Slider', type: { summary: 'number' }, defaultValue: { summary: '268' } },
       control: 'number'
     },
     scrollEase: {
-      description: 'Cubic-bezier easing for scrolling.',
-      table: { category: 'Slider', type: { summary: 'BezierEasingOptions' }, defaultValue: { summary: '{ x1: 0.42, y1: 0, x2: 0.58, y2: 1 }' } },
+      description: 'Default cubic-bezier easing of smooth navigation.',
+      table: {
+        category: 'Slider',
+        type: { summary: 'BezierEasingOptions' },
+        defaultValue: { summary: '{ x1: 0.42, y1: 0, x2: 0.58, y2: 1 }' }
+      },
       control: 'object'
     },
 
@@ -126,18 +125,38 @@ const meta: Meta = {
       table: { category: 'Navigation', type: { summary: 'boolean' }, defaultValue: { summary: 'false' } },
       control: 'boolean'
     },
-    counterAlign: {
-      description: 'Alignment of the counter text.',
-      options: ['top', 'bottom'],
+    navAutoHide: {
+      description: 'Show navigation buttons only while the gallery is hovered or focused.',
+      table: { category: 'Navigation', type: { summary: 'boolean' }, defaultValue: { summary: 'false' } },
+      control: 'boolean'
+    },
+    counterPosition: {
+      description: 'Edge where the counter is placed.',
+      options: ['top', 'bottom', 'start', 'end'],
       control: { type: 'radio' },
-      table: { category: 'Counter', type: { summary: 'GalleryCounterPosition' }, defaultValue: { summary: 'top' } }
+      table: { category: 'Counter', type: { summary: 'GalleryDock' }, defaultValue: { summary: 'top' } }
+    },
+    counterDocked: {
+      description: 'Reserve gallery layout space for the counter.',
+      control: 'boolean',
+      table: { category: 'Counter', type: { summary: 'boolean' }, defaultValue: { summary: 'false' } }
+    },
+    counterPlacement: {
+      description: 'Alignment of the counter along the selected edge.',
+      options: ['start', 'center', 'end'],
+      control: { type: 'radio' },
+      table: { category: 'Counter', type: { summary: 'GalleryCounterPlacement' }, defaultValue: { summary: 'center' } }
     },
     counterText: {
       description: 'Function to format the counter string.',
-      table: { category: 'Counter', type: { summary: '(active, total) => string' }, defaultValue: { summary: '`${active} / ${total}`' } },
+      table: {
+        category: 'Counter',
+        type: { summary: '(active, total) => string' },
+        defaultValue: { summary: '`${active} / ${total}`' }
+      },
       control: false
     }
-  },
+  }
 };
 
 export default meta;
@@ -146,7 +165,5 @@ type Story = StoryObj;
 
 export const APIReference: Story = {
   tags: ['!dev', 'hidden'], // Both tags to ensure it's hidden in v10
-  render: () => ({
-    template: ``,
-  }),
+  render: () => ({ template: `` })
 };

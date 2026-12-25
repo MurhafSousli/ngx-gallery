@@ -13,12 +13,7 @@ export const defaultOptions: GalleryOptions = {
   autoplayInterval: 3000,
   autoplaySteps: 'page',
   scrollDuration: 268,
-  scrollEase: {
-    x1: 0.42,
-    y1: 0,
-    x2: 0.58,
-    y2: 1
-  },
+  scrollEase: { x1: 0.42, y1: 0, x2: 0.58, y2: 1 },
   forceSnap: false,
   snapAlign: 'center',
   scrollBehavior: 'smooth',
@@ -28,7 +23,9 @@ export const defaultOptions: GalleryOptions = {
   resizeDebounceTime: 0,
   resizeTransitionDuration: 468,
   orientation: 'horizontal',
-  counterAlign: 'top',
+  counterPosition: 'top',
+  counterDocked: false,
+  counterPlacement: 'center',
   thumbPerView: 5,
   thumbSize: 120,
   thumbGap: 1,
@@ -42,7 +39,8 @@ export const defaultOptions: GalleryOptions = {
   thumbPosition: 'bottom',
   thumbScrollBehavior: 'smooth',
   navOutside: false,
+  navAutoHide: false,
   counterText: (active: string, total: string) => {
-    return `${ active } / ${ total }`;
-  },
+    return `${active} / ${total}`;
+  }
 };

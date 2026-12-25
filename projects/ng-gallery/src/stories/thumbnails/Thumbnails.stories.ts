@@ -5,16 +5,12 @@ import { GalleryModule, GalleryThumbs } from 'ng-gallery';
 import { getHDImages } from '#.storybook/mocks/images.service';
 import { getSlides } from '#.storybook/mocks/slides.service';
 import { galleryArgTypes } from '#src/stories/gallery/helper';
-import { fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 
 const meta = preview.meta({
   title: 'Documentations/Thumbnails',
   component: GalleryThumbs,
-  decorators: [
-    moduleMetadata({
-      imports: [GalleryModule, NgOptimizedImage],
-    }),
-  ],
+  decorators: [moduleMetadata({ imports: [GalleryModule, NgOptimizedImage] })],
   args: {
     position: 'bottom',
     itemSize: 120,
@@ -22,7 +18,6 @@ const meta = preview.meta({
     itemsPerView: 1,
     gap: 1,
     scrollBehavior: 'smooth',
-    scrollDuration: 268,
     steps: 'page',
     loop: false,
     detach: false,
@@ -32,58 +27,28 @@ const meta = preview.meta({
     disableScroll: false,
     disableMouseScroll: false,
     activeIndexChange: fn() as any,
-    anchorIndexChange: fn() as any,
+    anchorIndexChange: fn() as any
   },
   argTypes: {
     ...galleryArgTypes,
-    thickness: {
-      control: { type: 'number', min: 0, step: 10 },
-      table: {
-        defaultValue: { summary: "90" },
-      }
-    },
-    detach: {
-      control: 'boolean',
-      table: {
-        defaultValue: { summary: "false" },
-      }
-    },
-    floating: {
-      control: 'boolean',
-      table: {
-        defaultValue: { summary: "false" },
-      }
-    },
+    thickness: { control: { type: 'number', min: 0, step: 10 }, table: { defaultValue: { summary: '90' } } },
+    detach: { control: 'boolean', table: { defaultValue: { summary: 'false' } } },
+    floating: { control: 'boolean', table: { defaultValue: { summary: 'false' } } },
     position: {
       control: 'radio',
       options: ['top', 'bottom', 'start', 'end'],
-      table: {
-        type: { summary: "'top' | 'bottom' | 'start' | 'end'" },
-        defaultValue: { summary: "'bottom'" },
-      }
+      table: { type: { summary: "'top' | 'bottom' | 'start' | 'end'" }, defaultValue: { summary: "'bottom'" } }
     },
     orientation: {
       control: false,
-      table: {
-        type: { summary: "signal<'horizontal' | 'vertical'>" },
-        defaultValue: { summary: null },
-      }
+      table: { type: { summary: "signal<'horizontal' | 'vertical'>" }, defaultValue: { summary: null } }
     },
-    resizeDebounceTime: {
-      control: false,
-      table: { disable: true }
-    },
-    scrollEase: {
-      control: false,
-      table: { disable: true }
-    },
-  },
+    resizeDebounceTime: { control: false, table: { disable: true } }
+  }
 });
 
 export const Thumbnails = meta.story({
-  loaders: [
-    async () => ({ items: await getHDImages('Glossy') }),
-  ],
+  loaders: [async () => ({ items: await getHDImages('Glossy') })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -99,7 +64,6 @@ export const Thumbnails = meta.story({
                         [snapAlign]="snapAlign"
                         [forceSnap]="forceSnap"
                         [scrollBehavior]="scrollBehavior"
-                        [scrollDuration]="scrollDuration"
                         [disableMouseScroll]="disableMouseScroll"
                         [disableScroll]="disableScroll"
                         [detach]="detach"
@@ -110,15 +74,41 @@ export const Thumbnails = meta.story({
           </button>
         </gallery-thumbs>
       </gallery>
-    `,
+    `
   })
+});
+
+export const CustomScrollTiming = meta.story({
+  loaders: [async () => ({ items: await getSlides(20) })],
+  render: (args, { loaded: { items } }) => ({
+    props: { items },
+    template: `
+      <gallery #gallery="gallery" class="gallery-example" [items]="items" [scrollDuration]="1200">
+        <div *galleryItemDef="let item; index as i" class="slide" [style.background]="item.src">
+          <span>{{ i + 1 }}</span>
+        </div>
+        <gallery-nav/>
+        <gallery-thumbs itemSize="80" thickness="60" scrollDuration="250"
+                        [scrollEase]="{ x1: 0, y1: 0, x2: 0.58, y2: 1 }">
+          <button *galleryItemDef="let item; index as i" galleryThumbClick class="slide" [style.background]="item.src">
+            {{ i + 1 }}
+          </button>
+        </gallery-thumbs>
+      </gallery>
+      <button (click)="gallery.goTo({ index: 15 })">Navigate to slide 16</button>
+    `
+  }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Navigate to slide 16' }));
+    await waitFor(() => expect(canvas.getAllByLabelText('16 / 20')[0]).toHaveAttribute('aria-current', 'true'), {
+      timeout: 3000
+    });
+  }
 });
 
 export const ThumbFloatingExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides(10) }),
-  ],
+  loaders: [async () => ({ items: await getSlides(10) })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -132,7 +122,8 @@ export const ThumbFloatingExample = meta.story({
         </gallery-thumbs>
       </gallery>
     `,
-    styles: [`
+    styles: [
+      `
       :host ::ng-deep .g-slider-item.g-active-item .slide.dot-thumb {
         box-shadow: inset 0 0 0 2px #fff;
         background-color: rgb(40, 148, 255);
@@ -141,16 +132,14 @@ export const ThumbFloatingExample = meta.story({
       :host ::ng-deep .g-slider-item .slide.dot-thumb {
         background-color: #fff;
       }
-    `]
-  }),
+    `
+    ]
+  })
 });
-
 
 export const ThumbPositionExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -166,21 +155,19 @@ export const ThumbPositionExample = meta.story({
         </gallery-thumbs>
       </gallery>
     `,
-    styles: [`
+    styles: [
+      `
       .gallery-example {
         height: 300px !important;
       }
-    `]
-  }),
+    `
+    ]
+  })
 });
 
 export const ThumbAutosizeExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({
-      items: await getHDImages('flowers'),
-    }),
-  ],
+  loaders: [async () => ({ items: await getHDImages('flowers') })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -193,16 +180,13 @@ export const ThumbAutosizeExample = meta.story({
           </button>
         </gallery-thumbs>
       </gallery>
-    `,
-  }),
+    `
+  })
 });
-
 
 export const ThumbDetachedExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getHDImages('rocket') }),
-  ],
+  loaders: [async () => ({ items: await getHDImages('rocket') })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -215,16 +199,13 @@ export const ThumbDetachedExample = meta.story({
           </button>
         </gallery-thumbs>
       </gallery>
-    `,
-  }),
+    `
+  })
 });
-
 
 export const ThumbNavExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides(16) }),
-  ],
+  loaders: [async () => ({ items: await getSlides(16) })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -243,10 +224,12 @@ export const ThumbNavExample = meta.story({
         </gallery-thumbs>
       </gallery>
     `,
-    styles: [`
+    styles: [
+      `
       gallery {
         height: 300px !important;
       }
-    `]
-  }),
+    `
+    ]
+  })
 });

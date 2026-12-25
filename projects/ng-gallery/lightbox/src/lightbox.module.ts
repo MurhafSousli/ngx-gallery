@@ -1,22 +1,10 @@
 import { NgModule } from '@angular/core';
 import { GalleryModule } from 'ng-gallery';
 import { Lightbox } from './lightbox';
-import { LightboxFor } from './lightbox-for';
 import { LightboxCloseButton } from './lightbox-close-button';
 
 @NgModule({
-  imports: [
-    GalleryModule,
-    Lightbox,
-    LightboxFor,
-    LightboxCloseButton
-  ],
-  exports: [
-    GalleryModule,
-    Lightbox,
-    LightboxFor,
-    LightboxCloseButton
-  ]
+  imports: [GalleryModule, Lightbox, LightboxCloseButton],
+  exports: [GalleryModule, Lightbox, LightboxCloseButton]
 })
-export class LightboxModule {
-}
+export class LightboxModule {}

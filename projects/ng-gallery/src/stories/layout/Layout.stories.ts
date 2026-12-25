@@ -7,18 +7,12 @@ import { getSlides } from '#.storybook/mocks/slides.service';
 const meta = preview.meta({
   title: 'Documentations/Layout',
   component: Gallery,
-  decorators: [
-    moduleMetadata({
-      imports: [GalleryModule]
-    }),
-  ]
+  decorators: [moduleMetadata({ imports: [GalleryModule] })]
 });
 
 export const DefaultItemsPerViewExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -28,15 +22,13 @@ export const DefaultItemsPerViewExample = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
-  }),
+    `
+  })
 });
 
 export const MutlipleItemsPerViewExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -46,15 +38,13 @@ export const MutlipleItemsPerViewExample = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
-  }),
+    `
+  })
 });
 
 export const FrictionItemsPerViewExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -64,15 +54,13 @@ export const FrictionItemsPerViewExample = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
-  }),
+    `
+  })
 });
 
 export const FixedItemSizeExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -82,15 +70,13 @@ export const FixedItemSizeExample = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
-  }),
+    `
+  })
 });
 
 export const AutoItemSizeExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getHDImages('Potrait') }),
-  ],
+  loaders: [async () => ({ items: await getHDImages('Potrait') })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -101,6 +87,6 @@ export const AutoItemSizeExample = meta.story({
                 [alt]="item.alt"/>
         <gallery-nav/>
       </gallery>
-    `,
-  }),
+    `
+  })
 });

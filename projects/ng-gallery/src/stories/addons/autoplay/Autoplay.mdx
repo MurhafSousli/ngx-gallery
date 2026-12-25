@@ -1,40 +1,67 @@
-import { Meta, ArgTypes } from '@storybook/addon-docs/blocks';
+import { Meta, ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
 import * as AutoplayStories from './Autoplay.stories';
 
-<Meta title="Addons/Autoplay" of={AutoplayStories}/>
+<Meta title="Addons/Autoplay" of={AutoplayStories} />
 
 # Autoplay
 
-Enables automatic slide progression through gallery items.
+Autoplay advances the gallery automatically after each interval. Add the `autoplay` attribute to a gallery to start it.
 
-### Behavior
+## Basic Usage
 
-* Slides advance only after the current item finishes loading.
-* Playback pauses on user interactions based on `autoplayPause` settings or active scrolling.
-
-### Quick Start
+Add `autoplay` to the gallery template that already renders your items:
 
 ```html
-<gallery autoplay [items]="items" />
+<gallery [items]="items" autoplay autoplayInterval="3000" autoplayPause="hover">
+  <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt" />
+</gallery>
 ```
 
-### Full Example
+`autoplayInterval` is in milliseconds. Set `autoplayPause` to `hover`, `click`, or `never` to choose when user interaction pauses playback. Looping is off by default; add `loop` or bind `[loop]` to enable it. `autoplayStateChange` reports `playing`, `paused`, `stopped`, or `ended`.
+
+## Programmatic Controls
+
+Use the `galleryAutoplay` template reference to call the directive's control methods:
 
 ```html
-<gallery [items]="items"
-         [autoplay]="autoplay()"
-         autoplayPause="hover"
-         autoplayInterval="2500"
-         autoplayDirection="ping-pong"
-         autoplayScrollBehavior="auto"
-         (autoplayStateChange)="onAutoplayStateChange($event)">
-  <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+<gallery [items]="items" autoplay #autoplay="galleryAutoplay">
+  <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt" />
 </gallery>
 
-<button (click)="autoplay.set(true)">Play</button>
-<button (click)="autoplay.set(false)">Stop</button>
+<button type="button" (click)="autoplay.play()">Play</button>
+<button type="button" (click)="autoplay.pause()">Pause</button>
+<button type="button" (click)="autoplay.stop()">Stop</button>
+<button type="button" (click)="autoplay.restart()">Restart</button>
 ```
+
+Pause freezes the current autoplay interval. Play resumes it from the same progress. Stop preserves the current slide, and Restart returns to `initialIndex` (default `0`) before starting a new run.
+
+## Direction And Steps
+
+Use `autoplayDirection="ping-pong"` to reverse direction at each end. `autoplayDirection="backward"` starts by moving toward the first item. `autoplaySteps` accepts a number or `page` to move by the configured page size.
+
+```html
+<gallery [items]="items" autoplay autoplayDirection="ping-pong" autoplaySteps="1" autoplayPause="never">
+  <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt" />
+</gallery>
+```
+
+## Examples
+
+### Default autoplay
+
+<Canvas of={AutoplayStories.Autoplay} />
+
+### One item per view, finite playback
+
+<Canvas of={AutoplayStories.OneSlidePerView} />
+
+### Multiple items per view
+
+<Canvas of={AutoplayStories.MultipleSlidesPerView} />
+
+For boundary cases and completion details, see the [autoplay technical specs](?path=/docs/addons-autoplay-technical-specs--docs).
 
 ## API
 
-<ArgTypes of={AutoplayStories.Autoplay}/>
+<ArgTypes of={AutoplayStories.Autoplay} />

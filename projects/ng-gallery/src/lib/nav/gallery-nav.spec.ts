@@ -2,38 +2,29 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, DebugElement, signal, Signal, viewChild, WritableSignal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Dir, Direction } from '@angular/cdk/bidi';
-import {
-  Gallery,
-  GalleryNav,
-  GalleryModule,
-  GalleryItemData,
-  GalleryOrientation
-} from 'ng-gallery';
+import { Gallery, GalleryNav, GalleryModule, GalleryItemData, GalleryOrientation } from 'ng-gallery';
 import { img1, img2, img3 } from '../tests/test-images';
 
 @Component({
   imports: [GalleryModule, Dir],
   template: `
-    <gallery [dir]="dir()"
-             [items]="items"
-             [scrollBehavior]="scrollBehavior()"
-             [style.width.px]="width"
-             [style.height.px]="height"
-             [loop]="loop()"
-             [orientation]="orientation()">
+    <gallery
+      [dir]="dir()"
+      [items]="items"
+      [scrollBehavior]="scrollBehavior()"
+      [style.width.px]="width"
+      [style.height.px]="height"
+      [loop]="loop()"
+      [orientation]="orientation()"
+    >
       <div *galleryItemDef="let item"></div>
 
-      <gallery-nav [showDisabledButtons]="showDisabledButtons()"
-                   [outside]="outside()"/>
+      <gallery-nav [showDisabledButtons]="showDisabledButtons()" [outside]="outside()" [autoHide]="autoHide()" />
     </gallery>
   `
 })
 export class TestComponent {
-  items: GalleryItemData[] = [
-    { src: img1 },
-    { src: img2 },
-    { src: img3 }
-  ];
+  items: GalleryItemData[] = [{ src: img1 }, { src: img2 }, { src: img3 }];
   width: number = 500;
   height: number = 300;
 
@@ -43,6 +34,7 @@ export class TestComponent {
   orientation: WritableSignal<GalleryOrientation> = signal('horizontal');
   loop: WritableSignal<boolean> = signal(false);
   outside: WritableSignal<boolean> = signal(false);
+  autoHide: WritableSignal<boolean> = signal(false);
 
   gallery: Signal<Gallery> = viewChild(Gallery);
 }
@@ -72,34 +64,25 @@ describe('Gallery nav component', () => {
     expect(navComponent).toBeDefined();
   });
 
+  it('should toggle the auto hide class', () => {
+    expect(navElement).not.toHaveClass('g-nav-auto-hide');
+    component.autoHide.set(true);
+    fixture.detectChanges();
+    expect(navElement).toHaveClass('g-nav-auto-hide');
+  });
+
   it('should place inside', async () => {
     const nextButton: Element = fixture.debugElement.query(By.css('[galleryNavButton="next"]')).parent.nativeElement;
     const prevButton: Element = fixture.debugElement.query(By.css('[galleryNavButton="prev"]')).parent.nativeElement;
 
-    expect(nextButton).toHaveStyle({
-      gridArea: 'center',
-      justifySelf: 'end',
-      alignSelf: 'center'
-    });
-    expect(prevButton).toHaveStyle({
-      gridArea: 'center',
-      justifySelf: 'start',
-      alignSelf: 'center'
-    });
+    expect(nextButton).toHaveStyle({ gridArea: 'center', justifySelf: 'end', alignSelf: 'center' });
+    expect(prevButton).toHaveStyle({ gridArea: 'center', justifySelf: 'start', alignSelf: 'center' });
 
     component.orientation.set('vertical');
     fixture.detectChanges();
 
-    expect(nextButton).toHaveStyle({
-      gridArea: 'center',
-      justifySelf: 'center',
-      alignSelf: 'end'
-    });
-    expect(prevButton).toHaveStyle({
-      gridArea: 'center',
-      justifySelf: 'center',
-      alignSelf: 'start'
-    });
+    expect(nextButton).toHaveStyle({ gridArea: 'center', justifySelf: 'center', alignSelf: 'end' });
+    expect(prevButton).toHaveStyle({ gridArea: 'center', justifySelf: 'center', alignSelf: 'start' });
   });
 
   it('should place outside', () => {
@@ -108,30 +91,14 @@ describe('Gallery nav component', () => {
     const nextButton: Element = fixture.debugElement.query(By.css('[galleryNavButton="next"]')).parent.nativeElement;
     const prevButton: Element = fixture.debugElement.query(By.css('[galleryNavButton="prev"]')).parent.nativeElement;
 
-    expect(nextButton).toHaveStyle({
-      gridArea: 'end',
-      justifySelf: 'center',
-      alignSelf: 'center'
-    });
-    expect(prevButton).toHaveStyle({
-      gridArea: 'start',
-      justifySelf: 'center',
-      alignSelf: 'center'
-    });
+    expect(nextButton).toHaveStyle({ gridArea: 'end', justifySelf: 'center', alignSelf: 'center' });
+    expect(prevButton).toHaveStyle({ gridArea: 'start', justifySelf: 'center', alignSelf: 'center' });
 
     component.orientation.set('vertical');
     fixture.detectChanges();
 
-    expect(nextButton).toHaveStyle({
-      gridArea: 'bottom',
-      justifySelf: 'center',
-      alignSelf: 'center'
-    });
-    expect(prevButton).toHaveStyle({
-      gridArea: 'top',
-      justifySelf: 'center',
-      alignSelf: 'center'
-    });
+    expect(nextButton).toHaveStyle({ gridArea: 'bottom', justifySelf: 'center', alignSelf: 'center' });
+    expect(prevButton).toHaveStyle({ gridArea: 'top', justifySelf: 'center', alignSelf: 'center' });
   });
 
   it('should set dir attribute', () => {

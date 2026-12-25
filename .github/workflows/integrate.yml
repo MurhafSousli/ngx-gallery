@@ -29,8 +29,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check formatting
+        run: npm run format:check
+
       - name: Lint
-        run: npm run lint-lib
+        run: npm run lint
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium

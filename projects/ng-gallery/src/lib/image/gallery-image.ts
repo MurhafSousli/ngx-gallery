@@ -6,14 +6,9 @@ import { SliderItem } from '../slider-item/slider-item';
  */
 @Directive({
   selector: 'img[galleryImage]',
-  host: {
-    '[class.g-image]': 'true',
-    '(load)': 'item.state.set("ready")',
-    '(error)': 'item.state.set("error")'
-  }
+  host: { '[class.g-image]': 'true', '(load)': 'item.state.set("ready")', '(error)': 'item.state.set("error")' }
 })
 export class GalleryImage {
-
   readonly item: SliderItem = inject(SliderItem);
 
   constructor() {

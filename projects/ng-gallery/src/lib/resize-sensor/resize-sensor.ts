@@ -33,7 +33,6 @@ interface ResizeSensorParams {
   providers: [{ provide: ResizeSensorContext, useExisting: ResizeSensor }]
 })
 export class ResizeSensor implements ResizeSensorContext {
-
   readonly nativeElement: HTMLElement = inject(ElementRef).nativeElement;
 
   private readonly sharedResizeObserver: SharedResizeObserver = inject(SharedResizeObserver);
@@ -42,9 +41,12 @@ export class ResizeSensor implements ResizeSensorContext {
 
   private readonly slider: SliderContext = inject(SliderContext, { self: true });
 
+  // A boolean, so the observers are not re-created whenever the rendered items change (e.g. virtual scroll)
+  private readonly hasRenderedItems: Signal<boolean> = computed(() => !!this.galleryRef.renderedItems().length);
+
   readonly resizeResource: ResourceRef<ResizeObserverResponse> = rxResource({
     params: () => {
-      if (!this.slider.isBrowser || !this.galleryRef.renderedItems().length) return undefined;
+      if (!this.slider.isBrowser || !this.hasRenderedItems()) return undefined;
 
       return {
         viewport: this.nativeElement,
@@ -57,22 +59,13 @@ export class ResizeSensor implements ResizeSensorContext {
         this.sharedResizeObserver.observe(params.viewport),
         this.sharedResizeObserver.observe(params.content)
       ]).pipe(
-        throttleTime(params.resizeDebounceTime, animationFrameScheduler, {
-          leading: true,
-          trailing: true
-        }),
+        throttleTime(params.resizeDebounceTime, animationFrameScheduler, { leading: true, trailing: true }),
         map(() => {
           // Use clientWidth/clientHeight instead of contentRect to avoid sub-pixel rendering noise
           // clientWidth/clientHeight are always integers and don't fluctuate due to browser rendering
           return {
-            viewport: {
-              width: params.viewport.clientWidth,
-              height: params.viewport.clientHeight
-            },
-            content: {
-              width: params.content.clientWidth,
-              height: params.content.clientHeight
-            }
+            viewport: { width: params.viewport.clientWidth, height: params.viewport.clientHeight },
+            content: { width: params.content.clientWidth, height: params.content.clientHeight }
           };
         }),
         distinctUntilChanged((prev: ResizeObserverResponse, curr: ResizeObserverResponse) => {
@@ -89,16 +82,14 @@ export class ResizeSensor implements ResizeSensorContext {
 
   readonly overrideSize: WritableSignal<ElementDimensions | null> = signal(null);
 
-  readonly viewportSize: Signal<ElementDimensions> = computed(() =>
-    this.overrideSize() ?? this.resizeResource.value()?.viewport
+  readonly viewportSize: Signal<ElementDimensions> = computed(
+    () => this.overrideSize() ?? this.resizeResource.value()?.viewport
   );
 
-  readonly contentSize: Signal<ElementDimensions> = computed(() =>
-    this.resizeResource.value()?.content
-  );
+  readonly contentSize: Signal<ElementDimensions> = computed(() => this.resizeResource.value()?.content);
 
   readonly layoutReady: Signal<boolean> = computed(() => {
-    return !!this.viewportSize() && !!this.contentSize()
+    return !!this.viewportSize() && !!this.contentSize();
   });
 
   readonly isScrollable: Signal<boolean> = computed(() => {
@@ -119,7 +110,12 @@ export class ResizeSensor implements ResizeSensorContext {
     return this.calculatePadding(adapter, adapter.content.lastElementChild, align, 'start');
   });
 
-  private calculatePadding(adapter: SliderAdapter, element: Element, align: GallerySnapAlign, edgeCase: 'start' | 'end'): number {
+  private calculatePadding(
+    adapter: SliderAdapter,
+    element: Element,
+    align: GallerySnapAlign,
+    edgeCase: 'start' | 'end'
+  ): number {
     // To keep calculating reactive, we must subscribe to contentSize changes,
     // Especially for auto-sized items. when cached loads too quickly, this avoids 0 padding.
     this.contentSize();
@@ -129,8 +125,8 @@ export class ResizeSensor implements ResizeSensorContext {
     const itemSize: number = element[adapter.offsetSize];
 
     if (align === 'center') {
-      return (viewportSize / 2) - (itemSize / 2);
+      return viewportSize / 2 - itemSize / 2;
     }
-    return align === edgeCase ? (viewportSize - itemSize) : null;
+    return align === edgeCase ? viewportSize - itemSize : null;
   }
 }

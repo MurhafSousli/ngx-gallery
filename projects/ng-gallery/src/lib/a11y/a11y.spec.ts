@@ -15,20 +15,20 @@ import { defaultOptions } from './a11y.default';
 @Component({
   imports: [GalleryModule],
   template: `
-    <gallery [items]="items()"
-             [style.width.px]="width()"
-             [style.height.px]="height()"
-             [itemSize]="itemSize()"
-             loop
-             scrollBehavior="auto"
-             [autoplay]="autoplay()">
-      <img *galleryItemDef="let item"
-           galleryImage
-           [src]="item.src"/>
+    <gallery
+      [items]="items()"
+      [style.width.px]="width()"
+      [style.height.px]="height()"
+      [itemSize]="itemSize()"
+      loop
+      scrollBehavior="auto"
+      [autoplay]="autoplay()"
+    >
+      <img *galleryItemDef="let item" galleryImage [src]="item.src" />
       <gallery-thumbs scrollBehavior="auto">
         <button *galleryItemDef="let item" galleryThumbClick>thumb</button>
       </gallery-thumbs>
-      <gallery-nav/>
+      <gallery-nav />
     </gallery>
   `
 })
@@ -91,7 +91,7 @@ describe('Accessibility (A11y)', () => {
       gallery.renderedItems().forEach((item: SliderItem) => {
         expect(item.nativeElement).not.toHaveAttribute('role');
         expect(item.nativeElement).toHaveAttribute('aria-roledescription', 'slide');
-        expect(item.nativeElement).toHaveAttribute('aria-label', `${ item.index() + 1 } / ${ item.count() }`);
+        expect(item.nativeElement).toHaveAttribute('aria-label', `${item.index() + 1} / ${item.count()}`);
         if (item.active()) {
           expect(item.nativeElement).toHaveAttribute('aria-current', 'true');
         } else {
@@ -108,7 +108,7 @@ describe('Accessibility (A11y)', () => {
         const button = item.nativeElement.querySelector('button');
         expect(button).not.toHaveAttribute('role');
         expect(button).toHaveAttribute('aria-roledescription', 'thumbnail');
-        expect(button).toHaveAttribute('aria-label', `Go to slide ${ item.index() + 1 }`);
+        expect(button).toHaveAttribute('aria-label', `Go to slide ${item.index() + 1}`);
         if (item.active()) {
           expect(button).toHaveAttribute('aria-current', 'true');
         } else {
@@ -179,11 +179,7 @@ describe('Accessibility (A11y)', () => {
 
     beforeEach(async () => {
       TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [
-          provideGalleryA11yOptions(false)
-        ]
-      });
+      TestBed.configureTestingModule({ providers: [provideGalleryA11yOptions(false)] });
       fixture = TestBed.createComponent(TestComponent);
       component = fixture.componentInstance;
       fixture.autoDetectChanges();
@@ -235,11 +231,7 @@ describe('Accessibility (A11y)', () => {
 
   describe('Live-region specifically disabled', () => {
     it('should disable live-region', async () => {
-      TestBed.configureTestingModule({
-        providers: [
-          provideGalleryA11yOptions({ liveRegion: false })
-        ]
-      });
+      TestBed.configureTestingModule({ providers: [provideGalleryA11yOptions({ liveRegion: false })] });
 
       const fixture = TestBed.createComponent(TestComponent);
       const component = fixture.componentInstance;

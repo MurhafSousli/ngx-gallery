@@ -1,0 +1,34 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ProgressStories from './Progress.stories';
+
+<Meta of={ProgressStories} />
+
+# Progress
+
+`gallery-progress` renders a spinner or a bar and can follow autoplay time or the finite gallery scroll range.
+
+## Autoplay
+
+The gallery must enable autoplay. The indicator follows the current autoplay interval and resets when the next slide starts.
+
+<Canvas of={ProgressStories.Autoplay} />
+
+## Gallery Scroll
+
+Place the indicator in a gallery slot. Scroll progress is available for finite galleries and is hidden for looped or cyclic galleries.
+
+<Canvas of={ProgressStories.Scroll} />
+
+## Thumbnail Progress
+
+Each thumbnail is an 8px translucent circle with a 16px gap. Add `galleryThumbAnimation` to each thumb element in `*galleryItemDef`: it links that thumb to the nearest matching main-slide slot, applies its timeline and range, and exposes the name as `--g-thumb-animation-timeline`. In infinite scrolling it follows the nearest repeated slot. Range and easing default to `cover` and `linear`; set `--g-thumb-animation-range` or `--g-thumb-animation-easing` on the thumb, or configure them globally with `ng-gallery-overrides`. The active pill's white fill follows the autoplay timer. `pause()` freezes the current interval; `play()` resumes it.
+
+<Canvas of={ProgressStories.ThumbnailProgress} />
+
+## Infinite Thumbnail Progress
+
+The timeline link follows the nearest repeated slide slot as the gallery wraps, while the thumbnail pill and autoplay fill keep the same CSS styling.
+
+<Canvas of={ProgressStories.InfiniteThumbnailProgress} />
+
+Scroll progress is hidden when scroll-driven animations are unsupported or reduced motion is requested.

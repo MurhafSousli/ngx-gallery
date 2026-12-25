@@ -1,0 +1,219 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ScrollAnimationsStories from './ScrollAnimations.stories';
+
+<Meta of={ScrollAnimationsStories} />
+
+# Scroll-Driven Animations
+
+The gallery slides with native scrolling (`scroll-snap-type`), so every item can drive a
+[scroll-driven animation](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations)
+while the user drags, swipes, scrolls or navigates.
+
+Each slider item declares an animation timeline called `--g-item-animation-timeline`. Its axis follows the
+gallery `orientation` (inline for horizontal, block for vertical). Import only the preset stylesheets you
+want from your app's global stylesheet, then apply their class to the content inside `*galleryItemDef`:
+
+```css
+@import 'ng-gallery/animations/fade.css';
+```
+
+```html
+<gallery [items]="items" gap="24" itemsPerView="1.6" snapAlign="center" forceSnap>
+  <img *galleryItemDef="let item" galleryImage class="g-view-fade" [src]="item.src" [alt]="item.alt" />
+</gallery>
+```
+
+Import `ng-gallery/animations/<preset>.css` using the preset name in the table below.
+Each provides a `g-view-*` class for gallery item content and a matching `g-thumb-view-*` class for thumbnail content.
+Put the class directly on the root element of `*galleryItemDef`, including an image. No wrapper is needed.
+For example, `g-view-fade` and `g-thumb-view-scale` can be used together to give the item and its thumbnail different effects.
+The styles respect `prefers-reduced-motion` and only run where view timelines are supported.
+
+## Gallery settings
+
+Use `orientation="horizontal"` unless noted. For the single-slide effects, leave `itemSize` unset:
+the slide must fill the viewport and the gap must be zero to cancel horizontal movement.
+
+| Preset        | `itemsPerView`  | `gap` (px) | Other settings                                                                               |
+| ------------- | --------------- | ---------- | -------------------------------------------------------------------------------------------- |
+| `fade`        | Any             | Any        | Slides move and fade. For visible neighbors try `1.6`, `snapAlign="center"` and `forceSnap`. |
+| `crossfade`   | `1`             | `0`        | Images dissolve in place. Use opaque images of the same size.                                |
+| `scale`       | Any             | Any        | Try `1.6`, `snapAlign="center"` and `forceSnap`. Also works vertically.                      |
+| `coverflow`   | `3`             | `0`        | `snapAlign="center"` and `forceSnap`. Perspective adds a small visual gap.                   |
+| `parallax`    | `1` recommended | Any        | The example uses `16`. Keep the image inside the clipping slide.                             |
+| `fade-out-up` | `1`             | `0`        | The outgoing slide rises vertically.                                                         |
+| `cube`        | `1`             | `0`        | A square gallery is recommended. Leave room beneath the faces for the shadow.                |
+| `flip`        | `1`             | `0`        | The images turn around the same center.                                                      |
+| `cards`       | `1`             | `0`        | Render two neighbors on each side. Try `initialIndex="3"` to start mid-stack.                |
+| `creative`    | `1`             | `0`        | Choose a modifier below or use the default Depth effect.                                     |
+
+For edge-to-edge images set `--g-item-image-size: cover` on the gallery. This crops images to fill each slide.
+
+### How the progress maps
+
+By default the animation range is `cover`:
+
+| Progress | Item position                |
+| -------- | ---------------------------- |
+| `0%`     | Starts entering the viewport |
+| `50%`    | Centered in the viewport     |
+| `100%`   | Fully left the viewport      |
+
+### Custom keyframes
+
+No preset import or special class is required. Define keyframes in a global stylesheet so Angular does not
+rename them, then set the animation name on the gallery or the root of `*galleryItemDef`.
+
+```css
+@keyframes product-focus {
+  0%,
+  100% {
+    filter: grayscale(1);
+    scale: 0.85;
+  }
+  50% {
+    filter: grayscale(0);
+    scale: 1;
+  }
+}
+```
+
+```html
+<gallery [items]="items" itemsPerView="1.6" snapAlign="center" forceSnap style="--g-item-animation-name: product-focus">
+  <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt" />
+</gallery>
+```
+
+Use `--g-thumb-animation-name` for thumbnails. Without a name, the gallery starts no animation.
+
+<Canvas of={ScrollAnimationsStories.CustomExample} />
+
+### Customize a preset
+
+Gallery variables are inherited defaults. If a preset sets a variable on the animated element, override it
+on that element. For example, with Fade on the slides and Scale on the thumbnails:
+
+```css
+gallery.product-gallery {
+  --g-item-animation-range: cover 10% cover 90%;
+  --g-item-animation-easing: ease-in-out;
+  --g-thumb-animation-easing: ease-out;
+}
+```
+
+| Slide variable                | Thumbnail variable             | Controls                                    |
+| ----------------------------- | ------------------------------ | ------------------------------------------- |
+| `--g-item-animation-name`     | `--g-thumb-animation-name`     | Custom or preset keyframe name              |
+| `--g-item-animation-timeline` | `--g-thumb-animation-timeline` | Timeline source, for example `view(inline)` |
+| `--g-item-animation-range`    | `--g-thumb-animation-range`    | Scroll interval, usually `cover`            |
+| `--g-item-animation-easing`   | `--g-thumb-animation-easing`   | Timing function, normally `linear`          |
+| `--g-item-animation-fill`     | `--g-thumb-animation-fill`     | Fill mode, normally `both`                  |
+
+Leave the timeline, range and easing at their defaults for effects that cancel slide movement, such as Cube
+and Crossfade. Changing them can move the images out of sync with the scroll position.
+
+### Link an outside element to its slide
+
+For thumbnail effects, import the desired preset stylesheet and add its `g-thumb-view-*` class to the thumb. The class selects the style; add `galleryThumbAnimation` when the thumb should follow its matching main slide's physical slot. That existing directive exposes `--g-thumb-animation-timeline` and, in an `infiniteScroll` gallery, follows the nearest repeated slot.
+Use `--g-thumb-animation-range` and `--g-thumb-animation-easing` to adjust the effect timing.
+
+```html
+<gallery>
+  <gallery-thumbs>
+    <button *galleryItemDef="let item" galleryThumbAnimation class="g-thumb-view-fade">
+      <img [src]="item.thumb" alt="" />
+    </button>
+  </gallery-thumbs>
+</gallery>
+```
+
+### Guidelines
+
+- **Animate the item content, not `.g-slider-item`.** The gallery measures the items to detect the
+  active item and to snap. Transforming the item itself would skew those measurements.
+- **Use the named timeline, not `view()`.** Items clip their content by default. The overlapping presets
+  allow the content to cross item boundaries while the gallery still clips the viewport.
+- Preset stylesheets already gate animations for view-timeline support and reduced motion; browsers without
+  support show the static gallery.
+
+## Examples
+
+### Fade
+
+<Canvas of={ScrollAnimationsStories.FadeExample} />
+
+### Crossfade
+
+Import `ng-gallery/animations/crossfade.css` and apply `g-view-crossfade` to dissolve between stationary images.
+
+<Canvas of={ScrollAnimationsStories.CrossfadeExample} />
+
+### Scale
+
+<Canvas of={ScrollAnimationsStories.ScaleExample} />
+
+### Coverflow
+
+<Canvas of={ScrollAnimationsStories.CoverflowExample} />
+
+### Parallax
+
+The image is enlarged and slides inside the item, which clips it.
+
+<Canvas of={ScrollAnimationsStories.ParallaxExample} />
+
+### Fade Out Up
+
+The outgoing image rises and fades while the next image fades in underneath it.
+
+<Canvas of={ScrollAnimationsStories.FadeOutUpExample} />
+
+### Cube
+
+Adjacent slides form two faces of a cube. A square gallery gives the turn equal width and height.
+
+<Canvas of={ScrollAnimationsStories.CubeExample} />
+
+### Flip
+
+A centered card flip as the item crosses the gallery viewport.
+
+<Canvas of={ScrollAnimationsStories.FlipExample} />
+
+### Cards
+
+The previous cards sit behind the active card on the left, and upcoming cards on the right. The stack mirrors in RTL.
+
+<Canvas of={ScrollAnimationsStories.CardsExample} />
+
+### Creative
+
+Import `ng-gallery/animations/creative.css`. Use `g-view-creative` alone for Depth, or add one of
+`g-creative-split`, `g-creative-push`, `g-creative-tumble`, `g-creative-spin` or `g-creative-hinge`.
+
+```html
+<gallery [items]="items" itemsPerView="1" gap="0">
+  <img
+    *galleryItemDef="let item"
+    galleryImage
+    class="g-view-creative g-creative-spin"
+    [src]="item.src"
+    [alt]="item.alt"
+  />
+</gallery>
+```
+
+For a custom effect, set `--g-creative-prev` (outgoing transform) and `--g-creative-next` (incoming transform)
+on the item. The centered slide always returns to its untransformed position.
+
+<Canvas of={ScrollAnimationsStories.CreativeExample} />
+
+### Vertical
+
+<Canvas of={ScrollAnimationsStories.VerticalExample} />
+
+### Linked Thumbnail
+
+The thumb uses its matching slide's view timeline, while the opacity and scale effect remains regular CSS.
+
+<Canvas of={ScrollAnimationsStories.LinkedThumbnailExample} />

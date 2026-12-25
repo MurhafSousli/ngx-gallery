@@ -54,7 +54,7 @@ describe('Intersection directive', () => {
     await vi.waitFor(() => {
       visibleItems = gallery.visibleEntries();
       expect(Object.keys(visibleItems).length).toBe(2);
-    })
+    });
 
     const queryElements: DebugElement[] = fixture.debugElement.queryAll(By.css('[sliderItem].g-visible-item'));
 
@@ -73,7 +73,6 @@ describe('Intersection directive', () => {
     expect(visibleItemsAfter[1].target).toBe(queryElementsAfter[0].nativeElement);
     expect(gallery.activeIndex()).toBe(1);
   });
-
 
   it('should detect the live index', async () => {
     await vi.waitUntil(() => gallery.hasVisibleItems());

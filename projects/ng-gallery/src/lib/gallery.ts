@@ -14,14 +14,15 @@ import {
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { GalleryLayoutDirective } from './gallery-layout';
+import { GalleryTimelineScope } from './directives/gallery-timeline-scope';
 import { Slider } from './slider/slider';
 import { SliderItem } from './slider-item/slider-item';
 import { NavigationTarget } from './models/slider.model';
 import { GalleryItemData } from './models/item.model';
 import { GalleryOptions, GalleryOrientation } from './models/config.model';
-import { BezierEasingOptions } from './smooth-scroll/smooth-scroll.model';
 import { GALLERY_OPTIONS } from './models/gallery.token';
 import { BASE_SLIDER_OPTIONS, BaseSliderOptions, GalleryRef } from './gallery-ref';
+import { BezierEasingOptions } from './smooth-scroll/smooth-scroll.model';
 
 function baseSliderOptionsFactory(): BaseSliderOptions {
   const globalConfig: GalleryOptions = inject(GALLERY_OPTIONS);
@@ -36,7 +37,6 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
     itemsPerView: globalConfig.itemsPerView,
     disableScroll: globalConfig.disableScroll,
     scrollBehavior: globalConfig.scrollBehavior,
-    scrollDuration: globalConfig.scrollDuration,
     disableMouseScroll: globalConfig.disableMouseScroll
   };
 }
@@ -51,53 +51,52 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
     '[attr.aria-label]': 'a11y?.containerLabel ?? null',
     '[attr.aria-roledescription]': 'a11y?.containerRoleDescription ?? null'
   },
-  hostDirectives: [GalleryLayoutDirective],
+  hostDirectives: [GalleryLayoutDirective, GalleryTimelineScope],
   template: `
     <g-slider #sensor="intersectionSensor">
       @let template = itemDef().templateRef;
       @let loaderTemplate = itemLoaderDef()?.templateRef;
       @let errorTemplate = itemErrorDef()?.templateRef;
       @let visibleEntries = sensor.visibleEntries();
-      @let active = activeIndex();
-      @let anchor = anchorIndex();
-      @for (item of items(); track i; let i = $index; let count = $count) {
-        <li sliderItem
-            [data]="item"
-            [index]="i"
-            [count]="count"
-            [active]="active === i"
-            [anchor]="anchor === i"
-            [visible]="!!visibleEntries[i]"
-            [template]="template"
-            [loaderTemplate]="loaderTemplate"
-            [errorTemplate]="errorTemplate">
-        </li>
+      @let active = activeSlot();
+      @let anchor = anchorSlot();
+      @let data = items();
+      @let count = itemsCount();
+      @for (slot of renderedSlots(); track slot) {
+        @let i = slotToIndex(slot);
+        <li
+          sliderItem
+          [data]="data[i]"
+          [index]="i"
+          [slot]="slot"
+          [count]="count"
+          [active]="active === slot"
+          [anchor]="anchor === slot"
+          [visible]="!!visibleEntries[slot]"
+          [template]="template"
+          [loaderTemplate]="loaderTemplate"
+          [errorTemplate]="errorTemplate"
+          [style.view-timeline-name]="'--g-item-animation-timeline, --g-gallery-slot-' + slot"
+        ></li>
       }
     </g-slider>
 
-    <ng-content select="gallery-thumbs, gallery-nav, gallery-counter, gallery-debug, [gallerySlot]"/>
+    <ng-content select="gallery-thumbs, gallery-nav, gallery-counter, gallery-debug, [gallerySlot]" />
 
     @if (a11y?.liveRegion && hasVisibleItems()) {
-      <div role="status"
-           [attr.aria-live]="suppressLiveRegion() ? 'off' : 'polite'"
-           aria-atomic="true"
-           class="sr-only">
+      <div role="status" [attr.aria-live]="suppressLiveRegion() ? 'off' : 'polite'" aria-atomic="true" class="sr-only">
         {{ liveRegion() }}
       </div>
     }
   `,
   styleUrls: ['../../variables.scss', 'gallery.scss'],
   providers: [
-    {
-      provide: BASE_SLIDER_OPTIONS,
-      useFactory: baseSliderOptionsFactory
-    },
+    { provide: BASE_SLIDER_OPTIONS, useFactory: baseSliderOptionsFactory },
     { provide: GalleryRef, useExisting: Gallery }
   ],
   imports: [Slider, SliderItem]
 })
 export class Gallery extends GalleryRef {
-
   /** Default options */
   private readonly defaultConfig: GalleryOptions = inject(GALLERY_OPTIONS);
 
@@ -114,10 +113,7 @@ export class Gallery extends GalleryRef {
    */
   protected readonly navigationSource: WritableSignal<NavigationTarget> = linkedSignal({
     // We track both the starting point and the 'live' truth from the observer
-    source: () => ({
-      initial: this.resolvedInitialIndex(),
-      current: this.activeIndex()
-    }),
+    source: () => ({ initial: this.resolvedInitialIndex(), current: this.activeSlot() }),
     computation: (src, previous): NavigationTarget => {
       // 1. If we have no previous state, we are at 'init'
       if (!previous) {
@@ -125,8 +121,9 @@ export class Gallery extends GalleryRef {
       }
       // 2. If activeIndex changed (e.g., via touchpad), sync the state
       // scroll directive will ignore source 'sync' in the main slider, but will update thumbnails navigation source
-      if (src.current !== previous.value.index) {
-        return { source: 'sync', index: src.current };
+      if (src.current !== untracked(() => this.resolveSlot(previous.value))) {
+        const index: number = untracked(() => this.slotToIndex(src.current));
+        return untracked(this.isCyclic) ? { source: 'sync', index, slot: src.current } : { source: 'sync', index };
       }
       // 3. Otherwise, keep the previous intent (prevents unnecessary emissions)
       return previous.value;
@@ -145,19 +142,26 @@ export class Gallery extends GalleryRef {
   /**
    * Sets the resize debounce time used in the resize observer
    */
-  override resizeDebounceTime: InputSignalWithTransform<number, string | number> = input<number, string | number>(this.defaultConfig.resizeDebounceTime, {
-    transform: numberAttribute
-  });
-
-  /**
-   * Sets the ease function used for smooth navigation between the items
-   */
-  override scrollEase: InputSignal<BezierEasingOptions> = input<BezierEasingOptions>(this.defaultConfig.scrollEase);
+  override resizeDebounceTime: InputSignalWithTransform<number, string | number> = input<number, string | number>(
+    this.defaultConfig.resizeDebounceTime,
+    { transform: numberAttribute }
+  );
 
   /**
    * Sets the sliding direction
    */
   override orientation: InputSignal<GalleryOrientation> = input<GalleryOrientation>(this.defaultConfig.orientation);
+
+  /** Duration of smooth navigation in milliseconds; inherited by thumbnails unless overridden. */
+  override readonly scrollDuration: InputSignalWithTransform<number, string | number> = input<number, string | number>(
+    this.defaultConfig.scrollDuration,
+    { transform: numberAttribute }
+  );
+
+  /** Cubic-bezier easing of smooth navigation; inherited by thumbnails unless overridden. */
+  override readonly scrollEase: InputSignal<BezierEasingOptions> = input<BezierEasingOptions>(
+    this.defaultConfig.scrollEase
+  );
 
   /** @internal */
   protected readonly liveRegion: Signal<string> = computed(() => {

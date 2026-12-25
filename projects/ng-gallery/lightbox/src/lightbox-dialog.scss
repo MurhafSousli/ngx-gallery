@@ -1,15 +1,21 @@
+@use '../../_view-transition';
+
 :host {
   /* --- MASTER DIMENSIONS & SHAPE --- */
-  width: 1100px;
-  height: 800px;
-  max-width: 94vw;
-  max-height: 90vh;
+  --lb-item-inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  inset: 0;
 
   /* --- CORE LAYOUT --- */
-  margin: auto;
+  margin: 0;
   padding: 0;
   border: none;
   overflow: hidden; /* Clips the gallery perfectly to the glass corners */
+  /* `showModal()` focuses the dialog itself, Safari draws a focus ring around the whole lightbox */
+  outline: none;
   display: none;
   flex-direction: column;
   box-sizing: border-box;
@@ -19,7 +25,7 @@
       0 20px 25px -5px rgba(0, 0, 0, 0.1),
       0 20px 25px -5px rgba(0, 0, 0, 0.5)
   ));
-  border-radius: var(--lb-container-shape, 26px);
+  border-radius: var(--lb-container-shape, 0);
 
   /* --- ANIMATION CUSTOMIZATION VARIABLES --- */
   /* Duration (Closing) */
@@ -32,8 +38,8 @@
 
   /* Initial Transform States */
   --lb-opacity-start: 0;
-  --lb-scale-start: 0.95;
-  --lb-translate-start: 0, 20px;
+  --lb-scale-start: 1;
+  --lb-translate-start: 0 0;
   --lb-rotate-start: 0deg;
 
   /* Applied Transforms */
@@ -54,6 +60,9 @@
 /* --- OPEN STATE --- */
 :host[open] {
   display: flex;
+}
+
+:host[open]:not([closing]) {
   opacity: 1;
   scale: 1;
   translate: 0 0;
@@ -67,8 +76,23 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :host[open][fallback] {
+    animation: lightbox-enter var(--lb-duration-in) var(--lb-timing-in);
+  }
+}
+
+@keyframes lightbox-enter {
+  from {
+    opacity: var(--lb-opacity-start);
+    scale: var(--lb-scale-start);
+    translate: var(--lb-translate-start);
+    rotate: var(--lb-rotate-start);
+  }
+}
+
 /* --- OPENING ANIMATION (ENTER) --- */
-:host[open] {
+:host[open]:not([closing]) {
   transition:
     opacity var(--lb-duration-in) var(--lb-timing-in),
     scale var(--lb-duration-in) var(--lb-timing-in),
@@ -91,7 +115,7 @@
     overlay var(--lb-duration-out) allow-discrete;
 }
 
-:host[open]::backdrop {
+:host[open]:not([closing])::backdrop {
   /* Final state: Semi-dark and Frosted */
   background-color: var(--lb-backdrop-color, rgba(0, 0, 0, 0.4));
   backdrop-filter: var(--lb-backdrop-filter, blur(0px) saturate(100%));
@@ -106,6 +130,13 @@
     background-color: rgba(0, 0, 0, 0);
     backdrop-filter: var(--lb-backdrop-filter-start, blur(0px) saturate(100%));
   }
+}
+
+/* Open but not shown yet, while a view transition prepares */
+:host[pending],
+:host[pending]::backdrop {
+  visibility: hidden;
+  transition: none;
 }
 
 /* --- ACCESSIBILITY: DIALOG & BACKDROP MOTION KILL --- */
@@ -166,10 +197,28 @@
     padding: 0;
   }
 
+  /* Slide keeps full size so swiping and empty-area clicks work; the media is inset and hugs its content. */
+  ::ng-deep .g-slider-item {
+    padding: var(--lb-item-inset);
+
+    .g-image {
+      width: auto;
+      height: auto;
+      max-width: var(--lb-image-max-width, 100%);
+      max-height: var(--lb-image-max-height, 100%);
+    }
+  }
+
   .g-close-button {
     position: absolute;
     top: 1rem;
     inset-inline-end: 1rem;
     z-index: 10;
+  }
+}
+
+@media (max-width: 767px) {
+  :host {
+    --lb-item-inset: 0.5rem;
   }
 }

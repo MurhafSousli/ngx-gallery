@@ -1,22 +1,27 @@
 import preview from '#.storybook/preview';
 import { moduleMetadata } from '@storybook/angular-vite';
-import { GalleryAutoplay, GalleryModule } from 'ng-gallery';
+import { signal } from '@angular/core';
+import { GalleryAutoplay, GalleryAutoplayState, GalleryItemData, GalleryModule } from 'ng-gallery';
 import { getHDImages } from '#.storybook/mocks/images.service';
+import { expect } from 'storybook/test';
 
 interface DemoArgs {
+  loop: boolean;
+  autoplayState: GalleryAutoplayState | 'waiting';
+  initialIndex: number;
   showSpinner: boolean;
   showProgressbar: boolean;
   uiColor: string;
   uiBgColor: string;
-};
+}
+
+const autoplayItemCount = 10;
 
 const meta = preview.meta<GalleryAutoplay & DemoArgs>({
   title: 'Addons/Autoplay',
   component: GalleryAutoplay,
   decorators: [
-    moduleMetadata({
-      imports: [GalleryModule],
-    }),
+    moduleMetadata({ imports: [GalleryModule] }),
     // Custom decorator to set the CSS variable dynamically without modifying template source code
     (storyFn, context) => {
       const story = storyFn();
@@ -27,19 +32,22 @@ const meta = preview.meta<GalleryAutoplay & DemoArgs>({
         // Set CSS variable on story container or gallery wrapper after frame renders
         requestAnimationFrame(() => {
           const galleryEl: HTMLElement = document.querySelector('gallery');
-          galleryEl?.style.setProperty('--g-autoplay-stroke-color', uiColor);
+          galleryEl?.style.setProperty('--g-progress-color', uiColor);
           console.log(`Set ${uiColor}`);
           if (uiBgColor) {
-            galleryEl?.style.setProperty('--g-autoplay-background-color', uiBgColor);
+            galleryEl?.style.setProperty('--g-progress-background-color', uiBgColor);
           }
         });
       }
 
       return story;
-    },
+    }
   ],
   args: {
+    loop: true,
+    autoplayState: 'waiting',
     autoplay: true,
+    initialIndex: 0,
     autoplayInterval: 3000,
     autoplayScrollBehavior: 'smooth',
     autoplayDirection: 'forward',
@@ -51,126 +59,109 @@ const meta = preview.meta<GalleryAutoplay & DemoArgs>({
     uiColor: '#3b78ff'
   },
   argTypes: {
-    autoplay: {
-      control: 'boolean',
-      table: {
-        defaultValue: { summary: "true" },
-      }
-    },
-    autoplayInterval: {
-      control: { type: 'number', min: 0, step: 500 },
-      table: {
-        defaultValue: { summary: "3000" },
-      }
-    },
+    loop: { control: 'boolean', table: { category: 'Gallery', defaultValue: { summary: 'true' } } },
+    initialIndex: { control: 'number', table: { category: 'Gallery', defaultValue: { summary: '0' } } },
+    autoplayState: { table: { disable: true } },
+    autoplay: { control: 'boolean', table: { defaultValue: { summary: 'true' } } },
+    autoplayInterval: { control: { type: 'number', min: 0, step: 500 }, table: { defaultValue: { summary: '3000' } } },
     autoplayScrollBehavior: {
       control: 'radio',
       options: ['smooth', 'auto'],
-      table: {
-        defaultValue: { summary: "smooth" },
-      }
+      table: { defaultValue: { summary: 'smooth' } }
     },
     autoplayDirection: {
       control: 'radio',
       options: ['forward', 'backward', 'ping-pong'],
-      table: {
-        type: { summary: "forward | backward | ping-pong" },
-        defaultValue: { summary: "forward" },
-      }
+      table: { type: { summary: 'forward | backward | ping-pong' }, defaultValue: { summary: 'forward' } }
     },
     autoplayPause: {
       control: 'radio',
       options: ['hover', 'click', 'never'],
-      table: {
-        type: { summary: "hover | click | never" },
-        defaultValue: { summary: "hover" },
-      }
+      table: { type: { summary: 'hover | click | never' }, defaultValue: { summary: 'hover' } }
     },
-    autoplaySteps: {
-      control: 'text',
-      table: {
-        defaultValue: { summary: 'page' },
-      }
-    },
+    autoplaySteps: { control: 'text', table: { defaultValue: { summary: 'page' } } },
     // Demo Controls
-    showSpinner: {
-      control: 'boolean',
-      table: { disable: true }
-    },
-    showProgressbar: {
-      control: 'boolean',
-      table: { disable: true }
-    },
-    uiColor: {
-      control: 'color',
-      table: { disable: true }
-    },
-    uiBgColor: {
-      control: 'color',
-      table: { disable: true }
-    }
-  },
+    showSpinner: { control: 'boolean', table: { disable: true } },
+    showProgressbar: { control: 'boolean', table: { disable: true } },
+    uiColor: { control: 'color', table: { disable: true } },
+    uiBgColor: { control: 'color', table: { disable: true } }
+  }
 });
 
+function renderAutoplayExample(args: object, items: GalleryItemData[], itemsPerView: number) {
+  const storyArgs = args as {
+    autoplay?: boolean;
+    autoplayState?: GalleryAutoplayState | 'waiting';
+    initialIndex?: number;
+  };
+  const autoplayEnabled = signal(storyArgs.autoplay ?? true);
+  const autoplayState = signal<GalleryAutoplayState | 'waiting'>(storyArgs.autoplayState ?? 'waiting');
+  const initialIndex = storyArgs.initialIndex ?? 0;
 
-export const Autoplay = meta.story({
-  loaders: [
-    async () => ({
-      items: await getHDImages('Boat'),
-    }),
-  ],
-  render: (args, { loaded: { items } }) => ({
-    props: { ...args, items },
+  return {
+    props: { ...args, items, itemsPerView, autoplayEnabled, autoplayState, initialIndex },
     template: `
-      <gallery loop
+      <p>Autoplay state: {{ autoplayState() }}</p>
+      <p>Slide {{ gallery.activeIndex() + 1 }} / {{ items.length }}</p>
+      <gallery #gallery="gallery"
+               #autoplay="galleryAutoplay"
+               [loop]="loop"
+               style="height: 240px"
                [items]="items"
-               [autoplay]="autoplay"
+               [initialIndex]="initialIndex"
+               [itemsPerView]="itemsPerView"
+               [autoplay]="autoplayEnabled()"
+               (autoplayChange)="autoplayEnabled.set($event)"
                [autoplayInterval]="autoplayInterval"
                [autoplayScrollBehavior]="autoplayScrollBehavior"
                [autoplayDirection]="autoplayDirection"
                [autoplayPause]="autoplayPause"
-               (autoplayChange)="autoplayChange($event)">
-        <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+               [autoplaySteps]="autoplaySteps"
+               (autoplayStateChange)="autoplayState.set($event)">
+        <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt" />
 
         @if (showSpinner) {
-          <gallery-autoplay gallerySlot gallerySlotJustify="end" gallerySlotAlign="start"/>
+          <gallery-progress source="autoplay" gallerySlot gallerySlotJustify="end" gallerySlotAlign="start"/>
         }
         @if (showProgressbar) {
-          <gallery-autoplay gallerySlot gallerySlotAlign="end" mode="progressbar"/>
+          <gallery-progress source="autoplay" gallerySlot gallerySlotAlign="end" mode="progressbar"/>
         }
       </gallery>
-    `,
-  })
+      <div class="story-actions" role="group" aria-label="Autoplay controls">
+        <button type="button" [disabled]="autoplayState() === 'playing' || autoplayState() === 'ended'" (click)="autoplay.play()">Play</button>
+        <button type="button" [disabled]="autoplayState() !== 'playing'" (click)="autoplay.pause()">Pause</button>
+        <button type="button" [disabled]="autoplayState() === 'stopped' || autoplayState() === 'ended'" (click)="autoplay.stop()">Stop</button>
+        <button type="button" (click)="autoplay.restart()">Restart</button>
+      </div>
+    `
+  };
+}
+
+export const Autoplay = meta.story({
+  loaders: [async () => ({ items: await getHDImages('Boat') })],
+  render: (args, { loaded: { items } }) => renderAutoplayExample(args, items, 1)
 });
 
+export const OneSlidePerView = meta.story({
+  args: { loop: false, autoplayState: 'waiting', autoplayInterval: 2000, autoplayPause: 'never', autoplaySteps: 1 },
+  loaders: [async () => ({ items: await getHDImages('Autoplay', autoplayItemCount, 'fixed') })],
+  render: (args, { loaded: { items } }) => renderAutoplayExample(args, items, 1),
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('img', { name: /^Photo/ })).toHaveLength(autoplayItemCount);
+  }
+});
 
-// export const AutoplayMultipleItemsPerView = meta.story({
-//   loaders: [
-//     async () => ({
-//       items: await getHDImages('Boat'),
-//     }),
-//   ],
-//   render: (args, { loaded: { items } }) => ({
-//     props: { ...args, items },
-//     template: `
-//       <gallery loop
-//                [items]="items"
-//                itemsPerView="3"
-//                [autoplay]="autoplay"
-//                [autoplayInterval]="autoplayInterval"
-//                [autoplayScrollBehavior]="autoplayScrollBehavior"
-//                [autoplayDirection]="autoplayDirection"
-//                [autoplayPause]="autoplayPause"
-//                (autoplayStateChange)="autoplayChange($event)">
-//         <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
-//
-//         @if (showSpinner) {
-//           <gallery-autoplay gallerySlot gallerySlotJustify="end" gallerySlotAlign="start"/>
-//         }
-//         @if (showProgressbar) {
-//           <gallery-autoplay gallerySlot gallerySlotAlign="end" mode="progressbar"/>
-//         }
-//       </gallery>
-//     `,
-//   })
-// });
+export const MultipleSlidesPerView = meta.story({
+  args: {
+    loop: false,
+    autoplayState: 'waiting',
+    autoplayInterval: 2000,
+    autoplayPause: 'never',
+    autoplaySteps: 'page'
+  },
+  loaders: [async () => ({ items: await getHDImages('Autoplay', autoplayItemCount, 'fixed') })],
+  render: (args, { loaded: { items } }) => renderAutoplayExample(args, items, 3),
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('img', { name: /^Photo/ })).toHaveLength(autoplayItemCount);
+  }
+});

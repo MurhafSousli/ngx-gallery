@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Addons/Autoplay Technical Specs" />
+
+# Autoplay Technical Specs
+
+This reference describes autoplay at gallery boundaries and when the input or gallery state changes. For setup and usage examples, see the [Autoplay guide](?path=/docs/addons-autoplay--docs).
+
+## Playback Boundaries
+
+| Case                                           | Behavior                                                              |
+| ---------------------------------------------- | --------------------------------------------------------------------- |
+| Finite forward playback (`loop=false`)         | Advances to the last visible page, then ends immediately on arrival.  |
+| Finite backward playback (`loop=false`)        | Advances to the first visible page, then ends immediately on arrival. |
+| One item, finite playback                      | Ends as soon as the item is ready.                                    |
+| Empty gallery                                  | Waits for items; it does not end.                                     |
+| `loop=true`                                    | Continues wrapping; it does not end.                                  |
+| `autoplayDirection="ping-pong"`                | Continues reversing at each boundary; it does not end.                |
+| Active infinite scroll with more than one item | Continues through the cyclic track; it does not end.                  |
+| Infinite scroll with zero or one item          | Empty waits; one item ends as finite playback.                        |
+
+Visible items must finish loading before their timer starts. Finite playback leaves the gallery at its boundary, keeps progress complete, and does not start another interval. `autoplaySteps` controls the navigation stride; set the initial index to the first item when the first round should begin there.
+
+## States And Outputs
+
+| Event                                        | State/output                                                                                                                  |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Timer is running                             | `autoplayStateChange` emits `playing`.                                                                                        |
+| Hover or pointer interaction pauses playback | Emits `paused`; playback resumes when the interaction ends. Set `autoplayPause="never"` to disable interaction-based pausing. |
+| Consumer disables autoplay                   | Stops immediately and reports `stopped` through `autoplayStateChange`.                                                        |
+| Finite playback reaches its boundary         | Reports `ended` and emits `autoplayChange(false)`.                                                                            |
+
+Bind `[(autoplay)]` to receive the completion output and keep the consumer's value in sync. The `ended` state remains until autoplay is explicitly enabled again.
+
+## Imperative Controls
+
+The `GalleryAutoplay` directive is exported as `galleryAutoplay` for template references.
+
+| Method      | Behavior                                                                                                                               |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `play()`    | Starts or resumes from the current slide. It does nothing after finite playback has ended; use `restart()` to replay.                  |
+| `stop()`    | Stops the timer, clears progress, and preserves the current slide.                                                                     |
+| `restart()` | Returns to the resolved `initialIndex`, then starts a fresh run. Returns a promise that resolves `false` if navigation is interrupted. |
+
+Imperative methods emit `autoplayChange` when they change the enabled value. External changes to the `autoplay` input take precedence over an outstanding imperative override.

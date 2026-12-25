@@ -1,7 +1,11 @@
 import { NgZone } from '@angular/core';
 import { Observable, Subscriber } from 'rxjs';
 
-export function createIntersectionObserver(options: IntersectionObserverInit, elements: Element[], zone: NgZone): Observable<IntersectionObserverEntry[]> {
+export function createIntersectionObserver(
+  options: IntersectionObserverInit,
+  elements: Element[],
+  zone: NgZone
+): Observable<IntersectionObserverEntry[]> {
   return new Observable((obs: Subscriber<IntersectionObserverEntry[]>) => {
     zone.runOutsideAngular(() => {
       const io: IntersectionObserver = new IntersectionObserver(
@@ -16,4 +20,3 @@ export function createIntersectionObserver(options: IntersectionObserverInit, el
     });
   });
 }
-

@@ -1,0 +1,66 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as GridStories from './Grid.stories';
+
+<Meta title="Documentations/Grid/View transitions" />
+
+# Grid View Transitions
+
+The grid's `viewTransition` input morphs a thumbnail into a gallery slide or into the Lightbox opened from that thumbnail. In a gallery, `animateOrder` also transitions the remaining thumbnails when the active item changes. These effects are opt-in and ignored when the browser does not support the View Transition API or the user prefers reduced motion.
+
+## Grid inside a gallery
+
+Add `viewTransition` to a grid placed inside a `gallery`. The clicked thumbnail morphs into the gallery slide, and the active item is removed from the grid. `GalleryModule` includes the directive; when importing standalone components, also import `GalleryGridViewTransition` from `ng-gallery`.
+
+<Canvas
+  of={GridStories.GalleryViewTransition}
+  source={{
+    language: 'html',
+    code: `<gallery [items]="items" style="height: 480px">
+  <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+  <gallery-nav/>
+  <gallery-grid gallerySlot="end" viewTransition [columns]="columns" [size]="size" [gap]="gap"/>
+</gallery>`
+  }}
+/>
+
+## Grid to lightbox
+
+Pass the Lightbox to the grid and add `viewTransition`. The clicked thumbnail morphs into the Lightbox image, and back when the Lightbox closes on the item it opened at.
+
+<Canvas
+  of={GridStories.LightboxViewTransition}
+  source={{
+    language: 'html',
+    code: `<ng-template lightbox #lightbox="lightbox">
+  <gallery [items]="items">
+    <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+    <gallery-nav/>
+    <gallery-counter/>
+  </gallery>
+</ng-template>
+
+<gallery-grid [items]="items" [lightbox]="lightbox" viewTransition [layout]="layout" [size]="size" [gap]="gap" [aspectRatio]="aspectRatio">
+  <button *galleryGridItemDef="let item">
+    <img [src]="item.thumb" [alt]="item.alt" loading="lazy"/>
+  </button>
+</gallery-grid>`
+  }}
+/>
+
+## Animated order in a gallery
+
+Add `animateOrder` alongside `viewTransition` to animate the remaining thumbnails when navigating within a gallery. The active item leaves the grid, and the others transition into their new positions.
+
+<Canvas
+  of={GridStories.AnimateOrder}
+  source={{
+    language: 'html',
+    code: `<gallery [items]="items" style="height: 480px">
+  <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+  <gallery-nav/>
+  <gallery-grid gallerySlot="end" viewTransition animateOrder [columns]="columns" [size]="size" [gap]="gap"/>
+</gallery>`
+  }}
+/>
+
+The transition waits briefly for the target image to load, so it looks best when the image is cached. Set `--g-view-transition-duration` on `:root` to change the duration (350ms by default).

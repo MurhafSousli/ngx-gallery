@@ -10,15 +10,15 @@ import { IntersectionSensor } from '../observers/intersection-sensor';
   imports: [GalleryModule],
   template: `
     <gallery [items]="items" [style.width.px]="width()" [style.height.px]="height()">
-      <img *galleryItemDef="let item"
-           galleryImage
-           [src]="item.src"/>
-      <gallery-thumbs [position]="position()"
-                      [floating]="floating()"
-                      [itemSize]="itemSize()"
-                      [thickness]="thickness()"
-                      [disableScroll]="disableScroll()"
-                      [detach]="detach()">
+      <img *galleryItemDef="let item" galleryImage [src]="item.src" />
+      <gallery-thumbs
+        [position]="position()"
+        [floating]="floating()"
+        [itemSize]="itemSize()"
+        [thickness]="thickness()"
+        [disableScroll]="disableScroll()"
+        [detach]="detach()"
+      >
         <button *galleryItemDef="let item" galleryThumbClick>thumb</button>
       </gallery-thumbs>
     </gallery>
@@ -88,31 +88,20 @@ describe('Gallery thumbs component', () => {
 
   it('should sync thumbnails navigation state from main navigation state', async () => {
     await vi.waitFor(() => {
-      expect(thumbsComponent.navigationState()).toEqual({
-        index: 0,
-        source: 'init',
-        behavior: 'auto'
-      });
+      expect(thumbsComponent.navigationState()).toEqual({ index: 0, source: 'init', behavior: 'auto' });
     });
 
     // Trigger index change in the main slider
     gallery.goTo({ index: 2, behavior: 'auto' });
 
     await vi.waitFor(() => {
-      expect(thumbsComponent.navigationState()).toEqual({
-        index: 2,
-        source: 'api',
-        behavior: 'auto'
-      });
+      expect(thumbsComponent.navigationState()).toEqual({ index: 2, source: 'api', behavior: 'auto' });
     });
 
     // Mimic a scroll by forcing the active index to change, this triggers a sync navigation source in the main slider
     (intersectionSensor.stableIndex as WritableSignal<number>).set(1);
     await vi.waitFor(() => {
-      expect(thumbsComponent.navigationState()).toEqual({
-        source: 'api',
-        index: 1
-      });
+      expect(thumbsComponent.navigationState()).toEqual({ source: 'api', index: 1 });
     });
   });
 
@@ -166,11 +155,7 @@ describe('Gallery thumbs component', () => {
       expect(gallery.activeIndex()).toBe(2);
     });
 
-    expect(thumbsComponent.navigationState()).toEqual({
-      source: 'init',
-      behavior: 'auto',
-      index: 0
-    });
+    expect(thumbsComponent.navigationState()).toEqual({ source: 'init', behavior: 'auto', index: 0 });
   });
 
   it('should set thumbnails width and height styles', () => {
@@ -178,10 +163,7 @@ describe('Gallery thumbs component', () => {
     component.thickness.set(80);
     fixture.detectChanges();
 
-    expect(thumbsComponent.renderedItems()[0].nativeElement).toHaveStyle({
-      width: '150px',
-      height: '80px'
-    });
+    expect(thumbsComponent.renderedItems()[0].nativeElement).toHaveStyle({ width: '150px', height: '80px' });
   });
 
   it('should update host attributes for boolean signals', () => {
@@ -199,20 +181,18 @@ describe('Gallery thumbs component', () => {
     { pos: 'top', expectedOrient: 'horizontal' },
     { pos: 'bottom', expectedOrient: 'horizontal' },
     { pos: 'start', expectedOrient: 'vertical' },
-    { pos: 'end', expectedOrient: 'vertical' },
+    { pos: 'end', expectedOrient: 'vertical' }
   ];
 
-  it.each(positionTable)('should set orientation to $expectedOrient and position to $pos',
+  it.each(positionTable)(
+    'should set orientation to $expectedOrient and position to $pos',
     async ({ pos, expectedOrient }) => {
       component.position.set(pos as GalleryDock);
       fixture.detectChanges();
 
       expect(thumbsComponent.orientation()).toBe(expectedOrient);
       expect(thumbsElement).toHaveAttribute('position', pos);
-      expect(thumbsElement).toHaveStyle({
-        gridArea: pos,
-        zIndex: '1'
-      });
+      expect(thumbsElement).toHaveStyle({ gridArea: `${pos}-adjacent`, zIndex: '1' });
     }
   );
 
@@ -220,7 +200,7 @@ describe('Gallery thumbs component', () => {
     { pos: 'top', align: 'start', justify: 'center', orient: 'horizontal' },
     { pos: 'bottom', align: 'end', justify: 'center', orient: 'horizontal' },
     { pos: 'start', align: 'center', justify: 'start', orient: 'vertical' },
-    { pos: 'end', align: 'center', justify: 'end', orient: 'vertical' },
+    { pos: 'end', align: 'center', justify: 'end', orient: 'vertical' }
   ];
 
   it.each(floatingTable)(
@@ -232,12 +212,7 @@ describe('Gallery thumbs component', () => {
 
       expect(thumbsComponent.orientation()).toBe(orient);
       expect(thumbsElement).toHaveAttribute('floating');
-      expect(thumbsElement).toHaveStyle({
-        zIndex: '2',
-        gridArea: 'center',
-        alignSelf: align,
-        justifySelf: justify
-      });
+      expect(thumbsElement).toHaveStyle({ zIndex: '2', gridArea: 'center', alignSelf: align, justifySelf: justify });
     }
   );
 
@@ -258,9 +233,7 @@ describe('Gallery thumbs component', () => {
     component.disableScroll.set(true);
     fixture.detectChanges();
     expect(thumbsElement).toHaveAttribute('scrollDisabled');
-    expect(sliderComponent.nativeElement).toHaveStyle({
-      overflow: 'hidden'
-    });
+    expect(sliderComponent.nativeElement).toHaveStyle({ overflow: 'hidden' });
 
     sliderComponent.nativeElement.scrollLeft = 100;
     expect(sliderComponent.nativeElement.scrollLeft).toBe(0);

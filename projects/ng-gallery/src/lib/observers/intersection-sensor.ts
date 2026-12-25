@@ -10,20 +10,12 @@ import {
   ResourceRef
 } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import {
-  map,
-  filter,
-  fromEvent,
-  observeOn,
-  distinctUntilChanged,
-  animationFrameScheduler
-} from 'rxjs';
+import { map, filter, fromEvent, observeOn, distinctUntilChanged, animationFrameScheduler } from 'rxjs';
 import { createIntersectionObserver } from './intersection-observer';
 import { GalleryRef } from '../gallery-ref';
 import { SliderContext } from '../slider/slider.token';
 import { ResizeSensorContext } from '../resize-sensor/resize-sensor.token';
 import { IntersectionSensorContext } from './intersection-sensor.token';
-
 
 /**
  * visibleEntriesThreshold
@@ -44,7 +36,6 @@ const visibleEntriesThreshold: number[] = [0.0001, 0.999];
   providers: [{ provide: IntersectionSensorContext, useExisting: IntersectionSensor }]
 })
 export class IntersectionSensor implements IntersectionSensorContext {
-
   private readonly zone: NgZone = inject(NgZone);
 
   private readonly galleryRef: GalleryRef = inject(GalleryRef);
@@ -56,7 +47,7 @@ export class IntersectionSensor implements IntersectionSensorContext {
   readonly resizeSensor: ResizeSensorContext = inject(ResizeSensorContext, { self: true });
 
   private readonly itemsElements: Signal<HTMLElement[]> = computed(() => {
-    return this.galleryRef.renderedItems().map((item) => item.nativeElement);
+    return this.galleryRef.renderedItems().map(item => item.nativeElement);
   });
 
   /**
@@ -66,10 +57,7 @@ export class IntersectionSensor implements IntersectionSensorContext {
     params: () => {
       // Skip if in SSR
       if (!this.slider.isBrowser || !this.resizeSensor.layoutReady()) return undefined;
-      return {
-        elements: this.itemsElements(),
-        rootMargin: this.slider.adapter().getVisibleEntriesRootMargin(),
-      };
+      return { elements: this.itemsElements(), rootMargin: this.slider.adapter().getVisibleEntriesRootMargin() };
     },
     stream: ({ params }) => {
       const options: IntersectionObserverInit = {
@@ -84,23 +72,31 @@ export class IntersectionSensor implements IntersectionSensorContext {
   /**
    * Signal that tracks the current set of visible items.
    */
-  readonly visibleEntries: Signal<Record<string, IntersectionObserverEntry>> = linkedSignal<IntersectionObserverEntry[], Record<string, IntersectionObserverEntry>>({
-    source: this.visibleEntriesResource.value,
-    computation: (newEntries: IntersectionObserverEntry[], previous: {
-      value: Record<string, IntersectionObserverEntry>
-    }) => {
-      // Preserve existing visible entries
-      const baseState: Record<string, IntersectionObserverEntry> = { ...previous?.value };
+  readonly visibleEntries: Signal<Record<string, IntersectionObserverEntry>> = linkedSignal<
+    { entries: IntersectionObserverEntry[]; elements: HTMLElement[] },
+    Record<string, IntersectionObserverEntry>
+  >({
+    source: () => ({ entries: this.visibleEntriesResource.value(), elements: this.itemsElements() }),
+    computation: (
+      { entries: newEntries, elements },
+      previous: { value: Record<string, IntersectionObserverEntry> }
+    ) => {
+      // Preserve existing visible entries of the elements that are still rendered
+      const rendered = new Set<Element>(elements);
+      const baseState: Record<string, IntersectionObserverEntry> = {};
+      for (const [slot, entry] of Object.entries(previous?.value ?? {})) {
+        if (rendered.has(entry.target)) baseState[slot] = entry;
+      }
 
       if (!newEntries) return baseState;
 
       // Update the state with new changes
       return newEntries.reduce((state: Record<string, IntersectionObserverEntry>, entry: IntersectionObserverEntry) => {
-        const index: string = entry.target.getAttribute('galleryIndex');
-        if (entry.isIntersecting) {
-          state[index] = entry;
-        } else {
-          delete state[index];
+        const slot: string = entry.target.getAttribute('gallerySlot');
+        if (entry.isIntersecting && rendered.has(entry.target)) {
+          state[slot] = entry;
+        } else if (state[slot]?.target === entry.target) {
+          delete state[slot];
         }
         return state;
       }, baseState);
@@ -125,31 +121,35 @@ export class IntersectionSensor implements IntersectionSensorContext {
 
       // To keep the initial active entry accurate, we must subscribe to contentSize changes,
       // Especially for auto-sized items. when cached loads too quickly, this avoids inaccurate active index.
-      this.resizeSensor.contentSize()
+      this.resizeSensor.contentSize();
 
-      return {
-        elements: this.itemsElements(),
-        rootMargin: this.snapAlignRootMargin()
-      };
+      return { elements: this.itemsElements(), rootMargin: this.snapAlignRootMargin() };
     },
     stream: ({ params }) => {
-      return createIntersectionObserver({
-        root: this.nativeElement,
-        threshold: 0,
-        rootMargin: params.rootMargin
-      }, params.elements, this.zone).pipe(
+      return createIntersectionObserver(
+        { root: this.nativeElement, threshold: 0, rootMargin: params.rootMargin },
+        params.elements,
+        this.zone
+      ).pipe(
         map((entries: IntersectionObserverEntry[]) => {
-          return entries
-            // Get all items currently touching the 1px center line
-            .filter((entry: IntersectionObserverEntry) => entry.isIntersecting)
-            // If multiple items touch the center (rare with 1px, but possible),
-            // pick the one with the highest ratio.
-            .reduce((acc: IntersectionObserverEntry, entry: IntersectionObserverEntry) =>
-              acc && acc.intersectionRatio > entry.intersectionRatio ? acc : entry, null)
+          return (
+            entries
+              // Get all items currently touching the 1px center line
+              .filter((entry: IntersectionObserverEntry) => entry.isIntersecting)
+              // If multiple items touch the center (rare with 1px, but possible),
+              // pick the one with the highest ratio.
+              .reduce(
+                (acc: IntersectionObserverEntry, entry: IntersectionObserverEntry) =>
+                  acc && acc.intersectionRatio > entry.intersectionRatio ? acc : entry,
+                null
+              )
+          );
         }),
         filter(Boolean),
         // Prevent rapid flickering if subpixel oscillates
-        distinctUntilChanged((prev: IntersectionObserverEntry, curr: IntersectionObserverEntry) => prev.target === curr.target)
+        distinctUntilChanged(
+          (prev: IntersectionObserverEntry, curr: IntersectionObserverEntry) => prev.target === curr.target
+        )
       );
     }
   });
@@ -164,15 +164,16 @@ export class IntersectionSensor implements IntersectionSensorContext {
   private readonly initialHydration: Signal<boolean> = computed(() => !!this.activeEntryResource.value());
 
   /**
-   * The "Live" Index: updates immediately as items pass the center
+   * The "Live" Index: updates immediately as items pass the center.
+   * It is the item's track slot, which equals its index unless a scroll addon is used.
    */
   readonly anchorIndex: Signal<number> = linkedSignal<IntersectionObserverEntry, number>({
     source: this.activeEntryResource.value,
     computation: (entry: IntersectionObserverEntry, previous: { value: number }) => {
       if (entry) {
-        return Number(entry.target.getAttribute('galleryIndex'));
+        return Number(entry.target.getAttribute('gallerySlot'));
       }
-      return previous?.value ?? untracked(this.galleryRef.resolvedInitialIndex);
+      return previous?.value ?? untracked(this.galleryRef.initialSlot);
     }
   });
 
@@ -192,6 +193,31 @@ export class IntersectionSensor implements IntersectionSensorContext {
     ),
     { initialValue: 0 }
   );
+
+  /**
+   * Sorted slots of the visible items that fit in the viewport, measured when visibility, scroll end or layout changes.
+   * Not derived from intersection ratios: Chrome pixel-snaps the observed target position,
+   * so a fitting item with a fractional position can report a ratio below 1.
+   */
+  readonly fullyVisibleSlots: Signal<number[]> = computed(() => {
+    const entries: [string, IntersectionObserverEntry][] = Object.entries(this.visibleEntries());
+    this.scrollEndTrigger();
+    this.slider.status();
+    this.resizeSensor.viewportSize();
+    this.resizeSensor.contentSize();
+    if (!entries.length) return [];
+
+    const { startProperty, endProperty } = this.slider.adapter();
+    const root: DOMRect = this.nativeElement.getBoundingClientRect();
+    return entries
+      .filter(([, entry]: [string, IntersectionObserverEntry]) => {
+        const rect: DOMRect = entry.target.getBoundingClientRect();
+        // Scroll offsets are whole pixels while item positions are fractional, so a resting item can be clipped by a sub-pixel
+        return rect[startProperty] > root[startProperty] - 1 && rect[endProperty] < root[endProperty] + 1;
+      })
+      .map(([slot]: [string, IntersectionObserverEntry]) => Number(slot))
+      .sort((a: number, b: number) => a - b);
+  });
 
   /**
    * The stableIndex is derived through a three-stage logic:

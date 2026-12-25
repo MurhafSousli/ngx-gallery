@@ -35,7 +35,6 @@ describe('Resize sensor directive', () => {
    * Snap Alignment & Intersection Observer (Snap Anchor)
    */
   describe('snapAlign: Positioning the Snap Anchor', () => {
-
     it('should anchor to the center by default (rootMargin: 0px -50%)', async () => {
       // Test: snapAlign is 'center'
       // Result: The active index changes exactly when an item crosses the viewport midline.
@@ -86,9 +85,7 @@ describe('Resize sensor directive', () => {
   });
 
   describe('forceSnap: Boundary Padding (The "Reach")', () => {
-
     describe('When more than one item is visible', () => {
-
       it('should calculate (Viewport - Item) / 2 for both sides when snapAlign is "center"', async () => {
         // Setup: itemsPerView: 2, forceSnap: true, snapAlign: 'center'
         // Result: snapPaddingStart and snapPaddingEnd should be equal and non-zero.
@@ -162,9 +159,7 @@ describe('Resize sensor directive', () => {
 
     const startSize: string = getComputedStyle(sliderComponent.nativeElement, ':before').flexBasis;
     const endSize: string = getComputedStyle(sliderComponent.nativeElement, ':after').flexBasis;
-    expect(startSize).toBe(start ? `${ start }px` : 'auto');
-    expect(endSize).toBe(end ? `${ end }px` : 'auto');
+    expect(startSize).toBe(start ? `${start}px` : 'auto');
+    expect(endSize).toBe(end ? `${end}px` : 'auto');
   }
-
-
 });

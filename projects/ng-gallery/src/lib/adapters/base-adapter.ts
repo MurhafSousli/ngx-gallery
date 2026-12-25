@@ -1,8 +1,9 @@
 export abstract class SliderAdapter {
+  abstract readonly scrollSnapType: string;
 
-  readonly abstract scrollSnapType: string;
+  abstract readonly startProperty: 'left' | 'top';
 
-  readonly abstract startProperty: 'left' | 'top';
+  abstract readonly endProperty: 'right' | 'bottom';
 
   abstract readonly sizeProperty: 'width' | 'height';
 
@@ -24,6 +25,5 @@ export abstract class SliderAdapter {
 
   abstract getDraggingProperty(e: MouseEvent): number;
 
-  protected constructor(public slider: HTMLElement) {
-  }
+  protected constructor(public slider: HTMLElement) {}
 }

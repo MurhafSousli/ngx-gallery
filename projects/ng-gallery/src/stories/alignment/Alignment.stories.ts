@@ -6,18 +6,12 @@ import { getSlides } from '#.storybook/mocks/slides.service';
 const meta = preview.meta({
   title: 'Documentations/Alignment',
   component: Gallery,
-  decorators: [
-    moduleMetadata({
-      imports: [GalleryModule]
-    }),
-  ]
+  decorators: [moduleMetadata({ imports: [GalleryModule] })]
 });
 
 export const CenterAlingmentExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -31,15 +25,13 @@ export const CenterAlingmentExample = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
-  }),
+    `
+  })
 });
 
 export const StartAlingmentExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -54,15 +46,13 @@ export const StartAlingmentExample = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
-  }),
+    `
+  })
 });
 
 export const EndAlingmentExample = meta.story({
   tags: ['!dev'],
-  loaders: [
-    async () => ({ items: await getSlides() }),
-  ],
+  loaders: [async () => ({ items: await getSlides() })],
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
@@ -77,6 +67,6 @@ export const EndAlingmentExample = meta.story({
         </div>
         <gallery-nav/>
       </gallery>
-    `,
-  }),
+    `
+  })
 });

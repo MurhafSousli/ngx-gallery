@@ -26,11 +26,22 @@ Simply drop the component inside the gallery.
 
 <Canvas of={CounterStories.Counter}/>
 
-You can toggle the vertical alignment between `top` (default) and `bottom`.
+The counter floats by default. Use `position` and `placement` to choose an edge or corner:
 
 ```html
-<gallery-counter align="bottom"/>
+<gallery-counter position="bottom" placement="end"/>
 ```
+
+Use the boolean `docked` attribute to place the counter in the gallery layout instead of floating over the slider:
+
+```html
+<gallery-counter position="bottom" placement="start" docked/>
+```
+
+- `position`: `top`, `bottom`, `start`, or `end` (default: `top`)
+- `placement`: `start`, `center`, or `end` (default: `center`)
+- `docked`: reserves space in the gallery layout (default: `false`)
+
 
 ## Custom Counter Template Example
 

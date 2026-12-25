@@ -73,6 +73,19 @@ To keep the active thumbnail centered, use the `centralized` attribute.
 
 ## Scroll behavior
 
+Thumbnail smooth scrolling inherits the gallery's `scrollDuration` and `scrollEase`.
+Set either input on `gallery-thumbs` to override it independently:
+
+```html
+<gallery [scrollDuration]="600" [scrollEase]="galleryEase">
+  <gallery-thumbs [scrollDuration]="250" [scrollEase]="thumbEase">
+    <!-- thumbnail template -->
+  </gallery-thumbs>
+</gallery>
+```
+
+<Canvas of={ThumbnailsStories.CustomScrollTiming}/>
+
 To disable smooth scrolling of thumbnails, set the `scrollBehavior` attribute to `auto`.
 
 ```html

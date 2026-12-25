@@ -11,14 +11,14 @@ export function getSlides(count = 18): Promise<GalleryItemData[]> {
 
     const h = Math.floor(hue * 360);
     const s = 50 + Math.random() * 10; // Soft saturation
-    const l = 80 + Math.random() * 5;  // High lightness for pastel feel
+    const l = 80 + Math.random() * 5; // High lightness for pastel feel
 
     colors.push(`hsl(${h}, ${s}%, ${l}%)`);
   }
 
   // Shuffle the array to ensure random order on every call
   const shuffled = colors
-    .map((value) => ({ value, sort: Math.random() }))
+    .map(value => ({ value, sort: Math.random() }))
     .sort((a, b) => a.sort - b.sort)
     .map(({ value }) => ({ src: value }));
 

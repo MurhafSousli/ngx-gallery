@@ -10,3 +10,7 @@ For every change to how the UI looks (you create, change, or delete a component,
 3. ALWAYS inform the user about the `/ui-review` skill after a change the user can see: "Use the /ui-review skill to see the changed components in Storybook"
 
 <!-- END:storybook-skills -->
+
+## Code Comments
+
+Whenever changing code, add concise explanatory comments for the changed behavior. Explain intent or non-obvious reasoning rather than restating what the code does.

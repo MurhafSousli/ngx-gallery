@@ -1,40 +1,29 @@
-import { Component, ElementRef, signal, Signal, viewChild, } from '@angular/core';
+import { Component, ElementRef, signal, Signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GalleryItemDef, Gallery, GalleryImage } from 'ng-gallery';
 import { SliderItem } from '../slider-item/slider-item';
 import { IntersectionSensor } from '../observers/intersection-sensor';
 
-
 // Create Signal-based mocks
-const mockGalleryRef = {
-  activeIndex: signal(0),
-  anchorIndex: signal(0)
-};
+const mockGalleryRef = { activeIndex: signal(0), anchorIndex: signal(0) };
 
-const mockIntersectionSensor = {
-  visibleEntries: signal<Record<number, any>>({})
-};
+const mockIntersectionSensor = { visibleEntries: signal<Record<number, any>>({}) };
 
 @Component({
   imports: [SliderItem, GalleryImage, GalleryItemDef],
   template: `
-    <li sliderItem
-        [data]="{}"
-        [index]="0"
-        [count]="1"
-        [template]="itemDef().templateRef">
-    </li>
+    <li sliderItem [data]="{}" [index]="0" [count]="1" [template]="itemDef().templateRef"></li>
 
-    <img *galleryItemDef galleryImage>
+    <img *galleryItemDef galleryImage />
 
     @if (testErrorCase) {
-      <img galleryImage>
+      <img galleryImage />
     }
   `
 })
 class TestComponent {
   imgRecognizerDirective: Signal<GalleryImage> = viewChild(GalleryImage);
-  imgRecognizerElementRef: Signal<ElementRef<HTMLElement>> = viewChild(GalleryImage, {read: ElementRef });
+  imgRecognizerElementRef: Signal<ElementRef<HTMLElement>> = viewChild(GalleryImage, { read: ElementRef });
   itemDef: Signal<GalleryItemDef> = viewChild(GalleryItemDef);
   item: Signal<SliderItem> = viewChild(SliderItem);
 
@@ -77,7 +66,9 @@ describe('GalleryImage Directive', () => {
     fixture = TestBed.createComponent(TestComponent);
     fixture.componentInstance.testErrorCase = true;
     fixture.detectChanges();
-    expect(errSpy).toHaveBeenCalledExactlyOnceWith('[NgGallery]: galleryImage directive should be only used inside gallery item templates!');
+    expect(errSpy).toHaveBeenCalledExactlyOnceWith(
+      '[NgGallery]: galleryImage directive should be only used inside gallery item templates!'
+    );
   });
 
   it('should set isItemContainImage to true on initialization', () => {

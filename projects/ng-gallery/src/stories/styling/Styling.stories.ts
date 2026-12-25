@@ -7,16 +7,12 @@ import { CSSVariablesArgs, defaultStylingArgs, mapToGalleryStyles, stylingArgTyp
 const meta = preview.type<{ args: CSSVariablesArgs }>().meta({
   title: 'Documentations/Styling',
   component: Gallery,
-  decorators: [
-    moduleMetadata({
-      imports: [GalleryModule],
-    }),
-  ],
+  decorators: [moduleMetadata({ imports: [GalleryModule] })],
   parameters: {
     controls: {
       // This will only show the controls for the variables you defined in args
-      include: Object.keys(defaultStylingArgs),
-    },
+      include: Object.keys(defaultStylingArgs)
+    }
   },
   args: defaultStylingArgs,
   argTypes: stylingArgTypes
@@ -24,15 +20,13 @@ const meta = preview.type<{ args: CSSVariablesArgs }>().meta({
 
 export const StylingExample = meta.story({
   name: 'Styling',
-  loaders: [
-    async () => ({ items: await getHDImages('Game') }),
-  ],
+  loaders: [async () => ({ items: await getHDImages('Game') })],
   render: (args, { loaded: { items } }) => ({
     props: {
       ...args,
       items,
       // The helper function cleanly maps everything to '--g-key'
-      galleryStyle: mapToGalleryStyles(args),
+      galleryStyle: mapToGalleryStyles(args)
     },
     template: `
       <gallery [style]="galleryStyle" [items]="items">
@@ -43,6 +37,6 @@ export const StylingExample = meta.story({
 
         <gallery-nav/>
       </gallery>
-    `,
+    `
   })
 });

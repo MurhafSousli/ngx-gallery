@@ -4,6 +4,7 @@
 :host[orientation='horizontal'] {
   --_slider-overflow: auto hidden;
   --_slider-flex-direction: row;
+  --_slider-timeline-axis: inline;
 
   // Content wrapper size
   --_slider-content-width: initial;
@@ -17,6 +18,7 @@
 :host[orientation='vertical'] {
   --_slider-overflow: hidden auto;
   --_slider-flex-direction: column;
+  --_slider-timeline-axis: block;
   height: var(--_override-slider-height, auto);
 
   // Content wrapper size
@@ -65,6 +67,7 @@
     overflow: var(--_override-slider-overflow, var(--_slider-overflow));
     contain: content;
     will-change: var(--_slider-will-change, scroll-position);
+    scroll-timeline: --g-gallery-scroll-timeline var(--_slider-timeline-axis);
 
     /* Scrolling */
     scroll-snap-type: var(--_slider-snap-type);
@@ -112,6 +115,25 @@
     &:after {
       flex-basis: var(--_slider-padding-end-size);
     }
+  }
+
+  /* Scroll addons: unrendered slots are kept as padding, so the track geometry never changes while scrolling */
+  :host[virtual] {
+    overflow-anchor: none;
+
+    .g-slider-content {
+      --_slider-slot-size: calc(var(--_slider-track-size) + var(--_slider-track-gap));
+      --_slider-space-before: calc(var(--_slider-slots-before) * var(--_slider-slot-size));
+      --_slider-space-after: calc(var(--_slider-slots-after) * var(--_slider-slot-size));
+    }
+  }
+
+  :host[virtual][orientation='horizontal'] .g-slider-content {
+    padding-inline: var(--_slider-space-before) var(--_slider-space-after);
+  }
+
+  :host[virtual][orientation='vertical'] .g-slider-content {
+    padding-block: var(--_slider-space-before) var(--_slider-space-after);
   }
 }
 

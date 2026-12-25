@@ -15,7 +15,6 @@ import { GALLERY_A11Y_OPTIONS } from '../a11y/a11y.token';
   }
 })
 export class GalleryThumbClick {
-
   protected readonly gallery: Gallery = inject(Gallery);
 
   protected readonly item: SliderItem = inject(SliderItem);
@@ -27,6 +26,6 @@ export class GalleryThumbClick {
   });
 
   protected readonly ariaCurrent: Signal<string | null> = computed(() => {
-    return this.a11y && this.item.active() ? "true" : null
+    return this.a11y && this.item.active() ? 'true' : null;
   });
 }

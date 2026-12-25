@@ -1,13 +1,4 @@
-import {
-  Component,
-  inject,
-  signal,
-  computed,
-  Signal,
-  ElementRef,
-  WritableSignal,
-  PLATFORM_ID
-} from '@angular/core';
+import { Component, inject, signal, computed, Signal, ElementRef, WritableSignal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { GalleryRef } from '../gallery-ref';
 import { SliderContext } from '../slider/slider.token';
@@ -16,6 +7,7 @@ import { ResizeSensor } from '../resize-sensor/resize-sensor';
 import { IntersectionSensor } from '../observers/intersection-sensor';
 import { SmoothScroll } from '../smooth-scroll/smooth-scroll.directive';
 import { HorizontalAdapter, SliderAdapter, VerticalAdapter } from '../adapters';
+import { SlotWindow } from '../models/slider.model';
 
 @Component({
   host: {
@@ -26,24 +18,21 @@ import { HorizontalAdapter, SliderAdapter, VerticalAdapter } from '../adapters';
     '[attr.forceSnap]': 'galleryRef.forceSnap() && !galleryRef.isOneItemPerView() ? "" : null',
     '[style.--_slider-snap-type]': 'snapType()',
     '[style.--_slider-snap-align]': 'galleryRef.snapAlign()',
+    '[attr.virtual]': 'galleryRef.slotWindow() ? "" : null',
+    '[style.--_slider-slots-before]': 'galleryRef.slotWindow()?.start ?? null',
+    '[style.--_slider-slots-after]': 'slotsAfter()'
   },
   selector: 'g-slider',
   template: `
     <ul class="g-slider-content">
-      <ng-content/>
+      <ng-content />
     </ul>
   `,
   styleUrl: 'slider.scss',
-  hostDirectives: [
-    SmoothScroll,
-    MouseSliding,
-    ResizeSensor,
-    IntersectionSensor
-  ],
+  hostDirectives: [SmoothScroll, MouseSliding, ResizeSensor, IntersectionSensor],
   providers: [{ provide: SliderContext, useExisting: Slider }]
 })
 export class Slider implements SliderContext {
-
   protected readonly galleryRef: GalleryRef = inject(GalleryRef);
 
   readonly isBrowser: boolean = isPlatformBrowser(inject(PLATFORM_ID));
@@ -78,4 +67,8 @@ export class Slider implements SliderContext {
     return 'none';
   });
 
+  protected readonly slotsAfter: Signal<number | null> = computed(() => {
+    const slotWindow: SlotWindow | null = this.galleryRef.slotWindow();
+    return slotWindow ? slotWindow.total - slotWindow.end : null;
+  });
 }

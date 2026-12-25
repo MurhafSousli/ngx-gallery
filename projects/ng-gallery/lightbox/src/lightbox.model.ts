@@ -1,12 +1,22 @@
 import { InjectionToken, Provider } from '@angular/core';
 import { defaultOptions } from './lightbox.default';
 
-export const LIGHTBOX_OPTIONS: InjectionToken<LightboxOptions> = new InjectionToken<LightboxOptions>('LIGHTBOX_OPTIONS', {
-  providedIn: 'root',
-  factory: () => defaultOptions
-});
+export const LIGHTBOX_OPTIONS: InjectionToken<LightboxOptions> = new InjectionToken<LightboxOptions>(
+  'LIGHTBOX_OPTIONS',
+  { providedIn: 'root', factory: () => defaultOptions }
+);
 
 export type DialogClosePolicy = 'any' | 'closerequest' | 'none';
+
+export type LightboxCloseReason = 'escape' | 'backdrop' | 'close-button' | 'programmatic';
+
+export interface LightboxOpenEvent {
+  index: number;
+}
+
+export interface LightboxCloseEvent extends LightboxOpenEvent {
+  reason: LightboxCloseReason;
+}
 
 export interface LightboxRef {
   hasCustomCloseButton: boolean;
@@ -24,8 +34,5 @@ export interface LightboxOptions {
 }
 
 export function provideLightboxOptions(options: LightboxOptions): Provider {
-  return {
-    provide: LIGHTBOX_OPTIONS,
-    useValue: { ...defaultOptions, ...options }
-  }
+  return { provide: LIGHTBOX_OPTIONS, useValue: { ...defaultOptions, ...options } };
 }

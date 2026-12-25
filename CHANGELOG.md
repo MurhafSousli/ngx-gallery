@@ -1,5 +1,26 @@
 # Changelog
 
+## 13.0.0-next.4
+
+- feat(lightbox): Add `open()` and `close()` methods and lifecycle outputs.
+- feat(gallery): Add a virtual scroll directive.
+- feat(gallery): Add an infinite scroll directive.
+- feat(gallery): Add native scroll engine as default and refactor the existing animtion scroll engine.
+- feat(gallery): Add load more directive for pagination.
+- feat(gallery-counter): More options for positioning.
+- feat(gallery-grid): Add new component to display thumbnails.
+- feat(lightbox): Morph transition using `viewTransition` directive.
+- feat(autoplay): Add an `ended` state for finite playback.
+- feat(autoplay): Emit `autoplayChange(false)` when finite playback ends for two-way binding.
+- feat(autoplay): Add `play()`, `stop()`, and `restart()` methods to the autoplay directive.
+- refactor(lightbox): Change default styles, while keeping the contain style optional.
+
+### Breaking Changes
+
+- breaking(lightbox): Rename `showModal()` to `open()` and add `close()` for programmatic dismissal. Replace `lightbox.showModal(index, origin)` with `lightbox.open(index, origin)`; use `lightbox.close()` to dismiss.
+- breaking(gallery-counter): Replace `align="top|bottom"` with `position`, `placement`, and `docked` inputs.
+- breaking(autoplay): Respect the gallery's `loop` input. Autoplay now ends at finite boundaries when `loop` is false; set `loop` to true to keep wrapping.
+
 ## 13.0.0-next.3
 
 - Upgrade to Angular 22.3.0

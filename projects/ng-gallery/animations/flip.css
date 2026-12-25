@@ -1,0 +1,46 @@
+@import './_horizontal.css';
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .g-slider-item:has(> .g-view-flip) {
+      overflow: visible;
+      content-visibility: visible;
+    }
+
+    .g-view-flip {
+      --g-item-animation-name: g-view-flip;
+      scale: 0.82;
+    }
+
+    .g-view-flip, .g-thumb-view-flip {
+      --_flip-direction: 1;
+      --_flip-offset: 100%;
+      backface-visibility: hidden;
+    }
+
+    :is(.g-view-flip, .g-thumb-view-flip):dir(rtl) {
+      --_flip-direction: -1;
+    }
+
+    .g-thumb-view-flip {
+      --_flip-offset: 0%;
+      --g-thumb-animation-name: g-view-flip;
+    }
+
+    /* Both images turn on the same axis, always half a turn apart. */
+    @keyframes g-view-flip {
+      from {
+        translate: calc(-1 * var(--_flip-direction) * var(--_flip-offset));
+        transform: perspective(300cqi) rotateY(calc(180deg * var(--_flip-direction)));
+      }
+      50% {
+        translate: 0%;
+        transform: perspective(300cqi) rotateY(0deg);
+      }
+      to {
+        translate: calc(var(--_flip-direction) * var(--_flip-offset));
+        transform: perspective(300cqi) rotateY(calc(-180deg * var(--_flip-direction)));
+      }
+    }
+  }
+}

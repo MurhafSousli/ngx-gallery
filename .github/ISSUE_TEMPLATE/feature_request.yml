@@ -44,7 +44,7 @@ body:
     id: angular-version
     attributes:
       label: Angular Version
-      placeholder: "e.g., 21.0.0"
+      placeholder: "e.g., 22.0.0"
     validations:
       required: true
 

@@ -4,9 +4,7 @@ import { By } from '@angular/platform-browser';
 import { GalleryAlign, GallerySlot, GalleryPosition } from 'ng-gallery';
 
 @Component({
-  template: `
-    <div [gallerySlot]="position()" [gallerySlotAlign]="align()" [gallerySlotJustify]="justify()"></div>
-  `,
+  template: ` <div [gallerySlot]="position()" [gallerySlotAlign]="align()" [gallerySlotJustify]="justify()"></div> `,
   imports: [GallerySlot]
 })
 class TestComponent {

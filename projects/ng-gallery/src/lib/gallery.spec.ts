@@ -1,12 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DebugElement } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import {
-  Gallery,
-  SliderItem,
-  GalleryDebug,
-  provideGalleryOptions
-} from 'ng-gallery';
+import { Gallery, SliderItem, GalleryDebug, provideGalleryOptions } from 'ng-gallery';
 import { TestComponent } from './tests/common';
 import { Slider } from './slider/slider';
 import { BASE_SLIDER_OPTIONS } from './gallery-ref';
@@ -51,9 +46,7 @@ describe('Gallery component', () => {
     fixture.detectChanges();
 
     expect(galleryElement).toHaveAttribute('scrollDisabled');
-    expect(sliderComponent.nativeElement).toHaveStyle({
-      overflow: 'hidden'
-    });
+    expect(sliderComponent.nativeElement).toHaveStyle({ overflow: 'hidden' });
 
     sliderComponent.nativeElement.scrollLeft = 100;
     expect(sliderComponent.nativeElement.scrollLeft).toBe(0);
@@ -67,7 +60,6 @@ describe('Gallery component', () => {
     expect(debuggerUI).toBeTruthy();
   });
 });
-
 
 describe('Layout Resolution', () => {
   let fixture: ComponentFixture<TestComponent>;
@@ -88,9 +80,7 @@ describe('Layout Resolution', () => {
     const entries = Object.values(gallery.visibleEntries());
     expect(entries).toHaveLength(1);
     expect(gallery.hasNext()).toBe(true);
-    expect(entries[0].target).toHaveStyle({
-      width: '400px'
-    });
+    expect(entries[0].target).toHaveStyle({ width: '400px' });
   });
 
   it('should calculate item size based on itemsPerView', async () => {
@@ -101,9 +91,7 @@ describe('Layout Resolution', () => {
     const entries = Object.values(gallery.visibleEntries());
     expect(entries.length).toBe(4);
     entries.forEach((entry: IntersectionObserverEntry) => {
-      expect(entry.target).toHaveStyle({
-        width: `${ 400 / 4 }px`,
-      });
+      expect(entry.target).toHaveStyle({ width: `${400 / 4}px` });
     });
   });
 
@@ -116,9 +104,7 @@ describe('Layout Resolution', () => {
     const entries = Object.values(gallery.visibleEntries());
     expect(entries.length).toBe(2);
     entries.forEach((entry: IntersectionObserverEntry) => {
-      expect(entry.target).toHaveStyle({
-        width: `200px`,
-      });
+      expect(entry.target).toHaveStyle({ width: `200px` });
     });
   });
 
@@ -131,15 +117,12 @@ describe('Layout Resolution', () => {
     expect(entries.length).toBe(1);
     // The width of the gallery is 400px
     entries.forEach((entry: IntersectionObserverEntry) => {
-      expect(entry.target).toHaveStyle({
-        width: `400px`,
-      });
+      expect(entry.target).toHaveStyle({ width: `400px` });
     });
   });
 });
 
 describe('Gallery Providers Coverage', () => {
-
   it('should execute the BASE_SLIDER_OPTIONS factory', () => {
     TestBed.resetTestingModule();
 
@@ -152,7 +135,7 @@ describe('Gallery Providers Coverage', () => {
           disableScroll: false,
           scrollBehavior: 'smooth',
           scrollDuration: 300,
-          disableMouseScroll: false,
+          disableMouseScroll: false
         })
       ]
     });

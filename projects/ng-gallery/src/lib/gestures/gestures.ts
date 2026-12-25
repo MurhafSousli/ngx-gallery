@@ -3,16 +3,17 @@ import { Observable, Subject, fromEvent, switchMap, takeUntil, tap, finalize } f
 import { SliderAdapter } from '../adapters';
 
 export class Gestures {
-
   panStart: Subject<void> = new Subject<void>();
   panMove: Subject<number> = new Subject<number>();
   panEnd: Subject<'swipeNext' | 'swipePrev' | null> = new Subject<'swipeNext' | 'swipePrev' | null>();
 
-  constructor(private el: HTMLElement,
-              private doc: Document,
-              private adapter: SliderAdapter,
-              private dir: Directionality,
-              destroy$: Observable<void>) {
+  constructor(
+    private el: HTMLElement,
+    private doc: Document,
+    private adapter: SliderAdapter,
+    private dir: Directionality,
+    destroy$: Observable<void>
+  ) {
     this.activateGestures().pipe(takeUntil(destroy$)).subscribe();
   }
 
@@ -68,13 +69,14 @@ export class Gestures {
 
               // INSTANTANEOUS VELOCITY CALCULATION
               // Calculate velocity based on change since the LAST move event, not the START event
-              const deltaProperty: number = this.adapter.getDraggingProperty(moveEvent) - this.adapter.getDraggingProperty(lastMoveEvent);
+              const deltaProperty: number =
+                this.adapter.getDraggingProperty(moveEvent) - this.adapter.getDraggingProperty(lastMoveEvent);
               const deltaTime: number = moveEvent.timeStamp - lastMoveEvent.timeStamp;
 
               if (deltaTime > 0) {
                 // We use a simple moving average (Low-pass filter) to smooth out jitter
                 const currentVelocity: number = deltaProperty / deltaTime;
-                velocity = (currentVelocity * 0.8) + (velocity * 0.2);
+                velocity = currentVelocity * 0.8 + velocity * 0.2;
               }
               lastMoveEvent = moveEvent; // Update the reference for the next frame
 

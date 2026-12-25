@@ -12,12 +12,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideClientHydration(withEventReplay()),
-    provideNgProgressRouter({
-      minDuration: 600
-    }),
-    provideHttpClient(
-      withFetch(),
-      withInterceptors([progressInterceptor])
-    )
+    provideNgProgressRouter({ minDuration: 600 }),
+    provideHttpClient(withFetch(), withInterceptors([progressInterceptor]))
   ]
 };

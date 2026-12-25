@@ -1,24 +1,23 @@
-import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
 import * as LightboxStories from './Lightbox.stories';
 
-<Meta title="Addons/Lightbox" name="Lightbox" of={LightboxStories}/>
+<Meta title="Addons/Lightbox" name="Lightbox" of={LightboxStories} />
 
 # Lightbox
 
-Define a template with the `lightbox` directive, then call `showModal` with the index of the item to display.
+Define a template with the `lightbox` directive, then call `open` with the index of the item to display. Call `close` to dismiss it programmatically.
 
 ```html
 <ng-template lightbox #lightbox="lightbox">
   <gallery [items]="items">
-    <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+    <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt" />
   </gallery>
 </ng-template>
 
-<button (click)="lightbox.showModal(initialIndex)">Open lightbox</button>
+<button (click)="lightbox.open(initialIndex)">Open lightbox</button>
 ```
 
 <Canvas of={LightboxStories.LightboxExample} />
-
 
 ## Define custom lightbox content
 
@@ -36,3 +35,55 @@ Define a template with the `lightbox` directive, then call `showModal` with the 
 </ng-template>
 ```
 
+## Close on empty area
+
+With `closedBy="any"`, clicking the empty area around an image closes the lightbox.
+
+<Canvas of={LightboxStories.CloseOnEmptyArea} />
+
+## Image size and responsiveness
+
+The slide fills the screen and the image is inset from the edges. Control the size with the `ng-lightbox-overrides` mixin, and make it responsive with plain media queries.
+
+```scss
+@use 'ng-gallery' as gallery;
+
+.my-lightbox {
+  @include gallery.ng-lightbox-overrides(
+    (
+      item-inset: 3rem,
+      image-max-width: 1200px,
+      image-max-height: 80%
+    )
+  );
+
+  @media (max-width: 767px) {
+    @include gallery.ng-lightbox-overrides(
+      (
+        item-inset: 0.5rem,
+        image-max-height: 100%
+      )
+    );
+  }
+}
+```
+
+```html
+<ng-template lightbox panelClass="my-lightbox">...</ng-template>
+```
+
+## Contained design
+
+To show the lightbox as a box over the backdrop (fullscreen on mobile), apply the mixin to your own class.
+
+```scss
+@use 'ng-gallery' as g;
+
+.my-contained-lightbox {
+  @include g.ng-lightbox-contained($width: 1100px, $height: 800px, $breakpoint: 768px);
+}
+```
+
+## API
+
+<ArgTypes of={LightboxStories.APIReference} />

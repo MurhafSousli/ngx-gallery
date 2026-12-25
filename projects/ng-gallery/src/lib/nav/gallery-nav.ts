@@ -21,41 +21,50 @@ import { GalleryNavButton } from './gallery-nav-button';
   host: {
     '[attr.dir]': 'dir.valueSignal()',
     '[attr.orientation]': 'galleryRef.orientation()',
+    '[class.g-nav-auto-hide]': 'autoHide()'
   },
   selector: 'gallery-nav',
   template: `
     <ng-template #icon>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M8.5 5L15.5 12L8.5 19"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"/>
+        <path
+          d="M8.5 5L15.5 12L8.5 19"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
       </svg>
     </ng-template>
 
-    <div [gallerySlot]="prevSlot()"
-         [gallerySlotAlign]="prevAlignSlot()"
-         [gallerySlotJustify]="prevJustifySlot()"
-         [style.visibility]="prevVisible()">
+    <div
+      class="g-nav-container"
+      [gallerySlot]="prevSlot()"
+      [gallerySlotAlign]="prevAlignSlot()"
+      [gallerySlotJustify]="prevJustifySlot()"
+      [style.visibility]="prevVisible()"
+    >
       @if (!prevNavButton()) {
         <button galleryNavButton="prev" class="g-panel g-button">
-          <ng-container *ngTemplateOutlet="icon"/>
+          <ng-container *ngTemplateOutlet="icon" />
         </button>
       } @else {
-        <ng-content select="button[galleryNavButton='prev']"/>
+        <ng-content select="button[galleryNavButton='prev']" />
       }
     </div>
-    <div [gallerySlot]="nextSlot()"
-         [gallerySlotAlign]="nextAlignSlot()"
-         [gallerySlotJustify]="nextJustifySlot()"
-         [style.visibility]="nextVisible()">
+    <div
+      class="g-nav-container"
+      [gallerySlot]="nextSlot()"
+      [gallerySlotAlign]="nextAlignSlot()"
+      [gallerySlotJustify]="nextJustifySlot()"
+      [style.visibility]="nextVisible()"
+    >
       @if (!nextNavButton()) {
         <button galleryNavButton="next" class="g-panel g-button">
-          <ng-container *ngTemplateOutlet="icon"/>
+          <ng-container *ngTemplateOutlet="icon" />
         </button>
       } @else {
-        <ng-content select="button[galleryNavButton='next']"/>
+        <ng-content select="button[galleryNavButton='next']" />
       }
     </div>
   `,
@@ -63,7 +72,6 @@ import { GalleryNavButton } from './gallery-nav-button';
   imports: [NgTemplateOutlet, GalleryNavButton, GallerySlot]
 })
 export class GalleryNav {
-
   private readonly defaultConfig: GalleryOptions = inject(GALLERY_OPTIONS);
 
   /** @internal */
@@ -93,25 +101,46 @@ export class GalleryNav {
   /**
    * Whether to keep the navigation buttons visible when they are disabled.
    */
-  readonly showDisabledButtons: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultConfig.showNavDisabledButtons, {
-    transform: booleanAttribute
-  });
+  readonly showDisabledButtons: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(
+    this.defaultConfig.showNavDisabledButtons,
+    { transform: booleanAttribute }
+  );
 
   /**
    * Whether to place the buttons on the outer edges of the gallery.
    */
-  readonly outside: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(this.defaultConfig.navOutside, {
-    transform: booleanAttribute
-  });
+  readonly outside: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(
+    this.defaultConfig.navOutside,
+    { transform: booleanAttribute }
+  );
+
+  /**
+   * Whether to show the buttons only while the gallery is hovered or has focus.
+   * Has no effect on devices without hover support, e.g. touch screens.
+   */
+  readonly autoHide: InputSignalWithTransform<boolean, string | boolean> = input<boolean, string | boolean>(
+    this.defaultConfig.navAutoHide,
+    { transform: booleanAttribute }
+  );
 
   /** @internal */
   protected readonly prevVisible: Signal<'visible' | 'hidden'> = computed(() => {
-    return (this.showDisabledButtons() || this.galleryRef.loop() || this.galleryRef.hasPrev()) ? 'visible' : 'hidden';
+    return this.galleryRef.isCyclic() ||
+      this.showDisabledButtons() ||
+      this.galleryRef.loop() ||
+      this.galleryRef.hasPrev()
+      ? 'visible'
+      : 'hidden';
   });
 
   /** @internal */
   protected readonly nextVisible: Signal<'visible' | 'hidden'> = computed(() => {
-    return (this.showDisabledButtons() || this.galleryRef.loop() || this.galleryRef.hasNext()) ? 'visible' : 'hidden';
+    return this.galleryRef.isCyclic() ||
+      this.showDisabledButtons() ||
+      this.galleryRef.loop() ||
+      this.galleryRef.hasNext()
+      ? 'visible'
+      : 'hidden';
   });
 
   /** @internal */
@@ -143,7 +172,6 @@ export class GalleryNav {
   protected readonly nextJustifySlot: Signal<GalleryAlign> = computed(() => {
     return nextSlotRules[this.galleryRef.orientation()][this.outside() ? 'outside' : 'inside'].justify;
   });
-
 }
 
 interface SlotRules {
@@ -154,54 +182,22 @@ interface SlotRules {
 
 const prevSlotRules: Record<string, Record<string, SlotRules>> = {
   horizontal: {
-    outside: {
-      area: 'start',
-      justify: 'center',
-      align: 'center'
-    },
-    inside: {
-      area: 'center',
-      justify: 'start',
-      align: 'center'
-    }
+    outside: { area: 'start', justify: 'center', align: 'center' },
+    inside: { area: 'center', justify: 'start', align: 'center' }
   },
   vertical: {
-    outside: {
-      area: 'top',
-      justify: 'center',
-      align: 'center'
-    },
-    inside: {
-      area: 'center',
-      justify: 'center',
-      align: 'start'
-    }
+    outside: { area: 'top', justify: 'center', align: 'center' },
+    inside: { area: 'center', justify: 'center', align: 'start' }
   }
 };
 
 const nextSlotRules: Record<string, Record<string, SlotRules>> = {
   horizontal: {
-    outside: {
-      area: 'end',
-      justify: 'center',
-      align: 'center'
-    },
-    inside: {
-      area: 'center',
-      justify: 'end',
-      align: 'center'
-    }
+    outside: { area: 'end', justify: 'center', align: 'center' },
+    inside: { area: 'center', justify: 'end', align: 'center' }
   },
   vertical: {
-    outside: {
-      area: 'bottom',
-      justify: 'center',
-      align: 'center'
-    },
-    inside: {
-      area: 'center',
-      justify: 'center',
-      align: 'end'
-    }
+    outside: { area: 'bottom', justify: 'center', align: 'center' },
+    inside: { area: 'center', justify: 'center', align: 'end' }
   }
 };

@@ -1,23 +1,21 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { Component, viewChild, Signal, WritableSignal, signal } from '@angular/core';
-import {
-  Lightbox,
-  LightboxDialog,
-  LightboxModule,
-  DialogClosePolicy
-} from 'ng-gallery/lightbox';
-import { DIALOG_CLOSEDBY_SUPPORTED } from './lightbox-closedby.token';
+import { Lightbox, LightboxDialog, LightboxModule, DialogClosePolicy } from 'ng-gallery/lightbox';
+import { DIALOG_CLOSEDBY_SUPPORTED, requestDialogClose } from './lightbox-closedby.token';
 
 @Component({
   selector: 'lightbox-host',
   template: `
-    <ng-template #basic lightbox
-                 [panelClass]="class()"
-                 [closedBy]="closedBy()"
-                 [hideCloseButton]="hideCloseButton()"
-                 [disableAnimation]="disableAnimation()"
-                 [ariaLabel]="ariaLabel()"
-                 [ariaLabelledBy]="ariaLabelledBy()">
+    <ng-template
+      #basic
+      lightbox
+      [panelClass]="class()"
+      [closedBy]="closedBy()"
+      [hideCloseButton]="hideCloseButton()"
+      [disableAnimation]="disableAnimation()"
+      [ariaLabel]="ariaLabel()"
+      [ariaLabelledBy]="ariaLabelledBy()"
+    >
       <div class="projected">Hello Lightbox</div>
     </ng-template>
 
@@ -42,6 +40,21 @@ class TestComponent {
   lightboxWithCustomButton: Signal<Lightbox> = viewChild.required('custom', { read: Lightbox });
 }
 
+describe('requestDialogClose', () => {
+  it('does not close the dialog when the cancel event is prevented', () => {
+    const dialog = document.createElement('dialog');
+    Object.defineProperty(dialog, 'requestClose', { value: undefined, configurable: true });
+    const closeSpy = vi.spyOn(dialog, 'close');
+    const cancelSpy = vi.fn((event: Event) => event.preventDefault());
+    dialog.addEventListener('cancel', cancelSpy);
+
+    requestDialogClose(dialog, 'programmatic');
+
+    expect(cancelSpy).toHaveBeenCalledOnce();
+    expect(closeSpy).not.toHaveBeenCalled();
+  });
+});
+
 describe('LightboxDialog', () => {
   let fixture: ComponentFixture<TestComponent>;
   let component: TestComponent;
@@ -57,7 +70,7 @@ describe('LightboxDialog', () => {
   });
 
   function showDialog(lb: Lightbox = lightbox) {
-    lb.showModal();
+    lb.open();
     lightboxDialog = lb.lightboxRef.instance;
     dialogEl = lightboxDialog.dialogElement;
     fixture.detectChanges();
@@ -115,7 +128,7 @@ describe('LightboxDialog', () => {
     const defaultCloseButton = dialogEl.querySelector('button[defaultCloseButton]');
     expect(defaultCloseButton).toBeDefined();
     expect(defaultCloseButton).toHaveClass('g-panel', 'g-button', 'g-close-button');
-    expect(defaultCloseButton).toHaveAttribute('aria-label','Close gallery');
+    expect(defaultCloseButton).toHaveAttribute('aria-label', 'Close gallery');
   });
 
   it('should hide default close button when hideCloseButton=true', () => {
@@ -140,14 +153,13 @@ describe('LightboxDialog', () => {
     expect(customBtn).toHaveAttribute('aria-label', 'Close modal');
   });
 
-  it('default close button should call dialog.close()', () => {
+  it('default close button should close the dialog', () => {
     showDialog();
-    vi.spyOn(dialogEl, 'close');
 
     const btn = dialogEl.querySelector('[defaultCloseButton]') as HTMLButtonElement;
     btn.click();
 
-    expect(dialogEl.close).toHaveBeenCalled();
+    expect(dialogEl.open).toBe(false);
   });
 
   function setupSafariFallback() {
@@ -164,23 +176,26 @@ describe('LightboxDialog', () => {
     setupSafariFallback();
     showDialog();
 
-    const closeSpy = vi.spyOn(dialogEl, 'close');
-
     // Mock the dialog dimensions (e.g., a centered 100x100 slot)
     vi.spyOn(dialogEl, 'getBoundingClientRect').mockReturnValue({
-      left: 100, right: 200, top: 100, bottom: 200
+      left: 100,
+      right: 200,
+      top: 100,
+      bottom: 200
     } as DOMRect);
 
     // Simulate click on the backdrop (e.g., at coordinates 10, 10)
     dialogEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-    dialogEl.dispatchEvent(new MouseEvent('click', {
-      bubbles: true,
-      clientX: 50, // Outside
-      clientY: 50,
-      button: 0
-    }));
+    dialogEl.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        clientX: 50, // Outside
+        clientY: 50,
+        button: 0
+      })
+    );
 
-    expect(closeSpy).toHaveBeenCalled();
+    expect(dialogEl.open).toBe(false);
   });
 
   it('fallback: does NOT close when clicking inside the dialog content', () => {
@@ -193,18 +208,16 @@ describe('LightboxDialog', () => {
     const closeSpy = vi.spyOn(dialogEl, 'close');
 
     vi.spyOn(dialogEl, 'getBoundingClientRect').mockReturnValue({
-      left: 100, right: 300, top: 100, bottom: 300
+      left: 100,
+      right: 300,
+      top: 100,
+      bottom: 300
     } as DOMRect);
 
     dialogEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
 
     // Click at 200, 200 (Dead center of the dialog)
-    dialogEl.dispatchEvent(new MouseEvent('click', {
-      bubbles: true,
-      clientX: 200,
-      clientY: 200,
-      button: 0
-    }));
+    dialogEl.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 200, clientY: 200, button: 0 }));
 
     expect(closeSpy).not.toHaveBeenCalled();
   });
@@ -219,20 +232,76 @@ describe('LightboxDialog', () => {
     const closeSpy = vi.spyOn(dialogEl, 'close');
 
     vi.spyOn(dialogEl, 'getBoundingClientRect').mockReturnValue({
-      left: 100, right: 300, top: 100, bottom: 300
+      left: 100,
+      right: 300,
+      top: 100,
+      bottom: 300
     } as DOMRect);
 
     dialogEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
 
     // Click outside at 50, 50
-    dialogEl.dispatchEvent(new MouseEvent('click', {
-      bubbles: true,
-      clientX: 50,
-      clientY: 50,
-      button: 0
-    }));
+    dialogEl.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 50, clientY: 50, button: 0 }));
 
     expect(closeSpy).not.toHaveBeenCalled();
+  });
+
+  describe('empty slide area click', () => {
+    let slide: HTMLElement;
+    let content: HTMLElement;
+
+    function mountSlide(contentRect: Partial<DOMRect> = { left: 100, right: 200, top: 100, bottom: 200 }) {
+      showDialog();
+      slide = document.createElement('div');
+      slide.className = 'g-slider-item';
+      content = document.createElement('img');
+      slide.append(content);
+      dialogEl.append(slide);
+      vi.spyOn(content, 'getBoundingClientRect').mockReturnValue(contentRect as DOMRect);
+    }
+
+    function click(target: HTMLElement, x: number, y: number, downX = x, downY = y) {
+      target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: downX, clientY: downY }));
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y }));
+    }
+
+    it('should close when clicking the slide outside its content', () => {
+      mountSlide();
+      click(slide, 10, 10);
+      expect(dialogEl.open).toBe(false);
+    });
+
+    it('should not close when clicking on the content', () => {
+      mountSlide();
+      const closeSpy = vi.spyOn(dialogEl, 'close');
+      click(slide, 150, 150);
+      expect(closeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not close after a drag', () => {
+      mountSlide();
+      const closeSpy = vi.spyOn(dialogEl, 'close');
+      click(slide, 10, 10, 200, 10);
+      expect(closeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not close when clicking a button', () => {
+      mountSlide();
+      const button = document.createElement('button');
+      slide.append(button);
+      const closeSpy = vi.spyOn(dialogEl, 'close');
+      click(button, 10, 10);
+      expect(closeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not close when closedBy is not "any"', () => {
+      component.closedBy.set('closerequest');
+      fixture.detectChanges();
+      mountSlide();
+      const closeSpy = vi.spyOn(dialogEl, 'close');
+      click(slide, 10, 10);
+      expect(closeSpy).not.toHaveBeenCalled();
+    });
   });
 
   it('should abort listeners on destroy', () => {

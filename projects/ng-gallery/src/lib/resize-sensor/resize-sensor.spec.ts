@@ -36,8 +36,8 @@ describe('Resize sensor directive', () => {
 
     const startSize: string = getComputedStyle(sliderComponent.nativeElement, ':before').flexBasis;
     const endSize: string = getComputedStyle(sliderComponent.nativeElement, ':after').flexBasis;
-    expect(startSize).toBe(value ? `${ value }px` : 'auto');
-    expect(endSize).toBe(value ? `${ value }px` : 'auto');
+    expect(startSize).toBe(value ? `${value}px` : 'auto');
+    expect(endSize).toBe(value ? `${value}px` : 'auto');
   }
 
   it('should NOT have additional distance on edges when (content >= viewport) and itemsPreView=1', async () => {

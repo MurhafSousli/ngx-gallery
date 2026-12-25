@@ -1,0 +1,48 @@
+import { Meta, ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VirtualScrollStories from './VirtualScroll.stories';
+
+<Meta title="Addons/Virtual Scroll" of={VirtualScrollStories}/>
+
+# Virtual Scroll
+
+Renders only the items near the viewport, so the gallery can handle a large amount of items.
+
+### Behavior
+
+* The items outside the rendered window are kept as track padding with the exact same size, so the scroll position is never corrected while scrolling. Native scrolling (trackpad, touch momentum, scroll-snap) is untouched.
+* The rendered window follows the scroll using an `IntersectionObserver`, with a buffer of one viewport (at least 1000px) on each side.
+* Navigation (`next`, `prev`, `goTo`) works with items that are not rendered yet.
+* Items must share the same size, so `itemSize="auto"` is not supported.
+* The directive is standalone and not part of `GalleryModule`, so it is tree-shaken when unused.
+
+### Quick Start
+
+```ts
+import { Gallery, GalleryVirtualScroll } from 'ng-gallery';
+
+@Component({
+  imports: [Gallery, GalleryVirtualScroll]
+})
+```
+
+```html
+<gallery virtualScroll [items]="items" />
+```
+
+<Canvas of={VirtualScrollStories.VirtualScroll}/>
+
+### Multiple items per view
+
+<Canvas of={VirtualScrollStories.MultipleItemsPerView}/>
+
+### Vertical
+
+<Canvas of={VirtualScrollStories.Vertical}/>
+
+### Initial index
+
+<Canvas of={VirtualScrollStories.InitialIndex}/>
+
+## API
+
+<ArgTypes of={VirtualScrollStories.VirtualScroll}/>

@@ -16,16 +16,20 @@ import {
   GalleryOrientation,
   GalleryDock,
   GallerySnapAlign,
-  GalleryCounterPosition, GalleryAutoplayDirection
+  GalleryCounterPlacement,
+  GalleryAutoplayDirection
 } from 'ng-gallery';
 import { LightboxModule } from 'ng-gallery/lightbox';
 import { Picsum } from '../../service/picsum.service';
 import { FooterComponent } from '../../shared/footer/footer.component';
 
+interface LabEventState {
+  active: boolean;
+  e?: { currIndex?: number; isPlaying?: boolean };
+}
+
 @Component({
-  host: {
-    'class': 'page'
-  },
+  host: { class: 'page' },
   selector: 'lab',
   templateUrl: './lab.component.html',
   styleUrl: './lab.component.scss',
@@ -45,7 +49,6 @@ import { FooterComponent } from '../../shared/footer/footer.component';
   ]
 })
 export class LabComponent implements OnInit {
-
   private _title: Title = inject(Title);
 
   private picsum: Picsum = inject(Picsum);
@@ -91,30 +94,33 @@ export class LabComponent implements OnInit {
   nav: WritableSignal<boolean> = signal(true);
 
   counter: WritableSignal<boolean> = signal(true);
-  counterAlign: WritableSignal<GalleryCounterPosition> = signal('top');
+  counterPosition: WritableSignal<GalleryDock> = signal('top');
+  counterDocked: WritableSignal<boolean> = signal(false);
+  counterPlacement: WritableSignal<GalleryCounterPlacement> = signal('center');
 
   imageSizes: string[] = ['cover', 'contain'];
   autoplayPauseOptions: string[] = ['hover', 'click', 'never'];
   autoplayDirectionOptions: string[] = ['forward', 'backward', 'ping-pong'];
   thumbPositions: string[] = ['start', 'end', 'top', 'bottom'];
   orientations: string[] = ['vertical', 'horizontal'];
-  dotsCounterPositions: string[] = ['top', 'bottom'];
+  counterPositions: GalleryDock[] = ['top', 'bottom', 'start', 'end'];
+  counterPlacements: GalleryCounterPlacement[] = ['start', 'center', 'end'];
   scrollBehaviors: string[] = ['auto', 'smooth'];
   scrollSnapAlign: GallerySnapAlign[] = ['center', 'start', 'end'];
 
-  player: WritableSignal<any> = signal<any>({ active: false });
-  itemClick: WritableSignal<any> = signal<any>({ active: false });
-  thumbClick: WritableSignal<any> = signal<any>({ active: false });
-  indexChange: WritableSignal<any> = signal<any>({ active: false });
+  player: WritableSignal<LabEventState> = signal({ active: false });
+  itemClick: WritableSignal<LabEventState> = signal({ active: false });
+  thumbClick: WritableSignal<LabEventState> = signal({ active: false });
+  indexChange: WritableSignal<LabEventState> = signal({ active: false });
 
   ngOnInit(): void {
     this._title.setTitle('Lab | ng-gallery');
   }
 
-  onPlayer(e) {
-    this.updateEvent(this.player(), { active: true, e });
+  onPlayer(e: LabEventState['e']) {
+    this.updateEvent(this.player, { active: true, e });
     setTimeout(() => {
-      this.updateEvent(this.player(), { active: false });
+      this.updateEvent(this.player, { active: false });
     }, 800);
   }
 
@@ -123,7 +129,7 @@ export class LabComponent implements OnInit {
     this.images.set(this.images.value().slice(0, 2));
   }
 
-  onItemClick(e) {
+  onItemClick() {
     // console.log(e)
     // this.updateEvent(this.itemClick(), { active: true, e });
     // setTimeout(() => {
@@ -131,28 +137,27 @@ export class LabComponent implements OnInit {
     // }, 800);
   }
 
-  onThumbClick(e) {
-    this.updateEvent(this.thumbClick(), { active: true, e });
+  onThumbClick(e: LabEventState['e']) {
+    this.updateEvent(this.thumbClick, { active: true, e });
     setTimeout(() => {
-      this.updateEvent(this.thumbClick(), { active: false });
+      this.updateEvent(this.thumbClick, { active: false });
     }, 800);
   }
 
-  onIndexChange(e) {
-    this.updateEvent(this.indexChange(), { active: true, e });
+  onIndexChange(e: LabEventState['e']) {
+    this.updateEvent(this.indexChange, { active: true, e });
     setTimeout(() => {
-      this.updateEvent(this.indexChange(), { active: false });
+      this.updateEvent(this.indexChange, { active: false });
     }, 800);
   }
 
-  onAutoPlayChange(e) {
-    console.log(e)
+  onAutoPlayChange(e: unknown) {
+    console.log(e);
   }
 
-  private updateEvent(eventState: WritableSignal<any>, args) {
+  private updateEvent(eventState: WritableSignal<LabEventState>, args: Partial<LabEventState>) {
     eventState.set({ ...eventState(), ...args });
   }
-
 }
 
 const mixedData = [
@@ -184,6 +189,6 @@ const mixedData = [
     type: 'video',
     thumb: 'https://images.pond5.com/orangutan-sitting-tree-and-attentively-footage-074672817_iconl.jpeg',
     poster: 'https://images.pond5.com/orangutan-sitting-tree-and-attentively-footage-074672817_iconl.jpeg',
-    src: 'https://videos.pond5.com/orangutan-sitting-tree-and-attentively-footage-074672817_main_xxl.mp4',
+    src: 'https://videos.pond5.com/orangutan-sitting-tree-and-attentively-footage-074672817_main_xxl.mp4'
   }
 ];

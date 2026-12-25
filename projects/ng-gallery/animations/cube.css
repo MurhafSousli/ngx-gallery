@@ -1,0 +1,72 @@
+@import './_horizontal.css';
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* The floor shadow stays under the viewport center as the faces turn. */
+    .g-slider:has(> .g-slider-content > .g-slider-item > .g-view-cube) {
+      background-image: radial-gradient(ellipse 45% 6% at 50% 88%, rgb(0 0 0 / 55%), transparent);
+    }
+
+    /* Let faces cross slot boundaries without moving the snap targets. */
+    .g-slider-item:has(> .g-view-cube) {
+      overflow: visible;
+      content-visibility: visible;
+    }
+
+    .g-view-cube {
+      --_cube-direction: 1;
+      backface-visibility: hidden;
+      --g-item-animation-name: g-view-cube;
+    }
+
+    .g-view-cube:dir(rtl) {
+      --_cube-direction: -1;
+    }
+
+    .g-thumb-view-cube {
+      backface-visibility: hidden;
+      --g-thumb-animation-name: g-thumb-view-cube;
+    }
+
+    /* Cancel track motion, then rotate around a point half a viewport behind the face. */
+    @keyframes g-view-cube {
+      0% {
+        transform: translateX(calc(-100% * var(--_cube-direction))) scale(0.72) perspective(300cqi)
+          translateZ(-50cqi) rotateY(calc(90deg * var(--_cube-direction))) translateZ(50cqi);
+        filter: brightness(0.45);
+      }
+      50% {
+        transform: translateX(0%) scale(0.72) perspective(300cqi) translateZ(-50cqi) rotateY(0deg) translateZ(50cqi);
+        filter: brightness(1);
+      }
+      to {
+        transform: translateX(calc(100% * var(--_cube-direction))) scale(0.72) perspective(300cqi)
+          translateZ(-50cqi) rotateY(calc(-90deg * var(--_cube-direction))) translateZ(50cqi);
+        filter: brightness(0.45);
+      }
+    }
+
+    @keyframes g-thumb-view-cube {
+      0% {
+        transform-origin: left center;
+        transform: perspective(450px) rotateY(-75deg);
+        opacity: 0.4;
+      }
+      50% {
+        transform-origin: left center;
+        transform: perspective(450px) rotateY(0);
+        opacity: 1;
+      }
+      50.01% {
+        transform-origin: right center;
+        transform: perspective(450px) rotateY(0);
+        opacity: 1;
+      }
+      to {
+        transform-origin: right center;
+        transform: perspective(450px) rotateY(75deg);
+        opacity: 0.4;
+      }
+    }
+  }
+}

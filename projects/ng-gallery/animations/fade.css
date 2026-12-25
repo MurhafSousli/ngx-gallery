@@ -1,0 +1,31 @@
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .g-view-fade {
+      --g-item-animation-name: g-view-fade;
+    }
+
+    .g-thumb-view-fade {
+      --g-thumb-animation-name: g-thumb-view-fade;
+    }
+
+    @keyframes g-view-fade {
+      0%,
+      100% {
+        opacity: 0.15;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+
+    @keyframes g-thumb-view-fade {
+      0%,
+      100% {
+        opacity: 0.35;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+  }
+}
