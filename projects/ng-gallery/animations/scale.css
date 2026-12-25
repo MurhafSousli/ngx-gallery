@@ -1,0 +1,35 @@
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .g-view-scale {
+      --g-item-animation-name: g-view-scale;
+    }
+
+    .g-thumb-view-scale {
+      --g-thumb-animation-name: g-thumb-view-scale;
+    }
+
+    @keyframes g-view-scale {
+      0%,
+      100% {
+        scale: 0.7;
+        opacity: 0.5;
+      }
+      50% {
+        scale: 1;
+        opacity: 1;
+      }
+    }
+
+    @keyframes g-thumb-view-scale {
+      0%,
+      100% {
+        scale: 0.88;
+        opacity: 0.35;
+      }
+      50% {
+        scale: 1;
+        opacity: 1;
+      }
+    }
+  }
+}

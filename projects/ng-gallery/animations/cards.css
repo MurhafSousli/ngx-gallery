@@ -1,0 +1,82 @@
+@import './_horizontal.css';
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .g-slider-item:has(> .g-view-cards) {
+      overflow: visible;
+      content-visibility: visible;
+    }
+
+    .g-view-cards {
+      --_card-direction: 1;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgb(0 0 0 / 24%);
+      --g-item-animation-name: g-view-cards, g-view-cards-stack;
+      /* Keep two real cards on either side of the centered slide. */
+      --g-item-animation-range: cover -100% cover 200%;
+    }
+
+    .g-view-cards:dir(rtl) {
+      --_card-direction: -1;
+    }
+
+    .g-thumb-view-cards {
+      position: relative;
+      isolation: isolate;
+      --g-thumb-animation-name: g-thumb-view-cards;
+    }
+
+    /* Stacking requires the main thread; keep it out of the scroll compensation. */
+    @keyframes g-view-cards-stack {
+      0%, 100% { z-index: 0; }
+      16.6667%, 83.3333% { z-index: 1; }
+      33.3333%, 66.6667% { z-index: 2; }
+      50%, 58.3333% { z-index: 3; }
+    }
+
+    /* Cancel the full slide travel in cqi, then offset by a fraction of the card's own width. */
+    @keyframes g-view-cards {
+      0% {
+        transform: translateX(calc((-300cqi + 21%) * var(--_card-direction))) rotate(calc(6deg * var(--_card-direction))) scale(0.6);
+        opacity: 0;
+      }
+      16.6667% {
+        transform: translateX(calc((-200cqi + 14%) * var(--_card-direction))) rotate(calc(4deg * var(--_card-direction))) scale(0.66);
+        opacity: 1;
+      }
+      33.3333% {
+        transform: translateX(calc((-100cqi + 7%) * var(--_card-direction))) rotate(calc(2deg * var(--_card-direction))) scale(0.72);
+      }
+      50% {
+        transform: translateX(0%) rotate(0deg) scale(0.78);
+        opacity: 1;
+      }
+      58.3333% {
+        transform: translateX(calc((50cqi - 46%) * var(--_card-direction))) rotate(calc(-15deg * var(--_card-direction))) scale(0.74);
+      }
+      66.6667% {
+        transform: translateX(calc((100cqi - 7%) * var(--_card-direction))) rotate(calc(-2deg * var(--_card-direction))) scale(0.72);
+      }
+      83.3333% {
+        transform: translateX(calc((200cqi - 14%) * var(--_card-direction))) rotate(calc(-4deg * var(--_card-direction))) scale(0.66);
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(calc((300cqi - 21%) * var(--_card-direction))) rotate(calc(-6deg * var(--_card-direction))) scale(0.6);
+        opacity: 0;
+      }
+    }
+
+    @keyframes g-thumb-view-cards {
+      0% {
+        transform: translate3d(-5px, 5px, -20px) rotateZ(-4deg) scale(0.92);
+      }
+      50% {
+        transform: translate3d(0, 0, 0) rotateZ(0) scale(1);
+      }
+      100% {
+        transform: translate3d(5px, 5px, -20px) rotateZ(4deg) scale(0.92);
+      }
+    }
+  }
+}

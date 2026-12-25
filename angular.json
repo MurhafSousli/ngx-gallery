@@ -1,19 +1,12 @@
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
-  "cli": {
-    "packageManager": "npm",
-    "analytics": false
-  },
+  "cli": { "packageManager": "npm", "analytics": false },
   "newProjectRoot": "projects",
   "projects": {
     "ng-gallery-demo": {
       "projectType": "application",
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        }
-      },
+      "schematics": { "@schematics/angular:component": { "style": "scss" } },
       "root": "projects/ng-gallery-demo",
       "sourceRoot": "projects/ng-gallery-demo/src",
       "prefix": "app",
@@ -24,66 +17,34 @@
             "browser": "projects/ng-gallery-demo/src/main.ts",
             "tsConfig": "projects/ng-gallery-demo/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "projects/ng-gallery-demo/public"
-              }
-            ],
-            "styles": [
-              "projects/ng-gallery-demo/src/tailwind.css",
-              "projects/ng-gallery-demo/src/styles.scss"
-            ],
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "projects"
-              ]
-            },
+            "assets": [{ "glob": "**/*", "input": "projects/ng-gallery-demo/public" }],
+            "styles": ["projects/ng-gallery-demo/src/tailwind.css", "projects/ng-gallery-demo/src/styles.scss"],
+            "stylePreprocessorOptions": { "includePaths": ["projects"] },
             "server": "projects/ng-gallery-demo/src/main.server.ts",
             "outputMode": "server",
-            "ssr": {
-              "entry": "projects/ng-gallery-demo/src/server.ts"
-            }
+            "ssr": { "entry": "projects/ng-gallery-demo/src/server.ts" }
           },
           "configurations": {
             "production": {
               "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
-                }
+                { "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" },
+                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
               ],
               "outputHashing": "all"
             },
-            "development": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true
-            }
+            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
           },
           "defaultConfiguration": "production"
         },
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
-            "production": {
-              "buildTarget": "ng-gallery-demo:build:production"
-            },
-            "development": {
-              "buildTarget": "ng-gallery-demo:build:development"
-            }
+            "production": { "buildTarget": "ng-gallery-demo:build:production" },
+            "development": { "buildTarget": "ng-gallery-demo:build:development" }
           },
           "defaultConfiguration": "development"
         },
-        "test": {
-          "builder": "@angular/build:unit-test"
-        }
+        "test": { "builder": "@angular/build:unit-test" }
       }
     },
     "ng-gallery": {
@@ -95,12 +56,8 @@
         "build": {
           "builder": "@angular/build:library",
           "configurations": {
-            "production": {
-              "tsConfig": "projects/ng-gallery/tsconfig.lib.prod.json"
-            },
-            "development": {
-              "compilationMode": "full"
-            }
+            "production": { "tsConfig": "projects/ng-gallery/tsconfig.lib.prod.json" },
+            "development": { "compilationMode": "full" }
           },
           "defaultConfiguration": "production",
           "options": {
@@ -108,7 +65,8 @@
             "outputPath": "dist/ng-gallery",
             "assets": [
               "projects/ng-gallery/_index.scss",
-              "projects/ng-gallery/glass-theme.css"
+              "projects/ng-gallery/glass-theme.css",
+              { "glob": "*.css", "input": "projects/ng-gallery/animations", "output": "animations" }
             ]
           }
         },
@@ -116,28 +74,16 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/ng-gallery/tsconfig.spec.json",
-            "browsers": [
-              "ChromiumHeadless"
-            ],
+            "browsers": ["ChromiumHeadless"],
             "coverage": true,
-            "coverageExclude": [
-              "projects/ng-gallery/src/lib/tests/**"
-            ],
-            "coverageReporters": [
-              "text",
-              "json",
-              "html",
-              "cobertura"
-            ]
+            "coverageExclude": ["projects/ng-gallery/src/lib/tests/**"],
+            "coverageReporters": ["text", "json", "html", "cobertura"]
           }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "projects/ng-gallery/**/*.ts",
-              "projects/ng-gallery/**/*.html"
-            ],
+            "lintFilePatterns": ["projects/ng-gallery/**/*.ts", "projects/ng-gallery/**/*.html"],
             "eslintConfig": "projects/ng-gallery/eslint.config.js"
           }
         },
@@ -147,9 +93,7 @@
             "configDir": "projects/ng-gallery/.storybook",
             "browserTarget": "ng-gallery:build",
             "port": 6006,
-            "stylePreprocessorOptions": {
-              "includePaths": ["projects/ng-gallery"]
-            }
+            "stylePreprocessorOptions": { "includePaths": ["projects/ng-gallery"] }
           }
         },
         "build-storybook": {
@@ -158,9 +102,7 @@
             "configDir": "projects/ng-gallery/.storybook",
             "browserTarget": "ng-gallery:build",
             "outputDir": "dist/storybook/ng-gallery",
-            "stylePreprocessorOptions": {
-              "includePaths": ["projects/ng-gallery"]
-            }
+            "stylePreprocessorOptions": { "includePaths": ["projects/ng-gallery"] }
           }
         }
       }

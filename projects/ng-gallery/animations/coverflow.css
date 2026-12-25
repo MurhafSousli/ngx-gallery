@@ -1,0 +1,65 @@
+@import './_horizontal.css';
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .g-slider-item:has(> .g-view-coverflow) {
+      overflow: visible;
+      content-visibility: visible;
+    }
+
+    .g-view-coverflow {
+      --_flow-direction: 1;
+      --g-item-animation-name: g-view-coverflow;
+      --g-item-animation-range: cover -50% cover 150%;
+    }
+
+    .g-view-coverflow:dir(rtl) {
+      --_flow-direction: -1;
+    }
+
+    .g-thumb-view-coverflow {
+      --g-thumb-animation-name: g-thumb-view-coverflow;
+    }
+
+    @keyframes g-view-coverflow {
+      /* Pull distant covers inward instead of stretching the artwork. */
+      0%, 25% {
+        transform: perspective(180cqi) translateZ(-30cqi) rotateY(calc(-50deg * var(--_flow-direction)));
+        z-index: 0;
+        filter: brightness(0.5);
+      }
+      0% {
+        translate: calc((-7cqi - 7%) * var(--_flow-direction));
+      }
+      50% {
+        translate: 0%;
+        transform: perspective(180cqi) translateZ(0) rotateY(0deg);
+        z-index: 10;
+        filter: brightness(1);
+      }
+      75%, 100% {
+        transform: perspective(180cqi) translateZ(-30cqi) rotateY(calc(50deg * var(--_flow-direction)));
+        z-index: 0;
+        filter: brightness(0.5);
+      }
+      100% {
+        translate: calc((7cqi + 7%) * var(--_flow-direction));
+      }
+    }
+
+    @keyframes g-thumb-view-coverflow {
+      0% {
+        transform: perspective(650px) translateZ(-24px) rotateY(-45deg) scaleX(1.45);
+        opacity: 0.55;
+      }
+      50% {
+        transform: perspective(650px) translateZ(0) rotateY(0deg) scaleX(1);
+        opacity: 1;
+      }
+      100% {
+        transform: perspective(650px) translateZ(-24px) rotateY(45deg) scaleX(1.45);
+        opacity: 0.55;
+      }
+    }
+  }
+}

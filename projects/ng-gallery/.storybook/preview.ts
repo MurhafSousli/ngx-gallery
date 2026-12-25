@@ -10,6 +10,16 @@ import '@fontsource/material-icons';
 
 import '#.storybook/styles.scss';
 import '#glass-theme.css';
+import '#animations/fade.css';
+import '#animations/scale.css';
+import '#animations/coverflow.css';
+import '#animations/parallax.css';
+import '#animations/fade-out-up.css';
+import '#animations/cube.css';
+import '#animations/flip.css';
+import '#animations/cards.css';
+import '#animations/creative.css';
+import '#animations/crossfade.css';
 
 // Import your decoupled addon parameters
 import { ThemedDocsContainer, withGlobalTheme } from '#.storybook/addons/theme-addon/theme-addon-preview';

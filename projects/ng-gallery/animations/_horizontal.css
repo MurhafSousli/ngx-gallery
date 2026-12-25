@@ -1,0 +1,32 @@
+/* Resolve sibling-index() on the slot before its child inherits the length. */
+@property --_g-effect-center {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll(nearest inline)) and (width: calc(sibling-index() * 1px)) {
+    /* Chromium can index RTL view timelines in physical order. Resolve the logical
+       scroll range on the slot, where sibling-index() includes the other slides. */
+    .g-slider[orientation='horizontal']:dir(rtl) > .g-slider-content > .g-slider-item {
+      --_effect-index: calc(sibling-index() - 1 + var(--_slider-slots-before, 0));
+      --_g-effect-center: calc(var(--_effect-index) * 100cqi);
+      --_effect-radius: 100cqi;
+
+      &:has(> .g-view-cards) {
+        --_effect-radius: 300cqi;
+      }
+
+      &:has(> .g-view-coverflow) {
+        --_g-effect-center: calc(var(--_effect-index) * (var(--_slider-track-size) + var(--_slider-track-gap)));
+        --_effect-radius: calc(100cqi + var(--_slider-track-size));
+      }
+
+      > :is(.g-view-cards, .g-view-coverflow, .g-view-cube, .g-view-flip, .g-view-fade-out-up, .g-view-crossfade, .g-view-creative) {
+        --g-item-animation-timeline: scroll(nearest inline);
+        --g-item-animation-range: calc(var(--_g-effect-center) - var(--_effect-radius)) calc(var(--_g-effect-center) + var(--_effect-radius));
+      }
+    }
+  }
+}

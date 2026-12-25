@@ -1,0 +1,35 @@
+@import './_horizontal.css';
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .g-slider-item:has(> .g-view-crossfade) {
+      overflow: visible;
+      content-visibility: visible;
+    }
+
+    .g-view-crossfade {
+      --_fade-width: 100%;
+      --g-item-animation-name: g-view-crossfade;
+    }
+
+    .g-view-crossfade:dir(rtl) {
+      --_fade-width: -100%;
+    }
+
+    .g-thumb-view-crossfade {
+      --g-thumb-animation-name: g-thumb-view-crossfade;
+    }
+
+    /* Document order puts the incoming slide above the opaque outgoing slide. */
+    @keyframes g-view-crossfade {
+      from { translate: calc(-1 * var(--_fade-width)); opacity: 0; }
+      50% { translate: 0%; opacity: 1; }
+      100% { translate: var(--_fade-width); opacity: 1; }
+    }
+
+    @keyframes g-thumb-view-crossfade {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 1; }
+    }
+  }
+}

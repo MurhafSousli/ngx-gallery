@@ -74,3 +74,9 @@ html {
 .g-slider-item.g-active-item .dot-thumb {
   opacity: 1;
 }
+
+// Keep the name referenced by the custom animation story outside Angular's keyframe scoping.
+@keyframes product-focus {
+  0%, 100% { filter: grayscale(1); scale: 0.85; }
+  50% { filter: grayscale(0); scale: 1; }
+}

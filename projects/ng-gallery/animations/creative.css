@@ -1,0 +1,91 @@
+@import './_horizontal.css';
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .g-slider-item:has(> .g-view-creative) {
+      overflow: visible;
+      content-visibility: visible;
+    }
+
+    .g-view-creative, .g-thumb-view-creative {
+      --_creative-direction: 1;
+      --_creative-width: 100%;
+      backface-visibility: hidden;
+    }
+
+    :is(.g-view-creative, .g-thumb-view-creative):dir(rtl) {
+      --_creative-direction: -1;
+    }
+
+    .g-view-creative {
+      visibility: hidden;
+      --g-item-animation-name: g-view-creative;
+      --g-item-animation-fill: none;
+    }
+
+    .g-creative-split {
+      --g-creative-prev: translate3d(calc(-120% * var(--_creative-direction)), 0, -500px);
+      --g-creative-next: translate3d(calc(120% * var(--_creative-direction)), 0, -500px);
+      --g-creative-next-brightness: 0.45;
+    }
+
+    .g-creative-push {
+      --g-creative-prev: translate3d(calc(-20% * var(--_creative-direction)), 0, -1px);
+    }
+
+    .g-creative-tumble {
+      --g-creative-prev: translateZ(-800px) rotateX(180deg);
+      --g-creative-next: translateZ(-800px) rotateX(-180deg);
+      --g-creative-next-brightness: 0.45;
+    }
+
+    .g-creative-spin {
+      --g-creative-prev: translate3d(calc(-125% * var(--_creative-direction)), 0, -800px) rotate(calc(-90deg * var(--_creative-direction)));
+      --g-creative-next: translate3d(calc(125% * var(--_creative-direction)), 0, -800px) rotate(calc(90deg * var(--_creative-direction)));
+      --g-creative-next-brightness: 0.45;
+    }
+
+    .g-creative-hinge {
+      --g-creative-prev-origin: calc(50% - 50% * var(--_creative-direction)) center;
+      --g-creative-next-origin: calc(50% + 50% * var(--_creative-direction)) center;
+      --g-creative-prev: translate3d(calc(-5% * var(--_creative-direction)), 0, -200px) rotateY(calc(100deg * var(--_creative-direction)));
+      --g-creative-next: translate3d(calc(5% * var(--_creative-direction)), 0, -200px) rotateY(calc(-100deg * var(--_creative-direction)));
+      --g-creative-next-brightness: 0.45;
+    }
+
+    .g-thumb-view-creative {
+      --_creative-width: 0%;
+      --g-thumb-animation-name: g-view-creative;
+    }
+
+    /* Counter the track with translate so each custom transform starts at the viewport center. */
+    @keyframes g-view-creative {
+      0%, 100% { visibility: visible; }
+      from {
+        translate: calc(-1 * var(--_creative-direction) * var(--_creative-width));
+        transform: perspective(1200px) var(--g-creative-next, translateX(calc(100% * var(--_creative-direction))));
+        transform-origin: var(--g-creative-next-origin, center);
+        filter: brightness(var(--g-creative-next-brightness, 1));
+        z-index: 2;
+      }
+      50% {
+        translate: 0%;
+        transform: perspective(1200px);
+        transform-origin: var(--g-creative-next-origin, center);
+        filter: brightness(1);
+        z-index: 1;
+      }
+      50.01% {
+        transform: perspective(1200px);
+        transform-origin: var(--g-creative-prev-origin, center);
+      }
+      to {
+        translate: calc(var(--_creative-direction) * var(--_creative-width));
+        transform: perspective(1200px) var(--g-creative-prev, translateZ(-400px));
+        transform-origin: var(--g-creative-prev-origin, center);
+        filter: brightness(var(--g-creative-prev-brightness, 0.45));
+        z-index: 0;
+      }
+    }
+  }
+}

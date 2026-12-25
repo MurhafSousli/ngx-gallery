@@ -60,7 +60,6 @@ describe('GalleryThumbAnimation directive', () => {
     const thumb: HTMLElement = gallery.querySelector('gallery-thumbs button')!;
     expect(gallery.style.getPropertyValue('timeline-scope')).toBe('--g-gallery-scroll-timeline');
     expect(thumb.style.getPropertyValue('--g-thumb-animation-timeline')).toBe('');
-    expect(thumb.hasAttribute('thumbAnimation')).toBe(false);
   });
 
   it('links each thumb to its matching main item timeline and animation defaults', () => {
@@ -81,7 +80,6 @@ describe('GalleryThumbAnimation directive', () => {
       '--g-gallery-slot-1',
       '--g-gallery-slot-2'
     ]);
-    expect(thumbItems.map(thumb => thumb.hasAttribute('thumbAnimation'))).toEqual([true, true, true]);
   });
 
   it('links infinite-scroll thumbs to the nearest repeated main-item slots', async () => {

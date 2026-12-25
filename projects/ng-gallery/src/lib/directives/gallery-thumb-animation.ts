@@ -5,10 +5,7 @@ import { SliderItem } from '../slider-item/slider-item';
 
 const gallerySlotTimelineName = (slot: number): string => `--g-gallery-slot-${slot}`;
 
-@Directive({
-  selector: '[galleryThumbAnimation]',
-  host: { '[attr.thumbAnimation]': '""', '[style.--g-thumb-animation-timeline]': 'timelineName()' }
-})
+@Directive({ selector: '[galleryThumbAnimation]', host: { '[style.--g-thumb-animation-timeline]': 'timelineName()' } })
 export class GalleryThumbAnimation {
   private readonly gallery: Gallery = inject(Gallery);
   private readonly scope: GalleryTimelineScope = inject(GalleryTimelineScope);

@@ -15,7 +15,7 @@ const thumbnailProgressStyles: string[] = [
   '.progress-slide { display: grid; place-items: center; color: white; font-size: 48px; }',
   '.progress-thumb { position: relative; display: block; flex: 0 0 auto; box-sizing: border-box; width: 8px; min-width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; overflow: hidden; background: rgb(255 255 255 / 32%); cursor: pointer; --g-progress-bar-height: 8px; --g-progress-background-color: transparent; --g-progress-color: white; }',
   ".progress-thumb:has(gallery-progress[active='true']) { width: 48px; }",
-  '@keyframes progress-thumb-width { 0%, 100% { width: 8px; } 50% { width: 48px; } } @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) and (timeline-scope: --g-gallery-item-0) { .progress-thumb { animation: progress-thumb-width both; } } }',
+  '@keyframes progress-thumb-width { 0%, 100% { width: 8px; } 50% { width: 48px; } } @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) and (timeline-scope: --g-gallery-item-0) { .progress-thumb { animation-name: progress-thumb-width; } } }',
   '.progress-controls { display: flex; gap: 8px; padding-top: 12px; }'
 ];
 

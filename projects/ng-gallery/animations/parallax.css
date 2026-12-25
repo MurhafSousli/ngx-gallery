@@ -1,0 +1,31 @@
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .g-view-parallax {
+      scale: 1.4;
+      --g-item-animation-name: g-view-parallax;
+    }
+
+    .g-thumb-view-parallax {
+      scale: 1.2;
+      --g-thumb-animation-name: g-thumb-view-parallax;
+    }
+
+    @keyframes g-view-parallax {
+      from {
+        translate: -18% 0;
+      }
+      to {
+        translate: 18% 0;
+      }
+    }
+
+    @keyframes g-thumb-view-parallax {
+      from {
+        translate: -10% 0;
+      }
+      to {
+        translate: 10% 0;
+      }
+    }
+  }
+}

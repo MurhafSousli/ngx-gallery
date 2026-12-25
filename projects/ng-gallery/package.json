@@ -35,6 +35,36 @@
     },
     "./glass-theme": {
       "style": "./glass-theme.css"
+    },
+    "./animations/fade.css": {
+      "style": "./animations/fade.css"
+    },
+    "./animations/scale.css": {
+      "style": "./animations/scale.css"
+    },
+    "./animations/coverflow.css": {
+      "style": "./animations/coverflow.css"
+    },
+    "./animations/parallax.css": {
+      "style": "./animations/parallax.css"
+    },
+    "./animations/fade-out-up.css": {
+      "style": "./animations/fade-out-up.css"
+    },
+    "./animations/cube.css": {
+      "style": "./animations/cube.css"
+    },
+    "./animations/flip.css": {
+      "style": "./animations/flip.css"
+    },
+    "./animations/creative.css": {
+      "style": "./animations/creative.css"
+    },
+    "./animations/crossfade.css": {
+      "style": "./animations/crossfade.css"
+    },
+    "./animations/cards.css": {
+      "style": "./animations/cards.css"
     }
   },
   "peerDependencies": {

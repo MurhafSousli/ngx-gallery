@@ -4,15 +4,6 @@ import { expect, waitFor } from 'storybook/test';
 import { Gallery, GalleryModule } from 'ng-gallery';
 import { getHDImages } from '#.storybook/mocks/images.service';
 
-// Animations only run when the browser supports view timelines and the user allows motion
-const withTimeline = (rules: string): string => `
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      ${rules}
-    }
-  }
-`;
-
 const baseStyles = `
   .timeline-example {
     max-width: 600px;
@@ -27,6 +18,33 @@ const meta = preview.meta({
   loaders: [async () => ({ items: await getHDImages('timeline', 10, 'fixed') })]
 });
 
+export const CustomExample = meta.story({
+  name: 'Custom keyframes',
+  render: (args, { loaded: { items } }) => ({
+    props: { ...args, items },
+    template: `
+      <gallery class="timeline-example" [items]="items" itemsPerView="1.6" snapAlign="center" forceSnap
+               style="--g-item-animation-name: product-focus">
+        <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+        <gallery-nav/>
+      </gallery>
+    `,
+    styles: [baseStyles]
+  }),
+  play: async ({ canvas }) => {
+    if (CSS.supports('animation-timeline: view()') && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      const slide = canvas.getByLabelText('1 / 10');
+      await waitFor(() =>
+        expect(
+          slide
+            .getAnimations({ subtree: true })
+            .some(animation => animation instanceof CSSAnimation && animation.animationName === 'product-focus')
+        ).toBe(true)
+      );
+    }
+  }
+});
+
 export const FadeExample = meta.story({
   name: 'Fade',
   render: (args, { loaded: { items } }) => ({
@@ -34,28 +52,15 @@ export const FadeExample = meta.story({
     template: `
       <gallery class="timeline-example"
                [items]="items"
-               gap="24"
-               itemsPerView="1.6"
+               gap="0"
+               itemsPerView="1"
                snapAlign="center"
                forceSnap>
-        <img *galleryItemDef="let item" galleryImage class="fx-fade" [src]="item.src" [alt]="item.alt"/>
+        <img *galleryItemDef="let item" galleryImage class="g-view-fade" [src]="item.src" [alt]="item.alt"/>
         <gallery-nav/>
       </gallery>
     `,
-    styles: [
-      baseStyles,
-      withTimeline(`
-      .fx-fade {
-        animation: fx-fade linear both;
-        animation-timeline: --g-item-animation-timeline;
-      }
-
-      @keyframes fx-fade {
-        0%, 100% { opacity: 0.15; }
-        50% { opacity: 1; }
-      }
-    `)
-    ]
+    styles: [baseStyles]
   }),
   play: async ({ canvas, userEvent }) => {
     const nextButton = canvas.getByRole('button', { name: 'Go to next slide' });
@@ -70,6 +75,20 @@ export const FadeExample = meta.story({
   }
 });
 
+export const CrossfadeExample = meta.story({
+  name: 'Crossfade',
+  render: (args, { loaded: { items } }) => ({
+    props: { ...args, items },
+    template: `
+      <gallery class="timeline-example" [items]="items" gap="0" itemsPerView="1" style="--g-item-image-size: cover">
+        <img *galleryItemDef="let item" galleryImage class="g-view-crossfade" [src]="item.src" [alt]="item.alt"/>
+        <gallery-nav/>
+      </gallery>
+    `,
+    styles: [baseStyles]
+  })
+});
+
 export const ScaleExample = meta.story({
   name: 'Scale',
   render: (args, { loaded: { items } }) => ({
@@ -81,25 +100,11 @@ export const ScaleExample = meta.story({
                itemsPerView="1.6"
                snapAlign="center"
                forceSnap>
-        <img *galleryItemDef="let item" galleryImage class="fx-scale" [src]="item.src" [alt]="item.alt"/>
+        <img *galleryItemDef="let item" galleryImage class="g-view-scale" [src]="item.src" [alt]="item.alt"/>
         <gallery-nav/>
       </gallery>
     `,
-    styles: [
-      baseStyles,
-      withTimeline(`
-      .fx-scale {
-        border-radius: 16px;
-        animation: fx-scale linear both;
-        animation-timeline: --g-item-animation-timeline;
-      }
-
-      @keyframes fx-scale {
-        0%, 100% { scale: 0.7; opacity: 0.5; }
-        50% { scale: 1; opacity: 1; }
-      }
-    `)
-    ]
+    styles: [baseStyles]
   })
 });
 
@@ -110,30 +115,17 @@ export const CoverflowExample = meta.story({
     template: `
       <gallery class="timeline-example"
                [items]="items"
-               gap="10"
-               itemsPerView="1.6"
+               gap="0"
+               itemsPerView="3"
+               initialIndex="3"
+               style="--g-item-image-size: cover"
                snapAlign="center"
                forceSnap>
-        <img *galleryItemDef="let item" galleryImage class="fx-coverflow" [src]="item.src" [alt]="item.alt"/>
+        <img *galleryItemDef="let item" galleryImage class="g-view-coverflow" [src]="item.src" [alt]="item.alt"/>
         <gallery-nav/>
       </gallery>
     `,
-    styles: [
-      baseStyles,
-      withTimeline(`
-      .fx-coverflow {
-        animation: fx-coverflow linear both;
-        animation-timeline: --g-item-animation-timeline;
-      }
-
-      /* 0% = entering from the end edge, 50% = centered, 100% = leaving from the start edge */
-      @keyframes fx-coverflow {
-        0% { transform: perspective(800px) rotateY(-50deg) scale(0.75); filter: brightness(0.5); }
-        50% { transform: perspective(800px) rotateY(0deg) scale(1); filter: brightness(1); }
-        100% { transform: perspective(800px) rotateY(50deg) scale(0.75); filter: brightness(0.5); }
-      }
-    `)
-    ]
+    styles: [baseStyles]
   })
 });
 
@@ -143,60 +135,115 @@ export const ParallaxExample = meta.story({
     props: { ...args, items },
     template: `
       <gallery class="timeline-example" [items]="items" gap="16">
-        <img *galleryItemDef="let item" galleryImage class="fx-parallax" [src]="item.src" [alt]="item.alt"/>
+        <img *galleryItemDef="let item" galleryImage class="g-view-parallax" [src]="item.src" [alt]="item.alt"/>
+        <gallery-nav/>
+      </gallery>
+    `,
+    styles: [baseStyles]
+  })
+});
+
+export const FadeOutUpExample = meta.story({
+  name: 'Fade Out Up',
+  render: (args, { loaded: { items } }) => ({
+    props: { ...args, items },
+    template: `
+      <gallery class="timeline-example" [items]="items" gap="0" itemsPerView="1" style="--g-item-image-size: cover">
+        <img *galleryItemDef="let item" galleryImage class="g-view-fade-out-up" [src]="item.src" [alt]="item.alt"/>
+        <gallery-nav/>
+      </gallery>
+    `,
+    styles: [baseStyles]
+  })
+});
+
+export const CubeExample = meta.story({
+  name: 'Cube',
+  render: (args, { loaded: { items } }) => ({
+    props: { ...args, items },
+    template: `
+      <gallery class="timeline-example cube-example" [items]="items" gap="0" itemsPerView="1">
+        <img *galleryItemDef="let item" galleryImage class="g-view-cube" [src]="item.src" [alt]="item.alt"/>
         <gallery-nav/>
       </gallery>
     `,
     styles: [
       baseStyles,
-      withTimeline(`
-      /* The item clips its content (overflow: hidden), so the enlarged image can slide inside it */
-      .fx-parallax {
-        scale: 1.4;
-        animation: fx-parallax linear both;
-        animation-timeline: --g-item-animation-timeline;
-      }
-
-      @keyframes fx-parallax {
-        from { translate: -18% 0; }
-        to { translate: 18% 0; }
-      }
-    `)
+      '.cube-example { max-width: 420px; height: auto; aspect-ratio: 1; --g-item-image-size: cover; }'
     ]
   })
 });
 
-export const EntryRevealExample = meta.story({
-  name: 'Entry Reveal',
+export const FlipExample = meta.story({
+  name: 'Flip',
   render: (args, { loaded: { items } }) => ({
     props: { ...args, items },
     template: `
-      <gallery class="timeline-example" [items]="items" gap="16" itemsPerView="3">
-        <img *galleryItemDef="let item" galleryImage class="fx-reveal" [src]="item.src" [alt]="item.alt"/>
+      <gallery class="timeline-example"
+               [items]="items"
+               gap="0"
+               itemsPerView="1"
+               snapAlign="center"
+               forceSnap>
+        <img *galleryItemDef="let item" galleryImage class="g-view-flip" [src]="item.src" [alt]="item.alt"/>
         <gallery-nav/>
       </gallery>
     `,
+    styles: [baseStyles]
+  })
+});
+
+export const CardsExample = meta.story({
+  name: 'Cards',
+  render: (args, { loaded: { items } }) => ({
+    props: { ...args, items },
+    template: `
+      <gallery class="timeline-example"
+               [items]="items"
+               gap="0"
+               itemsPerView="1"
+               initialIndex="3"
+               snapAlign="center"
+               forceSnap>
+        <img *galleryItemDef="let item" galleryImage class="g-view-cards" [src]="item.src" [alt]="item.alt"/>
+        <gallery-nav outside/>
+      </gallery>
+    `,
     styles: [
-      baseStyles,
-      withTimeline(`
-      /* Runs only while the item enters and while it exits, it stays still in between */
-      .fx-reveal {
-        animation: fx-reveal-in linear both, fx-reveal-out linear forwards;
-        animation-timeline: --g-item-animation-timeline, --g-item-animation-timeline;
-        animation-range: entry 0% entry 100%, exit 0% exit 100%;
-      }
-
-      @keyframes fx-reveal-in {
-        from { opacity: 0; translate: 0 40%; }
-        to { opacity: 1; translate: 0 0; }
-      }
-
-      @keyframes fx-reveal-out {
-        to { opacity: 0; translate: 0 -40%; }
-      }
-    `)
+      `
+      .timeline-example { max-width: 760px; height: auto; aspect-ratio: 1.6; --g-item-image-size: cover; }
+      .g-view-cards { max-width: 50cqi; max-height: 62cqi; }
+    `
     ]
   })
+});
+
+export const CreativeExample = meta.story({
+  name: 'Creative',
+  render: (args, { loaded: { items } }) => ({
+    props: { ...args, items, variant: '' },
+    template: `
+      <select aria-label="Creative effect" #effect (change)="variant = effect.value">
+        <option value="">Depth</option>
+        <option value="g-creative-split">Split</option>
+        <option value="g-creative-push">Push</option>
+        <option value="g-creative-tumble">Tumble</option>
+        <option value="g-creative-spin">Spin</option>
+        <option value="g-creative-hinge">Hinge</option>
+      </select>
+      <gallery class="timeline-example" [items]="items" gap="0" itemsPerView="1" style="--g-item-image-size: cover">
+        <img *galleryItemDef="let item" galleryImage class="g-view-creative" [class]="variant" [src]="item.src" [alt]="item.alt"/>
+        <gallery-nav/>
+      </gallery>
+    `,
+    styles: [baseStyles, 'select { margin-bottom: 12px; padding: 6px 10px; font: inherit; }']
+  }),
+  play: async ({ canvas, userEvent }) => {
+    const effect = canvas.getByRole('combobox', { name: 'Creative effect' });
+    await userEvent.selectOptions(effect, 'g-creative-spin');
+    await waitFor(() => expect(canvas.getByAltText('Photo 1')).toHaveClass('g-creative-spin'));
+    await userEvent.selectOptions(effect, '');
+  }
 });
 
 export const VerticalExample = meta.story({
@@ -211,26 +258,11 @@ export const VerticalExample = meta.story({
                itemsPerView="1.6"
                snapAlign="center"
                forceSnap>
-        <img *galleryItemDef="let item" galleryImage class="fx-scale" [src]="item.src" [alt]="item.alt"/>
+        <img *galleryItemDef="let item" galleryImage class="g-view-scale" [src]="item.src" [alt]="item.alt"/>
         <gallery-nav/>
       </gallery>
     `,
-    styles: [
-      baseStyles,
-      withTimeline(`
-      /* Same keyframes as horizontal, the item timeline switches to the block axis automatically */
-      .fx-scale {
-        border-radius: 16px;
-        animation: fx-scale linear both;
-        animation-timeline: --g-item-animation-timeline;
-      }
-
-      @keyframes fx-scale {
-        0%, 100% { scale: 0.7; opacity: 0.4; }
-        50% { scale: 1; opacity: 1; }
-      }
-    `)
-    ]
+    styles: [baseStyles]
   })
 });
 
@@ -245,10 +277,10 @@ export const LinkedThumbnailExample = meta.story({
                itemsPerView="1.6"
                snapAlign="center"
                forceSnap>
-        <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+        <img *galleryItemDef="let item" galleryImage class="g-view-fade" [src]="item.src" [alt]="item.alt"/>
         <gallery-nav/>
         <gallery-thumbs itemSize="auto" thickness="64" gap="12">
-          <button *galleryItemDef="let item" galleryThumbClick galleryThumbAnimation class="linked-thumbnail">
+          <button *galleryItemDef="let item" galleryThumbClick galleryThumbAnimation class="linked-thumbnail g-thumb-view-scale">
             <img [src]="item.thumb" alt="" />
           </button>
         </gallery-thumbs>
@@ -258,17 +290,7 @@ export const LinkedThumbnailExample = meta.story({
       baseStyles,
       '.linked-thumbnail-example { height: 360px; }',
       '.linked-thumbnail { display: block; box-sizing: border-box; width: 64px; height: 48px; padding: 0; border: 0; border-radius: 4px; overflow: hidden; }',
-      '.linked-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }',
-      withTimeline(`
-        .linked-thumbnail {
-          animation: linked-thumbnail-effect both;
-        }
-
-        @keyframes linked-thumbnail-effect {
-          0%, 100% { opacity: 0.35; scale: 0.88; }
-          50% { opacity: 1; scale: 1; }
-        }
-      `)
+      '.linked-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }'
     ]
   })
 });
