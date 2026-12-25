@@ -1,16 +1,18 @@
 import {
   Directive,
   input,
+  signal,
   effect,
   inject,
   output,
   Signal,
   computed,
   untracked,
-  numberAttribute,
-  booleanAttribute,
   ElementRef,
   InputSignal,
+  numberAttribute,
+  booleanAttribute,
+  WritableSignal,
   OutputEmitterRef,
   EffectCleanupRegisterFn,
   InputSignalWithTransform
@@ -22,7 +24,7 @@ import { GALLERY_OPTIONS } from '../models/gallery.token';
 
 export type GalleryAutoplayState = 'playing' | 'paused' | 'stopped' | 'ended';
 
-@Directive({ selector: 'gallery[autoplay]' })
+@Directive({ selector: 'gallery[autoplay]', exportAs: 'galleryAutoplay' })
 export class GalleryAutoplay {
   private readonly defaultConfig: GalleryOptions = inject(GALLERY_OPTIONS);
 
@@ -31,6 +33,8 @@ export class GalleryAutoplay {
   private readonly gallery: Gallery = inject(Gallery);
 
   private readonly nativeElement: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
+  private readonly autoplayOverride: WritableSignal<boolean | null> = signal<boolean | null>(null);
+  private lastAutoplayInput: boolean | null = null;
   // Persist autoplay state across effect re-runs so we don't emit duplicate 'stopped' events
   private autoplayState: GalleryAutoplayState | null = null;
   private hasEnded: boolean = false;
@@ -55,7 +59,14 @@ export class GalleryAutoplay {
 
     this.hasEnded = true;
     this.emitState('ended');
-    this.autoplayChange.emit(false);
+    this.setAutoplayEnabled(false);
+  }
+
+  private setAutoplayEnabled(enabled: boolean): void {
+    if (this.effectiveAutoplay() === enabled) return;
+
+    this.autoplayOverride.set(enabled);
+    this.autoplayChange.emit(enabled);
   }
 
   /**
@@ -77,7 +88,42 @@ export class GalleryAutoplay {
     transform: booleanAttribute
   });
 
+  private readonly effectiveAutoplay: Signal<boolean> = computed(() => this.autoplayOverride() ?? this.autoplay());
+
   readonly autoplayChange: OutputEmitterRef<boolean> = output<boolean>();
+
+  /** Start or resume autoplay from the current slide. Use restart() after finite playback has ended. */
+  play(): void {
+    if (this.hasEnded) return;
+
+    this.setAutoplayEnabled(true);
+  }
+
+  /** Stop autoplay without changing the current slide. */
+  stop(): void {
+    if (this.hasEnded) return;
+
+    this.setAutoplayEnabled(false);
+  }
+
+  /** Navigate to the configured initial index and start a fresh autoplay run. */
+  async restart(): Promise<boolean> {
+    this.hasEnded = false;
+    this.pingPongDirection = 'forward';
+    this.stop();
+
+    const initialIndex: number = this.gallery.resolvedInitialIndex();
+    if (this.gallery.activeIndex() !== initialIndex) {
+      const reached: boolean = await this.gallery.goTo({
+        index: initialIndex,
+        behavior: this.autoplayScrollBehavior()
+      });
+      if (!reached) return false;
+    }
+
+    this.play();
+    return true;
+  }
 
   /**
    * Sets the interval used for the autoplay feature
@@ -135,9 +181,15 @@ export class GalleryAutoplay {
 
   constructor() {
     effect((onCleanup: EffectCleanupRegisterFn) => {
-      if (!this.autoplay()) {
+      const inputAutoplay: boolean = this.autoplay();
+      if (this.lastAutoplayInput !== null && inputAutoplay !== this.lastAutoplayInput) {
+        this.autoplayOverride.set(null);
+        if (inputAutoplay) this.hasEnded = false;
+      }
+      this.lastAutoplayInput = inputAutoplay;
+
+      if (!this.effectiveAutoplay()) {
         this.gallery.suppressLiveRegion.set(false);
-        this.hasEnded = false;
         if (this.autoplayState !== 'ended') this.emitState('stopped');
         return;
       }
@@ -234,7 +286,7 @@ export class GalleryAutoplay {
         // A changed stable index starts the next timer through the effect. If navigation resolves without
         // changing it (for example, a one-item loop), restart here; ignore results from a cleaned-up run.
         await navigation;
-        if (!controller.signal.aborted && this.autoplay() && this.gallery.activeIndex() === index) {
+        if (!controller.signal.aborted && this.effectiveAutoplay() && this.gallery.activeIndex() === index) {
           startTimer();
         }
       };
@@ -317,7 +369,7 @@ export class GalleryAutoplay {
         animation = null;
         controller.abort();
         // Effects clean up on ordinary reruns too; don't report 'stopped' when replacing a timer while still enabled.
-        if (!this.autoplay()) {
+        if (!this.effectiveAutoplay() && !this.hasEnded) {
           this.emitState('stopped');
         }
       });

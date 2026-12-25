@@ -1,7 +1,7 @@
 import preview from '#.storybook/preview';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { signal } from '@angular/core';
-import { Gallery, GalleryAutoplay, GalleryAutoplayState, GalleryItemData, GalleryModule } from 'ng-gallery';
+import { GalleryAutoplay, GalleryAutoplayState, GalleryItemData, GalleryModule } from 'ng-gallery';
 import { getHDImages } from '#.storybook/mocks/images.service';
 import { expect } from 'storybook/test';
 
@@ -94,33 +94,24 @@ function renderAutoplayExample(args: object, items: GalleryItemData[], itemsPerV
     autoplayState?: GalleryAutoplayState | 'waiting';
     initialIndex?: number;
   };
-  const autoplay = signal(storyArgs.autoplay ?? true);
+  const autoplayEnabled = signal(storyArgs.autoplay ?? true);
   const autoplayState = signal<GalleryAutoplayState | 'waiting'>(storyArgs.autoplayState ?? 'waiting');
   const initialIndex = storyArgs.initialIndex ?? 0;
 
-  const play = () => autoplay.set(true);
-  const stop = () => autoplay.set(false);
-  const restart = async (gallery: Gallery): Promise<void> => {
-    autoplay.set(false);
-    if (gallery.activeIndex() !== initialIndex) {
-      await gallery.goTo({ index: initialIndex, behavior: 'auto' });
-    }
-    autoplay.set(true);
-  };
-
   return {
-    props: { ...args, items, itemsPerView, autoplay, autoplayState, initialIndex, play, stop, restart },
+    props: { ...args, items, itemsPerView, autoplayEnabled, autoplayState, initialIndex },
     template: `
       <p>Autoplay state: {{ autoplayState() }}</p>
       <p>Slide {{ gallery.activeIndex() + 1 }} / {{ items.length }}</p>
       <gallery #gallery="gallery"
+               #autoplay="galleryAutoplay"
                [loop]="loop"
                style="height: 240px"
                [items]="items"
                [initialIndex]="initialIndex"
                [itemsPerView]="itemsPerView"
-               [autoplay]="autoplay()"
-               (autoplayChange)="autoplay.set($event)"
+               [autoplay]="autoplayEnabled()"
+               (autoplayChange)="autoplayEnabled.set($event)"
                [autoplayInterval]="autoplayInterval"
                [autoplayScrollBehavior]="autoplayScrollBehavior"
                [autoplayDirection]="autoplayDirection"
@@ -137,9 +128,9 @@ function renderAutoplayExample(args: object, items: GalleryItemData[], itemsPerV
         }
       </gallery>
       <div class="story-actions" role="group" aria-label="Autoplay controls">
-        <button type="button" [disabled]="autoplay() || autoplayState() === 'ended'" (click)="play()">Play</button>
-        <button type="button" [disabled]="!autoplay()" (click)="stop()">Stop</button>
-        <button type="button" (click)="restart(gallery)">Restart</button>
+        <button type="button" [disabled]="autoplayState() === 'playing' || autoplayState() === 'ended'" (click)="autoplay.play()">Play</button>
+        <button type="button" [disabled]="autoplayState() === 'stopped' || autoplayState() === 'ended'" (click)="autoplay.stop()">Stop</button>
+        <button type="button" (click)="autoplay.restart()">Restart</button>
       </div>
     `
   };

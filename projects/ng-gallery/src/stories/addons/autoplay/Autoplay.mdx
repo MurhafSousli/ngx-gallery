@@ -19,6 +19,22 @@ Add `autoplay` to the gallery template that already renders your items:
 
 `autoplayInterval` is in milliseconds. Set `autoplayPause` to `hover`, `click`, or `never` to choose when user interaction pauses playback. Looping is off by default; add `loop` or bind `[loop]` to enable it. `autoplayStateChange` reports `playing`, `paused`, `stopped`, or `ended`.
 
+## Programmatic Controls
+
+Use the `galleryAutoplay` template reference to call the directive's control methods:
+
+```html
+<gallery [items]="items" autoplay #autoplay="galleryAutoplay">
+  <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt" />
+</gallery>
+
+<button type="button" (click)="autoplay.play()">Play</button>
+<button type="button" (click)="autoplay.stop()">Stop</button>
+<button type="button" (click)="autoplay.restart()">Restart</button>
+```
+
+Play resumes from the current slide, Stop preserves the current slide, and Restart returns to `initialIndex` (default `0`) before starting a new run.
+
 ## Direction And Steps
 
 Use `autoplayDirection="ping-pong"` to reverse direction at each end. `autoplayDirection="backward"` starts by moving toward the first item. `autoplaySteps` accepts a number or `page` to move by the configured page size.

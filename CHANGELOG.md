@@ -12,6 +12,7 @@
 - feat(lightbox): Morph transition using `viewTransition` directive.
 - feat(autoplay): Add an `ended` state for finite playback.
 - feat(autoplay): Emit `autoplayChange(false)` when finite playback ends for two-way binding.
+- feat(autoplay): Add `play()`, `stop()`, and `restart()` methods to the autoplay directive.
 - refactor(lightbox): Change default styles, while keeping the contain style optional.
 
 ### Breaking Changes

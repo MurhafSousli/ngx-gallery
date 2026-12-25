@@ -14,6 +14,7 @@ import { afterTimeout } from '../tests/common';
       [loop]="loop()"
       [infiniteScroll]="infiniteScroll()"
       [itemsPerView]="itemsPerView()"
+      [initialIndex]="initialIndex()"
       [autoplay]="autoplay()"
       [autoplayInterval]="autoplayInterval()"
       [autoplayScrollBehavior]="autoplayBehavior()"
@@ -35,6 +36,7 @@ export class TestComponent {
   width: WritableSignal<number> = signal(400);
   height: WritableSignal<number> = signal(300);
   itemsPerView: WritableSignal<number> = signal(1);
+  initialIndex: WritableSignal<number> = signal(0);
   autoplay: WritableSignal<boolean> = signal(true);
   autoplayInterval: WritableSignal<number> = signal(300);
   autoplayBehavior: WritableSignal<ScrollBehavior> = signal('smooth');
@@ -131,6 +133,100 @@ describe('Autoplay Directive', () => {
     // 4. Final check: Ensure the 'next' function isn't called again
     await afterTimeout(autoplayDirective.autoplayInterval() + 100);
     expect(nextSpy).not.toHaveBeenCalled();
+  });
+
+  it('should expose play and stop commands and synchronize their autoplay value', async () => {
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+    component.autoplay.set(false);
+    component.autoplayPause.set('never');
+    component.autoplayInterval.set(5000);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(component.autoplay()).toBe(false));
+
+    autoplayDirective.play();
+    await vi.waitFor(() => {
+      expect(component.autoplay()).toBe(true);
+      expect(stateSpy).toHaveBeenCalledWith('playing');
+      expect(getAutoplayAnimation()).toBeTruthy();
+    });
+
+    const activeIndex = gallery.activeIndex();
+    autoplayDirective.stop();
+    await vi.waitFor(() => {
+      expect(component.autoplay()).toBe(false);
+      expect(stateSpy).toHaveBeenCalledWith('stopped');
+      expect(getAutoplayAnimation()).toBeUndefined();
+    });
+    expect(gallery.activeIndex()).toBe(activeIndex);
+  });
+
+  it('should let external autoplay input changes override imperative commands', async () => {
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+    component.syncAutoplayChange.set(false);
+    autoplayDirective.stop();
+    await vi.waitFor(() => expect(stateSpy).toHaveBeenCalledWith('stopped'));
+    expect(component.autoplay()).toBe(true);
+
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(getAutoplayAnimation()).toBeUndefined());
+
+    component.autoplay.set(true);
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      expect(stateSpy).toHaveBeenCalledWith('playing');
+      expect(getAutoplayAnimation()).toBeTruthy();
+    });
+  });
+
+  it('should restart at the configured initial index and resume autoplay', async () => {
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+    component.autoplay.set(false);
+    component.initialIndex.set(1);
+    component.autoplayInterval.set(5000);
+    component.autoplayPause.set('never');
+    fixture.detectChanges();
+    await gallery.goTo({ index: 2, behavior: 'auto' });
+    component.autoplay.set(true);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(getAutoplayAnimation()).toBeTruthy());
+
+    autoplayDirective.stop();
+    await vi.waitFor(() => expect(component.autoplay()).toBe(false));
+    const restarted: boolean = await autoplayDirective.restart();
+
+    expect(restarted).toBe(true);
+    await vi.waitFor(() => {
+      expect(gallery.activeIndex()).toBe(1);
+      expect(component.autoplay()).toBe(true);
+      expect(stateSpy).toHaveBeenCalledWith('playing');
+      expect(getAutoplayAnimation()).toBeTruthy();
+    });
+  });
+
+  it('should restart without navigating when already at the configured initial index', async () => {
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+    component.autoplay.set(false);
+    component.initialIndex.set(1);
+    component.autoplayInterval.set(5000);
+    component.autoplayPause.set('never');
+    fixture.detectChanges();
+    await gallery.goTo({ index: 1, behavior: 'auto' });
+    await vi.waitFor(() => expect(gallery.activeIndex()).toBe(1));
+    component.autoplay.set(true);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(getAutoplayAnimation()).toBeTruthy());
+    const goToSpy = vi.spyOn(gallery, 'goTo');
+
+    const restarted: boolean = await autoplayDirective.restart();
+
+    expect(restarted).toBe(true);
+    expect(goToSpy).not.toHaveBeenCalled();
+    await vi.waitFor(() => {
+      expect(component.autoplay()).toBe(true);
+      expect(stateSpy).toHaveBeenCalledWith('playing');
+      expect(getAutoplayAnimation()).toBeTruthy();
+    });
   });
 
   it('should pause animation when mouse enters and resume when it leaves', async () => {
