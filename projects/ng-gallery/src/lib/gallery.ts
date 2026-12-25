@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { GalleryLayoutDirective } from './gallery-layout';
+import { GalleryTimelineScope } from './directives/gallery-timeline-scope';
 import { Slider } from './slider/slider';
 import { SliderItem } from './slider-item/slider-item';
 import { NavigationTarget } from './models/slider.model';
@@ -22,7 +23,6 @@ import { GalleryOptions, GalleryOrientation } from './models/config.model';
 import { GALLERY_OPTIONS } from './models/gallery.token';
 import { BASE_SLIDER_OPTIONS, BaseSliderOptions, GalleryRef } from './gallery-ref';
 import { BezierEasingOptions } from './smooth-scroll/smooth-scroll.model';
-import { GalleryThumbAnimationRegistry } from './gallery-thumb-animation-registry';
 
 function baseSliderOptionsFactory(): BaseSliderOptions {
   const globalConfig: GalleryOptions = inject(GALLERY_OPTIONS);
@@ -46,13 +46,12 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
   exportAs: 'gallery',
   host: {
     '[attr.dir]': 'dir.valueSignal()',
-    '[style.timeline-scope]': 'thumbAnimationRegistry.timelineScope()',
     '[attr.scrollDisabled]': 'disableScroll() ? "" : null',
     '[attr.role]': 'a11y?.containerRole ?? null',
     '[attr.aria-label]': 'a11y?.containerLabel ?? null',
     '[attr.aria-roledescription]': 'a11y?.containerRoleDescription ?? null'
   },
-  hostDirectives: [GalleryLayoutDirective],
+  hostDirectives: [GalleryLayoutDirective, GalleryTimelineScope],
   template: `
     <g-slider #sensor="intersectionSensor">
       @let template = itemDef().templateRef;
@@ -77,6 +76,7 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
           [template]="template"
           [loaderTemplate]="loaderTemplate"
           [errorTemplate]="errorTemplate"
+          [style.view-timeline-name]="'--g-item-animation-timeline, --g-gallery-slot-' + slot"
         ></li>
       }
     </g-slider>
@@ -91,7 +91,6 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
   `,
   styleUrls: ['../../variables.scss', 'gallery.scss'],
   providers: [
-    GalleryThumbAnimationRegistry,
     { provide: BASE_SLIDER_OPTIONS, useFactory: baseSliderOptionsFactory },
     { provide: GalleryRef, useExisting: Gallery }
   ],
@@ -100,9 +99,6 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
 export class Gallery extends GalleryRef {
   /** Default options */
   private readonly defaultConfig: GalleryOptions = inject(GALLERY_OPTIONS);
-
-  /** @internal */
-  readonly thumbAnimationRegistry: GalleryThumbAnimationRegistry = inject(GalleryThumbAnimationRegistry);
 
   /** @internal */
   readonly dir: Directionality = inject(Directionality);

@@ -1,26 +1,18 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, Directive, signal, Signal } from '@angular/core';
 
-export const gallerySlotTimelineName = (slot: number): string => `--g-gallery-slot-${slot}`;
-
-@Injectable()
-export class GalleryThumbAnimationRegistry {
-  // Keep a scope entry for every active physical-slot timeline used by linked thumbnails.
+@Directive({ selector: '[galleryTimelineScope]', host: { '[style.timeline-scope]': 'timelineScope()' } })
+export class GalleryTimelineScope {
   private readonly registrations = signal(new Map<number, number>());
 
-  readonly timelineScope = computed(() => {
+  readonly timelineScope: Signal<string> = computed(() => {
     const linkedSlots: string[] = Array.from(this.registrations().keys())
       .sort((left, right) => left - right)
-      .map(gallerySlotTimelineName);
+      .map(slot => `--g-gallery-slot-${slot}`);
 
     return ['--g-gallery-scroll-timeline', ...linkedSlots].join(', ');
   });
 
-  isRegistered(slot: number): boolean {
-    return this.registrations().has(slot);
-  }
-
   register(slot: number): () => void {
-    // Multiple linked thumbnails can share a slot, so each registration must be released independently.
     this.registrations.update((registrations: Map<number, number>) => {
       const next: Map<number, number> = new Map<number, number>(registrations);
       next.set(slot, (next.get(slot) ?? 0) + 1);

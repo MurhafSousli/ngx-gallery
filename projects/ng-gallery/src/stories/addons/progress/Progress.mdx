@@ -21,7 +21,7 @@ Place the indicator in a gallery slot. Scroll progress is available for finite g
 
 ## Thumbnail Progress
 
-Each thumbnail is an 8px translucent circle with a 16px gap. `galleryThumbAnimation` links each thumb to the nearest matching main-slide slot, automatically applies its timeline and range, and exposes the name as `--g-thumb-animation-timeline`. In infinite scrolling it follows the nearest repeated slot. Range and easing default to `cover` and `linear`; set `--g-thumb-animation-range` or `--g-thumb-animation-easing` on a thumb, or configure them globally with `ng-gallery-overrides`. The active pill's white fill follows the autoplay timer. `pause()` freezes the current interval; `play()` resumes it.
+Each thumbnail is an 8px translucent circle with a 16px gap. Add `galleryThumbAnimation` to each thumb element in `*galleryItemDef`: it links that thumb to the nearest matching main-slide slot, applies its timeline and range, and exposes the name as `--g-thumb-animation-timeline`. In infinite scrolling it follows the nearest repeated slot. Range and easing default to `cover` and `linear`; set `--g-thumb-animation-range` or `--g-thumb-animation-easing` on the thumb, or configure them globally with `ng-gallery-overrides`. The active pill's white fill follows the autoplay timer. `pause()` freezes the current interval; `play()` resumes it.
 
 <Canvas of={ProgressStories.ThumbnailProgress} />
 

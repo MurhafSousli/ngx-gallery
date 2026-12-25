@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Gallery, GalleryInfiniteScroll, GalleryItemData, GalleryModule } from 'ng-gallery';
 import { IntersectionSensor } from '../observers/intersection-sensor';
+import { GalleryThumbAnimation } from './gallery-thumb-animation';
 
 @Component({
   imports: [GalleryModule, GalleryInfiniteScroll],
@@ -26,6 +27,21 @@ class TestHost {
   readonly gallery = viewChild.required(Gallery);
 }
 
+@Component({
+  imports: [GalleryModule],
+  template: `
+    <gallery [items]="items">
+      <div *galleryItemDef="let item">{{ item.src }}</div>
+      <gallery-thumbs>
+        <button *galleryItemDef="let item">{{ item.src }}</button>
+      </gallery-thumbs>
+    </gallery>
+  `
+})
+class PlainGalleryHost {
+  readonly items: GalleryItemData[] = [{ src: 'one' }];
+}
+
 describe('GalleryThumbAnimation directive', () => {
   let fixture: ComponentFixture<TestHost>;
 
@@ -34,10 +50,23 @@ describe('GalleryThumbAnimation directive', () => {
     fixture.autoDetectChanges();
   });
 
+  it('does not scope or style thumbnails without the opt-in', () => {
+    const plainFixture: ComponentFixture<PlainGalleryHost> = TestBed.createComponent(PlainGalleryHost);
+    plainFixture.detectChanges();
+
+    const galleryDebug = plainFixture.debugElement.query(By.directive(Gallery));
+    expect(galleryDebug.injector.get(GalleryThumbAnimation, null)).toBeNull();
+    const gallery: HTMLElement = plainFixture.nativeElement.querySelector('gallery');
+    const thumb: HTMLElement = gallery.querySelector('gallery-thumbs button')!;
+    expect(gallery.style.getPropertyValue('timeline-scope')).toBe('--g-gallery-scroll-timeline');
+    expect(thumb.style.getPropertyValue('--g-thumb-animation-timeline')).toBe('');
+    expect(thumb.hasAttribute('thumbAnimation')).toBe(false);
+  });
+
   it('links each thumb to its matching main item timeline and animation defaults', () => {
     const gallery: HTMLElement = fixture.nativeElement.querySelector('gallery');
     const mainItems: HTMLElement[] = Array.from(gallery.querySelector('g-slider')!.querySelectorAll('.g-slider-item'));
-    const thumbs: HTMLElement[] = Array.from(gallery.querySelectorAll('gallery-thumbs button'));
+    const thumbItems: HTMLElement[] = Array.from(gallery.querySelectorAll('gallery-thumbs button'));
 
     expect(gallery.style.getPropertyValue('timeline-scope')).toBe(
       '--g-gallery-scroll-timeline, --g-gallery-slot-0, --g-gallery-slot-1, --g-gallery-slot-2'
@@ -47,24 +76,12 @@ describe('GalleryThumbAnimation directive', () => {
       '--g-item-animation-timeline, --g-gallery-slot-1',
       '--g-item-animation-timeline, --g-gallery-slot-2'
     ]);
-    expect(thumbs.map(thumb => thumb.style.getPropertyValue('--g-thumb-animation-timeline'))).toEqual([
+    expect(thumbItems.map(thumb => thumb.style.getPropertyValue('--g-thumb-animation-timeline'))).toEqual([
       '--g-gallery-slot-0',
       '--g-gallery-slot-1',
       '--g-gallery-slot-2'
     ]);
-    expect(thumbs.map(thumb => thumb.style.getPropertyValue('animation-timeline'))).toEqual(
-      thumbs.map(() => 'var(--g-thumb-animation-timeline)')
-    );
-    expect(thumbs.map(thumb => thumb.style.getPropertyValue('animation-range'))).toEqual([
-      'var(--g-thumb-animation-range, cover)',
-      'var(--g-thumb-animation-range, cover)',
-      'var(--g-thumb-animation-range, cover)'
-    ]);
-    expect(thumbs.map(thumb => thumb.style.getPropertyValue('animation-timing-function'))).toEqual([
-      'var(--g-thumb-animation-easing, linear)',
-      'var(--g-thumb-animation-easing, linear)',
-      'var(--g-thumb-animation-easing, linear)'
-    ]);
+    expect(thumbItems.map(thumb => thumb.hasAttribute('thumbAnimation'))).toEqual([true, true, true]);
   });
 
   it('links infinite-scroll thumbs to the nearest repeated main-item slots', async () => {
@@ -114,7 +131,6 @@ describe('GalleryThumbAnimation directive', () => {
     await vi.waitFor(() =>
       expect(thumbs[0].style.getPropertyValue('--g-thumb-animation-timeline')).toBe(nextOccurrence)
     );
-    expect(thumbs[0].style.getPropertyValue('animation-timeline')).toBe('var(--g-thumb-animation-timeline)');
     expect(nextOccurrence).not.toBe(firstThumbTimeline);
   });
 
@@ -125,7 +141,11 @@ describe('GalleryThumbAnimation directive', () => {
     fixture.componentInstance.showThumbs.set(false);
     fixture.detectChanges();
 
-    expect(gallery.style.getPropertyValue('timeline-scope')).toBe('--g-gallery-scroll-timeline');
-    expect(mainItems.map(item => item.style.getPropertyValue('view-timeline-name'))).toEqual(['', '', '']);
+    expect(getComputedStyle(gallery).getPropertyValue('timeline-scope')).toBe('--g-gallery-scroll-timeline');
+    expect(mainItems.map(item => item.style.getPropertyValue('view-timeline-name'))).toEqual([
+      '--g-item-animation-timeline, --g-gallery-slot-0',
+      '--g-item-animation-timeline, --g-gallery-slot-1',
+      '--g-item-animation-timeline, --g-gallery-slot-2'
+    ]);
   });
 });

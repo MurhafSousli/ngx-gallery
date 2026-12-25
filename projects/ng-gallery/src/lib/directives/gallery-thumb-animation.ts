@@ -1,24 +1,19 @@
 import { computed, Directive, effect, inject, Signal } from '@angular/core';
 import { Gallery } from '../gallery';
+import { GalleryTimelineScope } from './gallery-timeline-scope';
 import { SliderItem } from '../slider-item/slider-item';
-import { gallerySlotTimelineName, GalleryThumbAnimationRegistry } from '../gallery-thumb-animation-registry';
+
+const gallerySlotTimelineName = (slot: number): string => `--g-gallery-slot-${slot}`;
 
 @Directive({
   selector: '[galleryThumbAnimation]',
-  host: {
-    '[style.--g-thumb-animation-timeline]': 'timelineName()',
-    // Expose the linked name for custom CSS and use it as the thumb's default animation timeline.
-    '[style.animation-timeline]': '"var(--g-thumb-animation-timeline)"',
-    '[style.animation-range]': '"var(--g-thumb-animation-range, cover)"',
-    '[style.animation-timing-function]': '"var(--g-thumb-animation-easing, linear)"'
-  }
+  host: { '[attr.thumbAnimation]': '""', '[style.--g-thumb-animation-timeline]': 'timelineName()' }
 })
 export class GalleryThumbAnimation {
   private readonly gallery: Gallery = inject(Gallery);
+  private readonly scope: GalleryTimelineScope = inject(GalleryTimelineScope);
   private readonly item: SliderItem = inject(SliderItem);
-  private readonly registry: GalleryThumbAnimationRegistry = inject(GalleryThumbAnimationRegistry);
 
-  // Thumbnails follow the nearest physical copy of their matching item in cyclic galleries.
   readonly linkedSlot: Signal<number> = computed(() =>
     this.gallery.indexToSlot(this.item.index(), this.gallery.anchorSlot())
   );
@@ -27,8 +22,8 @@ export class GalleryThumbAnimation {
 
   constructor() {
     effect(onCleanup => {
-      // The anchor can change a thumbnail's slot, so release the old registration before replacing it.
-      onCleanup(this.registry.register(this.linkedSlot()));
+      // The template injector supplies the SliderItem that owns this thumb root.
+      onCleanup(this.scope.register(this.linkedSlot()));
     });
   }
 }

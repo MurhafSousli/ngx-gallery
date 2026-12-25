@@ -112,3 +112,10 @@
     }
   }
 }
+
+// Apply linked scroll timelines only to content roots marked by the thumb directive.
+:host ::ng-deep [thumbAnimation] {
+  animation-timeline: var(--g-thumb-animation-timeline);
+  animation-range: var(--g-thumb-animation-range, cover);
+  animation-timing-function: var(--g-thumb-animation-easing, linear);
+}
