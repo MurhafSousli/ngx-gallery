@@ -1,0 +1,28 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ProgressStories from './Progress.stories';
+
+<Meta of={ProgressStories} />
+
+# Progress
+
+`gallery-progress` renders a spinner or a bar and can follow autoplay time or the finite gallery scroll range.
+
+## Autoplay
+
+The gallery must enable autoplay. The indicator follows the current autoplay interval and resets when the next slide starts.
+
+<Canvas of={ProgressStories.Autoplay} />
+
+## Gallery Scroll
+
+Place the indicator in a gallery slot. Scroll progress is available for finite galleries and is hidden for looped or cyclic galleries.
+
+<Canvas of={ProgressStories.Scroll} />
+
+## Thumbnail Progress
+
+Each thumbnail is an 8px translucent circle with a 16px gap. Its width follows the matching main slide's view timeline: the outgoing pill shrinks while the incoming one expands to 48px. The active pill's white fill follows the autoplay timer. `pause()` freezes the current interval; `play()` resumes it.
+
+<Canvas of={ProgressStories.ThumbnailProgress} />
+
+Scroll progress is hidden when scroll-driven animations are unsupported or reduced motion is requested.

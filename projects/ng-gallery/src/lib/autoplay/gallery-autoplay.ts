@@ -34,10 +34,12 @@ export class GalleryAutoplay {
 
   private readonly nativeElement: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
   private readonly autoplayOverride: WritableSignal<boolean | null> = signal<boolean | null>(null);
+  private playbackUpdate: (() => void) | null = null;
   private lastAutoplayInput: boolean | null = null;
   // Persist autoplay state across effect re-runs so we don't emit duplicate 'stopped' events
   private autoplayState: GalleryAutoplayState | null = null;
   private hasEnded: boolean = false;
+  private manuallyPaused: boolean = false;
   // Persist ping-pong direction across effect re-runs so we continue reversing correctly
   private pingPongDirection: 'forward' | 'backward' = 'forward';
 
@@ -45,9 +47,9 @@ export class GalleryAutoplay {
     if (this.autoplayState !== state) {
       this.autoplayState = state;
       if (state === 'ended') {
-        this.nativeElement.style.setProperty('--g-autoplay-progress', '1');
+        this.nativeElement.style.setProperty('--g-progress', '1');
       } else if (state === 'stopped') {
-        this.nativeElement.style.removeProperty('--g-autoplay-progress');
+        this.nativeElement.style.removeProperty('--g-progress');
       }
       this.autoplayStateChange.emit(state);
     }
@@ -96,19 +98,31 @@ export class GalleryAutoplay {
   play(): void {
     if (this.hasEnded) return;
 
+    this.manuallyPaused = false;
     this.setAutoplayEnabled(true);
+    this.playbackUpdate?.();
+  }
+
+  /** Pause the current autoplay timer. Call play() to resume from the same progress. */
+  pause(): void {
+    if (this.hasEnded || !this.effectiveAutoplay()) return;
+
+    this.manuallyPaused = true;
+    this.playbackUpdate?.();
   }
 
   /** Stop autoplay without changing the current slide. */
   stop(): void {
     if (this.hasEnded) return;
 
+    this.manuallyPaused = false;
     this.setAutoplayEnabled(false);
   }
 
   /** Navigate to the configured initial index and start a fresh autoplay run. */
   async restart(): Promise<boolean> {
     this.hasEnded = false;
+    this.manuallyPaused = false;
     this.pingPongDirection = 'forward';
     this.stop();
 
@@ -184,6 +198,7 @@ export class GalleryAutoplay {
       const inputAutoplay: boolean = this.autoplay();
       if (this.lastAutoplayInput !== null && inputAutoplay !== this.lastAutoplayInput) {
         this.autoplayOverride.set(null);
+        this.manuallyPaused = false;
         if (inputAutoplay) this.hasEnded = false;
       }
       this.lastAutoplayInput = inputAutoplay;
@@ -239,6 +254,7 @@ export class GalleryAutoplay {
       const updatePlayback = () => {
         // Hover mode also pauses during a press; click mode pauses only while the pointer is held.
         const shouldPause: boolean =
+          this.manuallyPaused ||
           (pauseMode === 'hover' && isHovering()) ||
           (pauseMode === 'hover' && isPointerDown) ||
           (pauseMode === 'click' && isPointerDown);
@@ -252,11 +268,13 @@ export class GalleryAutoplay {
         }
       };
 
+      this.playbackUpdate = updatePlayback;
+
       const startTimer = () => {
         // Keep a single progress animation; canceling the old one resets progress for the next slide.
         animation?.cancel();
 
-        animation = this.nativeElement.animate([{ '--g-autoplay-progress': '0' }, { '--g-autoplay-progress': '1' }], {
+        animation = this.nativeElement.animate([{ '--g-progress': '0' }, { '--g-progress': '1' }], {
           duration: this.autoplayInterval(),
           easing: 'linear',
           fill: 'forwards',
@@ -366,6 +384,7 @@ export class GalleryAutoplay {
 
       onCleanup(() => {
         animation?.cancel();
+        if (this.playbackUpdate === updatePlayback) this.playbackUpdate = null;
         animation = null;
         controller.abort();
         // Effects clean up on ordinary reruns too; don't report 'stopped' when replacing a timer while still enabled.

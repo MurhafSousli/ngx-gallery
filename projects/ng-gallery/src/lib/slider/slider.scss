@@ -67,6 +67,7 @@
     overflow: var(--_override-slider-overflow, var(--_slider-overflow));
     contain: content;
     will-change: var(--_slider-will-change, scroll-position);
+    scroll-timeline: --g-gallery-scroll-timeline var(--_slider-timeline-axis);
 
     /* Scrolling */
     scroll-snap-type: var(--_slider-snap-type);

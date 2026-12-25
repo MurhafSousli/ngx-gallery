@@ -32,10 +32,10 @@ const meta = preview.meta<GalleryAutoplay & DemoArgs>({
         // Set CSS variable on story container or gallery wrapper after frame renders
         requestAnimationFrame(() => {
           const galleryEl: HTMLElement = document.querySelector('gallery');
-          galleryEl?.style.setProperty('--g-autoplay-stroke-color', uiColor);
+          galleryEl?.style.setProperty('--g-progress-color', uiColor);
           console.log(`Set ${uiColor}`);
           if (uiBgColor) {
-            galleryEl?.style.setProperty('--g-autoplay-background-color', uiBgColor);
+            galleryEl?.style.setProperty('--g-progress-background-color', uiBgColor);
           }
         });
       }
@@ -121,14 +121,15 @@ function renderAutoplayExample(args: object, items: GalleryItemData[], itemsPerV
         <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt" />
 
         @if (showSpinner) {
-          <gallery-autoplay gallerySlot gallerySlotJustify="end" gallerySlotAlign="start"/>
+          <gallery-progress source="autoplay" gallerySlot gallerySlotJustify="end" gallerySlotAlign="start"/>
         }
         @if (showProgressbar) {
-          <gallery-autoplay gallerySlot gallerySlotAlign="end" mode="progressbar"/>
+          <gallery-progress source="autoplay" gallerySlot gallerySlotAlign="end" mode="progressbar"/>
         }
       </gallery>
       <div class="story-actions" role="group" aria-label="Autoplay controls">
         <button type="button" [disabled]="autoplayState() === 'playing' || autoplayState() === 'ended'" (click)="autoplay.play()">Play</button>
+        <button type="button" [disabled]="autoplayState() !== 'playing'" (click)="autoplay.pause()">Pause</button>
         <button type="button" [disabled]="autoplayState() === 'stopped' || autoplayState() === 'ended'" (click)="autoplay.stop()">Stop</button>
         <button type="button" (click)="autoplay.restart()">Restart</button>
       </div>

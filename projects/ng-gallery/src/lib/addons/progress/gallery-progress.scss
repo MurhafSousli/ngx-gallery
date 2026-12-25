@@ -1,0 +1,100 @@
+@property --g-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:host {
+  pointer-events: none;
+}
+
+:host([mode='progressbar']) {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  align-self: end;
+}
+
+:host([unavailable]) {
+  display: none;
+}
+
+:host([active='false']) {
+  display: none;
+}
+
+:host([active='true'][mode='progressbar']) {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 1;
+  width: 100%;
+  grid-column: auto;
+  align-self: auto;
+}
+
+.g-spinner {
+  margin: var(--g-progress-spinner-offset, 8px);
+  width: var(--g-progress-spinner-size, 32px);
+  height: var(--g-progress-spinner-size, 32px);
+}
+
+svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.g-spinner-track {
+  fill: none;
+  stroke: var(
+    --g-progress-background-color,
+    color-mix(in srgb, var(--g-progress-color, white) 20%, transparent)
+  );
+  stroke-width: var(--g-progress-thickness, 3px);
+}
+
+.g-spinner-fill {
+  fill: none;
+  stroke: var(--g-progress-color, white);
+  stroke-width: var(--g-progress-thickness, 3px);
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 * (1 - var(--g-progress, 0)));
+}
+
+.g-progressbar {
+  width: 100%;
+  height: var(--g-progress-bar-height, 4px);
+  background-color: var(
+    --g-progress-background-color,
+    color-mix(in srgb, var(--g-progress-color, white) 20%, transparent)
+  );
+  overflow: hidden;
+}
+
+.g-progressbar-fill {
+  width: calc(var(--g-progress, 0) * 100%);
+  height: 100%;
+  background-color: var(--g-progress-color, white);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) and (timeline-scope: --g-gallery-scroll-timeline) {
+    :host([source='scroll']:not([unavailable])) {
+      display: block;
+      animation: g-progress-scroll linear both;
+      animation-timeline: --g-gallery-scroll-timeline;
+    }
+  }
+}
+
+@keyframes g-progress-scroll {
+  from {
+    --g-progress: 0;
+  }
+  to {
+    --g-progress: 1;
+  }
+}

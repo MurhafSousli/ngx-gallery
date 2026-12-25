@@ -13,7 +13,7 @@ export * from './lib/gallery.module';
 export * from './lib/directives/gallery-item-def';
 export * from './lib/directives/gallery-slot';
 export * from './lib/autoplay/gallery-autoplay';
-export * from './lib/autoplay/gallery-autoplay-ui';
+export * from './lib/addons/progress/gallery-progress';
 export * from './lib/auto-height/auto-height';
 export * from './lib/infinite-scroll/infinite-scroll';
 export * from './lib/virtual-scroll/virtual-scroll';

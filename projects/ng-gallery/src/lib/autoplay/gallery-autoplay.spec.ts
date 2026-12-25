@@ -160,6 +160,27 @@ describe('Autoplay Directive', () => {
     expect(gallery.activeIndex()).toBe(activeIndex);
   });
 
+  it('should pause and resume the current timer without resetting its progress', async () => {
+    component.autoplayPause.set('never');
+    component.autoplayInterval.set(5000);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(getAutoplayAnimation()).toBeTruthy());
+
+    const animation: Animation = getAutoplayAnimation();
+    await vi.waitFor(() => expect(Number(animation.currentTime)).toBeGreaterThan(0));
+
+    autoplayDirective.pause();
+    await vi.waitFor(() => expect(animation.playState).toBe('paused'));
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    const pausedAt: number = Number(animation.currentTime);
+    await afterTimeout(50);
+    expect(Number(animation.currentTime)).toBe(pausedAt);
+
+    autoplayDirective.play();
+    await vi.waitFor(() => expect(animation.playState).toBe('running'));
+    expect(Number(animation.currentTime)).toBeGreaterThanOrEqual(pausedAt);
+  });
+
   it('should let external autoplay input changes override imperative commands', async () => {
     const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
     component.syncAutoplayChange.set(false);
@@ -321,7 +342,7 @@ describe('Autoplay Directive', () => {
     component.autoplayInterval.set(2000);
 
     const getProgress = () => {
-      const value = getComputedStyle(element).getPropertyValue('--g-autoplay-progress').trim();
+      const value = getComputedStyle(element).getPropertyValue('--g-progress').trim();
       return parseFloat(value) || 0;
     };
 
@@ -493,7 +514,7 @@ describe('Autoplay Directive', () => {
     expect(gallery.lastVisibleIndex()).toBe(2);
     expect(gallery.hasNext()).toBe(false);
     expect(getAutoplayAnimation()).toBeUndefined();
-    expect(getComputedStyle(element).getPropertyValue('--g-autoplay-progress').trim()).toBe('1');
+    expect(getComputedStyle(element).getPropertyValue('--g-progress').trim()).toBe('1');
     expect(stateSpy.mock.calls.filter(([state]) => state === 'ended')).toHaveLength(1);
     await afterTimeout(120);
     expect(stateSpy.mock.calls.filter(([state]) => state === 'ended')).toHaveLength(1);
@@ -565,7 +586,7 @@ describe('Autoplay Directive', () => {
     expect(gallery.firstVisibleIndex()).toBe(0);
     expect(gallery.hasPrev()).toBe(false);
     expect(getAutoplayAnimation()).toBeUndefined();
-    expect(getComputedStyle(element).getPropertyValue('--g-autoplay-progress').trim()).toBe('1');
+    expect(getComputedStyle(element).getPropertyValue('--g-progress').trim()).toBe('1');
   });
 
   it('should end immediately for a single-item finite gallery', async () => {

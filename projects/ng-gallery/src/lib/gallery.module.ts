@@ -3,7 +3,7 @@ import { Gallery } from './gallery';
 import { GalleryItemDef, GalleryItemLoaderDef, GalleryItemErrorDef } from './directives/gallery-item-def';
 import { GallerySlot } from './directives/gallery-slot';
 import { GalleryAutoplay } from './autoplay/gallery-autoplay';
-import { GalleryAutoplayUI } from './autoplay/gallery-autoplay-ui';
+import { GalleryProgress } from './addons/progress/gallery-progress';
 import { GalleryThumbs } from './thumbs/gallery-thumbs';
 import { GalleryThumbClick } from './thumbs/gallery-thumb-click';
 import { GalleryGrid, GalleryGridItemDef } from './grid/gallery-grid';
@@ -18,7 +18,7 @@ import { GalleryDebug } from './debug/debug';
 const GALLERY = [
   Gallery,
   GalleryAutoplay,
-  GalleryAutoplayUI,
+  GalleryProgress,
   GalleryItemDef,
   GalleryItemLoaderDef,
   GalleryItemErrorDef,

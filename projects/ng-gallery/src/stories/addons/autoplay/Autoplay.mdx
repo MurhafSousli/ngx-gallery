@@ -29,11 +29,12 @@ Use the `galleryAutoplay` template reference to call the directive's control met
 </gallery>
 
 <button type="button" (click)="autoplay.play()">Play</button>
+<button type="button" (click)="autoplay.pause()">Pause</button>
 <button type="button" (click)="autoplay.stop()">Stop</button>
 <button type="button" (click)="autoplay.restart()">Restart</button>
 ```
 
-Play resumes from the current slide, Stop preserves the current slide, and Restart returns to `initialIndex` (default `0`) before starting a new run.
+Pause freezes the current autoplay interval. Play resumes it from the same progress. Stop preserves the current slide, and Restart returns to `initialIndex` (default `0`) before starting a new run.
 
 ## Direction And Steps
 
