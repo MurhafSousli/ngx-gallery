@@ -3,8 +3,8 @@ import { computed, Injectable, signal } from '@angular/core';
 export const gallerySlotTimelineName = (slot: number): string => `--g-gallery-slot-${slot}`;
 
 @Injectable()
-export class GalleryViewTimelineRegistry {
-  // Keep a scope entry for every active physical-slot timeline used by linked elements.
+export class GalleryThumbAnimationRegistry {
+  // Keep a scope entry for every active physical-slot timeline used by linked thumbnails.
   private readonly registrations = signal(new Map<number, number>());
 
   readonly timelineScope = computed(() => {
@@ -20,7 +20,7 @@ export class GalleryViewTimelineRegistry {
   }
 
   register(slot: number): () => void {
-    // Multiple linked elements can share a slot, so each registration must be released independently.
+    // Multiple linked thumbnails can share a slot, so each registration must be released independently.
     this.registrations.update((registrations: Map<number, number>) => {
       const next: Map<number, number> = new Map<number, number>(registrations);
       next.set(slot, (next.get(slot) ?? 0) + 1);

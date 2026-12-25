@@ -1,7 +1,7 @@
-import {ArgTypes, Meta} from '@storybook/addon-docs/blocks';
+import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
 import * as StylingStories from './Styling.stories';
 
-<Meta title="Documentations/Styling" of={StylingStories}/>
+<Meta title="Documentations/Styling" of={StylingStories} />
 
 # 🎨 Gallery Customization Guide
 
@@ -15,12 +15,12 @@ The recommended way to apply these overrides globally is by using the `ng-galler
 @use 'ng-gallery' as gallery;
 
 :root {
-  @include gallery.ng-gallery-overrides((
-    layout-gap: 4px,
-    button-size: 60px
-  ));
+  @include gallery.ng-gallery-overrides(
+    (layout-gap: 4px, button-size: 60px, thumb-animation-range: cover, thumb-animation-easing: ease-in-out)
+  );
 }
 ```
 
+`thumb-animation-range` and `thumb-animation-easing` set the defaults used by `galleryThumbAnimation`. The range defaults to `cover` and easing to `linear`; either value can be overridden on an individual thumb with `--g-thumb-animation-range` or `--g-thumb-animation-easing`.
 
-<ArgTypes of={StylingStories.StylingExample}/>
+<ArgTypes of={StylingStories.StylingExample} />

@@ -9,7 +9,7 @@ The gallery slides with native scrolling (`scroll-snap-type`), so every item can
 [scroll-driven animation](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations)
 while the user drags, swipes, scrolls or navigates.
 
-Each slider item declares a named view timeline called `--g-item-timeline`. Its axis follows the
+Each slider item declares an animation timeline called `--g-item-animation-timeline`. Its axis follows the
 gallery `orientation` (inline for horizontal, block for vertical), so the same keyframes work in both.
 Bind any animation in your item template to it:
 
@@ -25,7 +25,7 @@ Bind any animation in your item template to it:
     .fx-fade {
       animation: fx-fade linear both;
       /* Set after the `animation` shorthand, which resets it */
-      animation-timeline: --g-item-timeline;
+      animation-timeline: --g-item-animation-timeline;
     }
   }
 }
@@ -55,15 +55,17 @@ Use `animation-range` (`entry`, `exit`, `contain`, `cover`) to run an animation 
 
 ### Link an outside element to its slide
 
-An element inside the slide template can use `--g-item-timeline` directly. For a sibling element such as a
-thumbnail, add `galleryViewTimeline` to its item template. The directive links it to the main slide's physical
-slot and exposes that timeline as `--g-view-timeline`; no per-slide selectors or manual `timeline-scope` are
+An element inside the slide template can use `--g-item-animation-timeline` directly. For a sibling element such as a
+thumbnail, add `galleryThumbAnimation` to its item template. The directive links it to the main slide's physical
+slot and exposes that timeline as `--g-thumb-animation-timeline`; no per-slide selectors or manual `timeline-scope` are
 needed. In an `infiniteScroll` gallery, it follows the nearest repeated slot for that item and updates as the
-gallery anchor advances. You still define the effect and range in CSS:
+gallery anchor advances. The directive automatically applies the linked timeline, `--g-thumb-animation-range`
+(default `cover`), and `--g-thumb-animation-easing` (default `linear`). Set those variables on a thumb or globally
+with `ng-gallery-overrides`. Define the animation and matching `@keyframes` yourself:
 
 ```html
 <gallery-thumbs>
-  <button *galleryItemDef="let item" galleryViewTimeline class="thumb">
+  <button *galleryItemDef="let item" galleryThumbAnimation class="thumb">
     <img [src]="item.thumb" alt="" />
   </button>
 </gallery-thumbs>
@@ -71,9 +73,20 @@ gallery anchor advances. You still define the effect and range in CSS:
 
 ```css
 .thumb {
-  animation: thumb-effect linear both;
-  animation-timeline: var(--g-view-timeline);
-  animation-range: cover;
+  animation: thumb-effect both;
+  --g-thumb-animation-easing: ease-in-out;
+}
+
+@keyframes thumb-effect {
+  0%,
+  100% {
+    opacity: 0.35;
+    scale: 0.88;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
 }
 ```
 

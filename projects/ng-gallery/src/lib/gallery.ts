@@ -22,7 +22,7 @@ import { GalleryOptions, GalleryOrientation } from './models/config.model';
 import { GALLERY_OPTIONS } from './models/gallery.token';
 import { BASE_SLIDER_OPTIONS, BaseSliderOptions, GalleryRef } from './gallery-ref';
 import { BezierEasingOptions } from './smooth-scroll/smooth-scroll.model';
-import { GalleryViewTimelineRegistry } from './view-timeline-registry';
+import { GalleryThumbAnimationRegistry } from './gallery-thumb-animation-registry';
 
 function baseSliderOptionsFactory(): BaseSliderOptions {
   const globalConfig: GalleryOptions = inject(GALLERY_OPTIONS);
@@ -46,7 +46,7 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
   exportAs: 'gallery',
   host: {
     '[attr.dir]': 'dir.valueSignal()',
-    '[style.timeline-scope]': 'viewTimelineRegistry.timelineScope()',
+    '[style.timeline-scope]': 'thumbAnimationRegistry.timelineScope()',
     '[attr.scrollDisabled]': 'disableScroll() ? "" : null',
     '[attr.role]': 'a11y?.containerRole ?? null',
     '[attr.aria-label]': 'a11y?.containerLabel ?? null',
@@ -91,7 +91,7 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
   `,
   styleUrls: ['../../variables.scss', 'gallery.scss'],
   providers: [
-    GalleryViewTimelineRegistry,
+    GalleryThumbAnimationRegistry,
     { provide: BASE_SLIDER_OPTIONS, useFactory: baseSliderOptionsFactory },
     { provide: GalleryRef, useExisting: Gallery }
   ],
@@ -102,7 +102,7 @@ export class Gallery extends GalleryRef {
   private readonly defaultConfig: GalleryOptions = inject(GALLERY_OPTIONS);
 
   /** @internal */
-  readonly viewTimelineRegistry: GalleryViewTimelineRegistry = inject(GalleryViewTimelineRegistry);
+  readonly thumbAnimationRegistry: GalleryThumbAnimationRegistry = inject(GalleryThumbAnimationRegistry);
 
   /** @internal */
   readonly dir: Directionality = inject(Directionality);

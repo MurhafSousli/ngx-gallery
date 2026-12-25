@@ -11,7 +11,7 @@ import { IntersectionSensor } from '../observers/intersection-sensor';
       <div *galleryItemDef="let item">{{ item.src }}</div>
       @if (showThumbs()) {
         <gallery-thumbs>
-          <button *galleryItemDef="let item; index as index" galleryViewTimeline [attr.data-index]="index">
+          <button *galleryItemDef="let item; index as index" galleryThumbAnimation [attr.data-index]="index">
             {{ item.src }}
           </button>
         </gallery-thumbs>
@@ -26,7 +26,7 @@ class TestHost {
   readonly gallery = viewChild.required(Gallery);
 }
 
-describe('GalleryViewTimeline directive', () => {
+describe('GalleryThumbAnimation directive', () => {
   let fixture: ComponentFixture<TestHost>;
 
   beforeEach(() => {
@@ -34,7 +34,7 @@ describe('GalleryViewTimeline directive', () => {
     fixture.autoDetectChanges();
   });
 
-  it('links each thumb to its matching main item timeline', () => {
+  it('links each thumb to its matching main item timeline and animation defaults', () => {
     const gallery: HTMLElement = fixture.nativeElement.querySelector('gallery');
     const mainItems: HTMLElement[] = Array.from(gallery.querySelector('g-slider')!.querySelectorAll('.g-slider-item'));
     const thumbs: HTMLElement[] = Array.from(gallery.querySelectorAll('gallery-thumbs button'));
@@ -43,14 +43,27 @@ describe('GalleryViewTimeline directive', () => {
       '--g-gallery-scroll-timeline, --g-gallery-slot-0, --g-gallery-slot-1, --g-gallery-slot-2'
     );
     expect(mainItems.map(item => item.style.getPropertyValue('view-timeline-name'))).toEqual([
-      '--g-item-timeline, --g-gallery-slot-0',
-      '--g-item-timeline, --g-gallery-slot-1',
-      '--g-item-timeline, --g-gallery-slot-2'
+      '--g-item-animation-timeline, --g-gallery-slot-0',
+      '--g-item-animation-timeline, --g-gallery-slot-1',
+      '--g-item-animation-timeline, --g-gallery-slot-2'
     ]);
-    expect(thumbs.map(thumb => thumb.style.getPropertyValue('--g-view-timeline'))).toEqual([
+    expect(thumbs.map(thumb => thumb.style.getPropertyValue('--g-thumb-animation-timeline'))).toEqual([
       '--g-gallery-slot-0',
       '--g-gallery-slot-1',
       '--g-gallery-slot-2'
+    ]);
+    expect(thumbs.map(thumb => thumb.style.getPropertyValue('animation-timeline'))).toEqual(
+      thumbs.map(() => 'var(--g-thumb-animation-timeline)')
+    );
+    expect(thumbs.map(thumb => thumb.style.getPropertyValue('animation-range'))).toEqual([
+      'var(--g-thumb-animation-range, cover)',
+      'var(--g-thumb-animation-range, cover)',
+      'var(--g-thumb-animation-range, cover)'
+    ]);
+    expect(thumbs.map(thumb => thumb.style.getPropertyValue('animation-timing-function'))).toEqual([
+      'var(--g-thumb-animation-easing, linear)',
+      'var(--g-thumb-animation-easing, linear)',
+      'var(--g-thumb-animation-easing, linear)'
     ]);
   });
 
@@ -83,20 +96,25 @@ describe('GalleryViewTimeline directive', () => {
       ].join(', ')
     );
     expect(linkedItems.map(item => item.style.getPropertyValue('view-timeline-name'))).toEqual(
-      linkedSlots.sort((left, right) => left - right).map(slot => `--g-item-timeline, --g-gallery-slot-${slot}`)
+      linkedSlots
+        .sort((left, right) => left - right)
+        .map(slot => `--g-item-animation-timeline, --g-gallery-slot-${slot}`)
     );
-    expect(thumbs.map(thumb => thumb.style.getPropertyValue('--g-view-timeline'))).toEqual(
+    expect(thumbs.map(thumb => thumb.style.getPropertyValue('--g-thumb-animation-timeline'))).toEqual(
       thumbs.map((_, index) => `--g-gallery-slot-${gallery.indexToSlot(index, gallery.anchorSlot())}`)
     );
 
-    const firstThumbTimeline: string = thumbs[0].style.getPropertyValue('--g-view-timeline');
+    const firstThumbTimeline: string = thumbs[0].style.getPropertyValue('--g-thumb-animation-timeline');
     const sensor: IntersectionSensor = fixture.debugElement
       .query(By.directive(IntersectionSensor))
       .injector.get(IntersectionSensor);
     (sensor.anchorIndex as WritableSignal<number>).set(gallery.anchorSlot() + gallery.itemsCount());
     fixture.detectChanges();
     const nextOccurrence: string = `--g-gallery-slot-${gallery.indexToSlot(0, gallery.anchorSlot())}`;
-    await vi.waitFor(() => expect(thumbs[0].style.getPropertyValue('--g-view-timeline')).toBe(nextOccurrence));
+    await vi.waitFor(() =>
+      expect(thumbs[0].style.getPropertyValue('--g-thumb-animation-timeline')).toBe(nextOccurrence)
+    );
+    expect(thumbs[0].style.getPropertyValue('animation-timeline')).toBe('var(--g-thumb-animation-timeline)');
     expect(nextOccurrence).not.toBe(firstThumbTimeline);
   });
 

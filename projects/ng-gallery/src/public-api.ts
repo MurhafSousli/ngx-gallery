@@ -12,7 +12,7 @@ export * from './lib/gallery-layout';
 export * from './lib/gallery.module';
 export * from './lib/directives/gallery-item-def';
 export * from './lib/directives/gallery-slot';
-export * from './lib/directives/gallery-view-timeline';
+export * from './lib/directives/gallery-thumb-animation';
 export * from './lib/autoplay/gallery-autoplay';
 export * from './lib/addons/progress/gallery-progress';
 export * from './lib/auto-height/auto-height';

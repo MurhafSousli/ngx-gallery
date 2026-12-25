@@ -18,7 +18,7 @@ import { GalleryItemData } from '../models/item.model';
 import { GalleryItemContext } from '../directives/gallery-item-def';
 import { GalleryA11yOptions } from '../a11y/a11y.model';
 import { GALLERY_A11Y_OPTIONS } from '../a11y/a11y.token';
-import { gallerySlotTimelineName, GalleryViewTimelineRegistry } from '../view-timeline-registry';
+import { gallerySlotTimelineName, GalleryThumbAnimationRegistry } from '../gallery-thumb-animation-registry';
 
 @Component({
   selector: 'li[sliderItem]',
@@ -31,7 +31,7 @@ import { gallerySlotTimelineName, GalleryViewTimelineRegistry } from '../view-ti
     '[attr.state]': 'state()',
     '[attr.galleryIndex]': 'index()',
     '[attr.gallerySlot]': 'slot()',
-    '[style.view-timeline-name]': 'linkedTimelineNames()',
+    '[style.view-timeline-name]': 'thumbLinkedTimelineNames()',
     '[class.g-slider-item]': 'true',
     '[class.g-active-item]': 'active()',
     '[class.g-anchor-item]': 'anchor()',
@@ -64,9 +64,10 @@ export class SliderItem implements AfterViewInit {
 
   protected readonly a11y: GalleryA11yOptions = inject(GALLERY_A11Y_OPTIONS);
 
-  private readonly viewTimelineRegistry: GalleryViewTimelineRegistry | null = inject(GalleryViewTimelineRegistry, {
-    optional: true
-  });
+  private readonly thumbAnimationRegistry: GalleryThumbAnimationRegistry | null = inject(
+    GalleryThumbAnimationRegistry,
+    { optional: true }
+  );
 
   readonly nativeElement: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
 
@@ -102,14 +103,14 @@ export class SliderItem implements AfterViewInit {
 
   readonly isThumb: Signal<boolean> = input<boolean>();
 
-  readonly linkedTimelineNames: Signal<string | null> = computed(() => {
+  readonly thumbLinkedTimelineNames: Signal<string | null> = computed(() => {
     const slot: number = this.slot();
 
-    if (this.isThumb() || !this.viewTimelineRegistry?.isRegistered(slot)) {
+    if (this.isThumb() || !this.thumbAnimationRegistry?.isRegistered(slot)) {
       return null;
     }
 
-    return `--g-item-timeline, ${gallerySlotTimelineName(slot)}`;
+    return `--g-item-animation-timeline, ${gallerySlotTimelineName(slot)}`;
   });
 
   readonly itemContext: Signal<GalleryItemContext<GalleryItemData>> = computed(() => {

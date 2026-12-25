@@ -47,7 +47,7 @@ export const FadeExample = meta.story({
       withTimeline(`
       .fx-fade {
         animation: fx-fade linear both;
-        animation-timeline: --g-item-timeline;
+        animation-timeline: --g-item-animation-timeline;
       }
 
       @keyframes fx-fade {
@@ -91,7 +91,7 @@ export const ScaleExample = meta.story({
       .fx-scale {
         border-radius: 16px;
         animation: fx-scale linear both;
-        animation-timeline: --g-item-timeline;
+        animation-timeline: --g-item-animation-timeline;
       }
 
       @keyframes fx-scale {
@@ -123,7 +123,7 @@ export const CoverflowExample = meta.story({
       withTimeline(`
       .fx-coverflow {
         animation: fx-coverflow linear both;
-        animation-timeline: --g-item-timeline;
+        animation-timeline: --g-item-animation-timeline;
       }
 
       /* 0% = entering from the end edge, 50% = centered, 100% = leaving from the start edge */
@@ -154,7 +154,7 @@ export const ParallaxExample = meta.story({
       .fx-parallax {
         scale: 1.4;
         animation: fx-parallax linear both;
-        animation-timeline: --g-item-timeline;
+        animation-timeline: --g-item-animation-timeline;
       }
 
       @keyframes fx-parallax {
@@ -182,7 +182,7 @@ export const EntryRevealExample = meta.story({
       /* Runs only while the item enters and while it exits, it stays still in between */
       .fx-reveal {
         animation: fx-reveal-in linear both, fx-reveal-out linear forwards;
-        animation-timeline: --g-item-timeline, --g-item-timeline;
+        animation-timeline: --g-item-animation-timeline, --g-item-animation-timeline;
         animation-range: entry 0% entry 100%, exit 0% exit 100%;
       }
 
@@ -222,7 +222,7 @@ export const VerticalExample = meta.story({
       .fx-scale {
         border-radius: 16px;
         animation: fx-scale linear both;
-        animation-timeline: --g-item-timeline;
+        animation-timeline: --g-item-animation-timeline;
       }
 
       @keyframes fx-scale {
@@ -248,7 +248,7 @@ export const LinkedThumbnailExample = meta.story({
         <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
         <gallery-nav/>
         <gallery-thumbs itemSize="auto" thickness="64" gap="12">
-          <button *galleryItemDef="let item" galleryThumbClick galleryViewTimeline class="linked-thumbnail">
+          <button *galleryItemDef="let item" galleryThumbClick galleryThumbAnimation class="linked-thumbnail">
             <img [src]="item.thumb" alt="" />
           </button>
         </gallery-thumbs>
@@ -261,9 +261,7 @@ export const LinkedThumbnailExample = meta.story({
       '.linked-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }',
       withTimeline(`
         .linked-thumbnail {
-          animation: linked-thumbnail-effect linear both;
-          animation-timeline: var(--g-view-timeline);
-          animation-range: cover;
+          animation: linked-thumbnail-effect both;
         }
 
         @keyframes linked-thumbnail-effect {
