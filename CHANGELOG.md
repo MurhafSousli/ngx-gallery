@@ -10,12 +10,15 @@
 - feat(gallery-counter): More options for positioning.
 - feat(gallery-grid): Add new component to display thumbnails.
 - feat(lightbox): Morph transition using `viewTransition` directive.
+- feat(autoplay): Add an `ended` state for finite playback.
+- feat(autoplay): Emit `autoplayChange(false)` when finite playback ends for two-way binding.
 - refactor(lightbox): Change default styles, while keeping the contain style optional.
 
 ### Breaking Changes
 
 - breaking(lightbox): Rename `showModal()` to `open()` and add `close()` for programmatic dismissal. Replace `lightbox.showModal(index, origin)` with `lightbox.open(index, origin)`; use `lightbox.close()` to dismiss.
 - breaking(gallery-counter): Replace `align="top|bottom"` with `position`, `placement`, and `docked` inputs.
+- breaking(autoplay): Respect the gallery's `loop` input. Autoplay now ends at finite boundaries when `loop` is false; set `loop` to true to keep wrapping.
 
 ## 13.0.0-next.3
 

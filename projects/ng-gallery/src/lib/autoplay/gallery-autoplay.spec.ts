@@ -2,15 +2,17 @@ import { Component, DebugElement, Signal, signal, viewChild, WritableSignal } fr
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { userEvent } from 'vitest/browser';
-import { GalleryAutoplay, Gallery, GalleryItemData, GalleryModule } from 'ng-gallery';
+import { GalleryAutoplay, Gallery, GalleryInfiniteScroll, GalleryItemData, GalleryModule } from 'ng-gallery';
+import { Slider } from '../slider/slider';
 import { img1, img2, img3 } from '../tests/test-images';
 import { afterTimeout } from '../tests/common';
 
 @Component({
-  imports: [GalleryModule],
+  imports: [GalleryModule, GalleryInfiniteScroll],
   template: `
     <gallery
       [loop]="loop()"
+      [infiniteScroll]="infiniteScroll()"
       [itemsPerView]="itemsPerView()"
       [autoplay]="autoplay()"
       [autoplayInterval]="autoplayInterval()"
@@ -21,6 +23,7 @@ import { afterTimeout } from '../tests/common';
       [items]="items()"
       [style.width.px]="width()"
       [style.height.px]="height()"
+      (autoplayChange)="onAutoplayChange($event)"
       (autoplayStateChange)="onAutoplayStateChange($event)"
     >
       <img *galleryItemDef="let item" galleryImage [src]="item.src" />
@@ -41,10 +44,18 @@ export class TestComponent {
   autoplaySteps: WritableSignal<number | 'page'> = signal('page');
 
   loop: WritableSignal<boolean> = signal(false);
+  infiniteScroll: WritableSignal<boolean> = signal(false);
   // Captured autoplayChange events
   mode: WritableSignal<'spinner' | 'progressbar'> = signal('spinner');
+  syncAutoplayChange: WritableSignal<boolean> = signal(true);
+  autoplayChangeHook: (() => void) | null = null;
 
   gallery: Signal<Gallery> = viewChild(Gallery);
+
+  onAutoplayChange(value: boolean): void {
+    this.autoplayChangeHook?.();
+    if (this.syncAutoplayChange()) this.autoplay.set(value);
+  }
 
   onAutoplayStateChange(state: string): void {
     console.log(state);
@@ -98,6 +109,7 @@ describe('Autoplay Directive', () => {
   it('should stop the timer and animation when disabled', async () => {
     const nextSpy = vi.spyOn(gallery, 'next');
     const autoplayStateChangeSpy = vi.spyOn(component, 'onAutoplayStateChange');
+    const autoplayChangeSpy = vi.spyOn(component, 'onAutoplayChange');
 
     // 1. Initial State: Autoplay is ON
     await vi.waitFor(() => {
@@ -114,6 +126,7 @@ describe('Autoplay Directive', () => {
 
     // 3, Verify that the 'stopped' event was emitted
     expect(autoplayStateChangeSpy).toHaveBeenCalledWith('stopped');
+    expect(autoplayChangeSpy).not.toHaveBeenCalled();
 
     // 4. Final check: Ensure the 'next' function isn't called again
     await afterTimeout(autoplayDirective.autoplayInterval() + 100);
@@ -260,6 +273,100 @@ describe('Autoplay Directive', () => {
     expect(getProgress()).toBeGreaterThan(progressAtPause);
   });
 
+  it('should wait for visible items to finish loading before starting the timer', async () => {
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    const activeItem = gallery.activeItem();
+    activeItem.state.set('loading');
+    component.autoplayInterval.set(60);
+    component.autoplayPause.set('never');
+    component.autoplay.set(true);
+    fixture.detectChanges();
+
+    await afterTimeout(120);
+    expect(getAutoplayAnimation()).toBeUndefined();
+
+    activeItem.state.set('ready');
+    await vi.waitFor(() => expect(getAutoplayAnimation()).toBeTruthy());
+  });
+
+  it('should not restart progress while the slider is being dragged', async () => {
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    await gallery.goTo({ index: 0, behavior: 'auto' });
+    component.autoplayPause.set('never');
+    component.autoplayInterval.set(5000);
+    component.autoplay.set(true);
+    fixture.detectChanges();
+
+    const slider = element.querySelector<HTMLElement>('.g-slider')!;
+    await vi.waitFor(() => expect(getAutoplayAnimation()).toBeTruthy());
+    const animation = getAutoplayAnimation();
+    await vi.waitFor(() => expect(animation.currentTime).toBeGreaterThan(100));
+    const timeBeforeDrag = animation.currentTime as number;
+    slider.dispatchEvent(new MouseEvent('mousedown', { clientX: 300, clientY: 150, buttons: 1, bubbles: true }));
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 250, clientY: 150, buttons: 1, bubbles: true }));
+
+    await vi.waitFor(() => expect(slider.getAttribute('status')).toBe('dragging'));
+    await afterTimeout(100);
+
+    expect(gallery.activeIndex()).toBe(0);
+    expect(getAutoplayAnimation()).toBe(animation);
+    expect(animation.currentTime).toBeGreaterThan(timeBeforeDrag);
+
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 250, clientY: 150, bubbles: true }));
+  });
+
+  it('should end if the timer finishes while a drag reaches the finite boundary', async () => {
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    await gallery.goTo({ index: 0, behavior: 'auto' });
+    component.autoplayInterval.set(5000);
+    component.autoplayPause.set('never');
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+    const autoplayChangeSpy = vi.spyOn(component, 'onAutoplayChange');
+    component.autoplay.set(true);
+    fixture.detectChanges();
+
+    const animation = getAutoplayAnimation();
+    const slider = fixture.debugElement.query(By.directive(Slider)).componentInstance as Slider;
+    slider.dragging.set(true);
+    fixture.detectChanges();
+    slider.nativeElement.scrollLeft = slider.nativeElement.scrollWidth - slider.nativeElement.clientWidth;
+    slider.nativeElement.dispatchEvent(new Event('scroll'));
+
+    await vi.waitFor(() => {
+      expect(gallery.lastVisibleIndex()).toBe(2);
+      expect(gallery.hasNext()).toBe(false);
+    });
+    expect(gallery.activeIndex()).toBe(0);
+    component.autoplayChangeHook = () => animation.onfinish?.call(animation, {} as AnimationPlaybackEvent);
+    animation.finish();
+
+    await vi.waitFor(() => expect(stateSpy).toHaveBeenCalledWith('ended'));
+    expect(autoplayChangeSpy.mock.calls.filter(([value]) => value === false)).toHaveLength(1);
+    expect(component.autoplay()).toBe(false);
+  });
+
+  it('should not navigate if visible items disappear before the timer finishes', async () => {
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    await gallery.goTo({ index: 0, behavior: 'auto' });
+    component.autoplayInterval.set(5000);
+    component.autoplayPause.set('never');
+    const nextSpy = vi.spyOn(gallery, 'next');
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+    component.autoplay.set(true);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(getAutoplayAnimation()?.currentTime).toBeGreaterThan(100));
+    const animation = getAutoplayAnimation();
+    vi.spyOn(gallery, 'hasVisibleItems').mockReturnValue(false);
+    animation.onfinish?.call(animation, {} as AnimationPlaybackEvent);
+
+    expect(nextSpy).not.toHaveBeenCalled();
+    expect(stateSpy).not.toHaveBeenCalledWith('ended');
+  });
+
   it('should clean up animation and listeners on destroy', () => {
     const anim: Animation = getAutoplayAnimation();
     const cancelSpy = vi.spyOn(anim!, 'cancel');
@@ -267,6 +374,154 @@ describe('Autoplay Directive', () => {
     fixture.destroy();
 
     expect(cancelSpy).toHaveBeenCalled();
+  });
+
+  it('should emit ended immediately on arrival at the final forward slide', async () => {
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    await gallery.goTo({ index: 0, behavior: 'auto' });
+    component.autoplayDirection.set('forward');
+    component.autoplaySteps.set(1);
+    component.autoplayBehavior.set('auto');
+    component.autoplayPause.set('never');
+    component.autoplayInterval.set(60);
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+    const autoplayChangeSpy = vi.spyOn(component, 'onAutoplayChange');
+
+    component.autoplay.set(true);
+    fixture.detectChanges();
+
+    await vi.waitFor(() => expect(stateSpy).toHaveBeenCalledWith('ended'), { timeout: 2000 });
+    expect(autoplayChangeSpy).toHaveBeenCalledExactlyOnceWith(false);
+    expect(component.autoplay()).toBe(false);
+    expect(gallery.lastVisibleIndex()).toBe(2);
+    expect(gallery.hasNext()).toBe(false);
+    expect(getAutoplayAnimation()).toBeUndefined();
+    expect(getComputedStyle(element).getPropertyValue('--g-autoplay-progress').trim()).toBe('1');
+    expect(stateSpy.mock.calls.filter(([state]) => state === 'ended')).toHaveLength(1);
+    await afterTimeout(120);
+    expect(stateSpy.mock.calls.filter(([state]) => state === 'ended')).toHaveLength(1);
+  });
+
+  it('should ignore a duplicate finish callback after ending', async () => {
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    await gallery.goTo({ index: 0, behavior: 'auto' });
+    component.autoplaySteps.set(1);
+    component.autoplayBehavior.set('auto');
+    component.autoplayPause.set('never');
+    component.autoplayInterval.set(60);
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+    const autoplayChangeSpy = vi.spyOn(component, 'onAutoplayChange');
+
+    component.autoplay.set(true);
+    fixture.detectChanges();
+    const firstTimer = getAutoplayAnimation();
+
+    await vi.waitFor(() => expect(stateSpy).toHaveBeenCalledWith('ended'), { timeout: 2000 });
+    firstTimer.onfinish?.call(firstTimer, {} as AnimationPlaybackEvent);
+    await afterTimeout(20);
+
+    expect(stateSpy.mock.calls.filter(([state]) => state === 'ended')).toHaveLength(1);
+    expect(autoplayChangeSpy.mock.calls.filter(([value]) => value === false)).toHaveLength(1);
+  });
+
+  it('should stay ended when the user navigates after autoplay completes', async () => {
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    await gallery.goTo({ index: 0, behavior: 'auto' });
+    component.syncAutoplayChange.set(false);
+    component.autoplaySteps.set(1);
+    component.autoplayBehavior.set('auto');
+    component.autoplayPause.set('never');
+    component.autoplayInterval.set(60);
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+
+    component.autoplay.set(true);
+    fixture.detectChanges();
+
+    await vi.waitFor(() => expect(stateSpy).toHaveBeenCalledWith('ended'), { timeout: 2000 });
+    expect(component.autoplay()).toBe(true);
+    await gallery.goTo({ index: 1, behavior: 'auto' });
+    await afterTimeout(120);
+
+    expect(gallery.activeIndex()).toBe(1);
+    expect(component.autoplay()).toBe(true);
+    expect(stateSpy.mock.calls.at(-1)?.[0]).toBe('ended');
+    expect(getAutoplayAnimation()).toBeUndefined();
+  });
+
+  it('should emit ended immediately on arrival at the first backward slide', async () => {
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    await gallery.goTo({ index: 2, behavior: 'auto' });
+    component.autoplayDirection.set('backward');
+    component.autoplaySteps.set(1);
+    component.autoplayBehavior.set('auto');
+    component.autoplayPause.set('never');
+    component.autoplayInterval.set(60);
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+
+    component.autoplay.set(true);
+    fixture.detectChanges();
+
+    await vi.waitFor(() => expect(stateSpy).toHaveBeenCalledWith('ended'), { timeout: 2000 });
+    expect(gallery.firstVisibleIndex()).toBe(0);
+    expect(gallery.hasPrev()).toBe(false);
+    expect(getAutoplayAnimation()).toBeUndefined();
+    expect(getComputedStyle(element).getPropertyValue('--g-autoplay-progress').trim()).toBe('1');
+  });
+
+  it('should end immediately for a single-item finite gallery', async () => {
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    component.items.set([{ src: img1 }]);
+    component.autoplaySteps.set(1);
+    component.autoplayBehavior.set('auto');
+    component.autoplayPause.set('never');
+    component.autoplayInterval.set(60);
+    await vi.waitUntil(() => gallery.itemsCount() === 1 && gallery.activeItem().state() === 'ready');
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+
+    component.autoplay.set(true);
+    fixture.detectChanges();
+
+    await vi.waitFor(() => expect(stateSpy).toHaveBeenCalledWith('ended'), { timeout: 2000 });
+    expect(gallery.activeIndex()).toBe(0);
+    expect(getAutoplayAnimation()).toBeUndefined();
+  });
+
+  it('should wait for items instead of ending when the gallery is empty', async () => {
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    component.items.set([]);
+    component.autoplayInterval.set(60);
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+
+    component.autoplay.set(true);
+    fixture.detectChanges();
+    await afterTimeout(120);
+
+    expect(stateSpy).not.toHaveBeenCalledWith('ended');
+  });
+
+  it('should keep looping without emitting ended when loop is enabled', async () => {
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    await gallery.goTo({ index: 0, behavior: 'auto' });
+    component.loop.set(true);
+    component.autoplaySteps.set(1);
+    component.autoplayBehavior.set('auto');
+    component.autoplayPause.set('never');
+    component.autoplayInterval.set(60);
+    const nextSpy = vi.spyOn(gallery, 'next');
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+
+    component.autoplay.set(true);
+    fixture.detectChanges();
+
+    await vi.waitFor(() => expect(nextSpy).toHaveBeenCalledTimes(4), { timeout: 2000 });
+    expect(stateSpy).not.toHaveBeenCalledWith('ended');
   });
 
   it('should ping-pong when autoplayDirection is ping-pong', async () => {
@@ -280,6 +535,7 @@ describe('Autoplay Directive', () => {
 
     const nextSpy = vi.spyOn(gallery, 'next');
     const prevSpy = vi.spyOn(gallery, 'prev');
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
 
     // Enable autoplay after spies are attached
     component.autoplay.set(true);
@@ -308,6 +564,58 @@ describe('Autoplay Directive', () => {
       },
       { timeout: 1000 }
     );
+    expect(stateSpy).not.toHaveBeenCalledWith('ended');
+  });
+
+  it('should keep ping-pong timing on a single item in both directions', async () => {
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    component.items.set([{ src: img1 }]);
+    component.autoplayDirection.set('ping-pong');
+    component.autoplayPause.set('never');
+    component.autoplayBehavior.set('auto');
+    component.autoplayInterval.set(60);
+    await vi.waitUntil(() => gallery.itemsCount() === 1 && gallery.activeItem().state() === 'ready');
+
+    const prevSpy = vi.spyOn(gallery, 'prev');
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+    component.autoplay.set(true);
+    fixture.detectChanges();
+    await afterTimeout(100);
+    expect(getAutoplayAnimation()).toBeTruthy();
+    expect(prevSpy).not.toHaveBeenCalled();
+    expect(stateSpy).not.toHaveBeenCalledWith('ended');
+
+    component.items.set([{ src: img1 }, { src: img2 }, { src: img3 }]);
+    await vi.waitUntil(() => gallery.itemsCount() === 3);
+    await vi.waitFor(() => expect(prevSpy).toHaveBeenCalled(), { timeout: 2000 });
+    await vi.waitUntil(() => gallery.activeIndex() === 1);
+
+    component.items.set([{ src: img1 }]);
+    await vi.waitUntil(() => gallery.itemsCount() === 1 && gallery.activeItem().state() === 'ready');
+    await afterTimeout(100);
+
+    expect(getAutoplayAnimation()).toBeTruthy();
+    expect(stateSpy).not.toHaveBeenCalledWith('ended');
+  });
+
+  it('should keep autoplay running without ending for active infinite scroll', async () => {
+    component.autoplay.set(false);
+    fixture.detectChanges();
+    component.infiniteScroll.set(true);
+    component.autoplaySteps.set(1);
+    component.autoplayBehavior.set('auto');
+    component.autoplayPause.set('never');
+    component.autoplayInterval.set(60);
+    await vi.waitUntil(() => gallery.isCyclic());
+    const nextSpy = vi.spyOn(gallery, 'next');
+    const stateSpy = vi.spyOn(component, 'onAutoplayStateChange');
+
+    component.autoplay.set(true);
+    fixture.detectChanges();
+
+    await vi.waitFor(() => expect(nextSpy).toHaveBeenCalledTimes(3), { timeout: 2000 });
+    expect(stateSpy).not.toHaveBeenCalledWith('ended');
   });
 
   it('should navigate when direction is forward or backward', async () => {
@@ -331,6 +639,7 @@ describe('Autoplay Directive', () => {
     component.autoplay.set(false);
     fixture.detectChanges();
 
+    await gallery.goTo({ index: 2, behavior: 'auto' });
     component.autoplayDirection.set('backward');
     component.autoplay.set(true);
     fixture.detectChanges();
