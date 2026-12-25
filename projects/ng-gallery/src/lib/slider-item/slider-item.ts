@@ -18,6 +18,7 @@ import { GalleryItemData } from '../models/item.model';
 import { GalleryItemContext } from '../directives/gallery-item-def';
 import { GalleryA11yOptions } from '../a11y/a11y.model';
 import { GALLERY_A11Y_OPTIONS } from '../a11y/a11y.token';
+import { gallerySlotTimelineName, GalleryViewTimelineRegistry } from '../view-timeline-registry';
 
 @Component({
   selector: 'li[sliderItem]',
@@ -30,6 +31,7 @@ import { GALLERY_A11Y_OPTIONS } from '../a11y/a11y.token';
     '[attr.state]': 'state()',
     '[attr.galleryIndex]': 'index()',
     '[attr.gallerySlot]': 'slot()',
+    '[style.view-timeline-name]': 'linkedTimelineNames()',
     '[class.g-slider-item]': 'true',
     '[class.g-active-item]': 'active()',
     '[class.g-anchor-item]': 'anchor()',
@@ -61,6 +63,10 @@ export class SliderItem implements AfterViewInit {
   readonly injector: Injector = inject(Injector);
 
   protected readonly a11y: GalleryA11yOptions = inject(GALLERY_A11Y_OPTIONS);
+
+  private readonly viewTimelineRegistry: GalleryViewTimelineRegistry | null = inject(GalleryViewTimelineRegistry, {
+    optional: true
+  });
 
   readonly nativeElement: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
 
@@ -95,6 +101,16 @@ export class SliderItem implements AfterViewInit {
   readonly visible: Signal<boolean> = input<boolean>();
 
   readonly isThumb: Signal<boolean> = input<boolean>();
+
+  readonly linkedTimelineNames: Signal<string | null> = computed(() => {
+    const slot: number = this.slot();
+
+    if (this.isThumb() || !this.viewTimelineRegistry?.isRegistered(slot)) {
+      return null;
+    }
+
+    return `--g-item-timeline, ${gallerySlotTimelineName(slot)}`;
+  });
 
   readonly itemContext: Signal<GalleryItemContext<GalleryItemData>> = computed(() => {
     return {

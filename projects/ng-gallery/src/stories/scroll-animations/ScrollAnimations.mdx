@@ -1,7 +1,7 @@
 import { Meta, Canvas } from '@storybook/addon-docs/blocks';
 import * as ScrollAnimationsStories from './ScrollAnimations.stories';
 
-<Meta of={ScrollAnimationsStories}/>
+<Meta of={ScrollAnimationsStories} />
 
 # Scroll-Driven Animations
 
@@ -15,7 +15,7 @@ Bind any animation in your item template to it:
 
 ```html
 <gallery [items]="items" gap="24" itemsPerView="1.6" snapAlign="center" forceSnap>
-  <img *galleryItemDef="let item" galleryImage class="fx-fade" [src]="item.src" [alt]="item.alt"/>
+  <img *galleryItemDef="let item" galleryImage class="fx-fade" [src]="item.src" [alt]="item.alt" />
 </gallery>
 ```
 
@@ -31,8 +31,13 @@ Bind any animation in your item template to it:
 }
 
 @keyframes fx-fade {
-  0%, 100% { opacity: 0.15; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 ```
 
@@ -40,13 +45,37 @@ Bind any animation in your item template to it:
 
 By default the animation range is `cover`:
 
-| Progress | Item position                         |
-|----------|---------------------------------------|
-| `0%`     | Starts entering the viewport          |
-| `50%`    | Centered in the viewport              |
-| `100%`   | Fully left the viewport               |
+| Progress | Item position                |
+| -------- | ---------------------------- |
+| `0%`     | Starts entering the viewport |
+| `50%`    | Centered in the viewport     |
+| `100%`   | Fully left the viewport      |
 
 Use `animation-range` (`entry`, `exit`, `contain`, `cover`) to run an animation on a specific phase only.
+
+### Link an outside element to its slide
+
+An element inside the slide template can use `--g-item-timeline` directly. For a sibling element such as a
+thumbnail, add `galleryViewTimeline` to its item template. The directive links it to the main slide's physical
+slot and exposes that timeline as `--g-view-timeline`; no per-slide selectors or manual `timeline-scope` are
+needed. In an `infiniteScroll` gallery, it follows the nearest repeated slot for that item and updates as the
+gallery anchor advances. You still define the effect and range in CSS:
+
+```html
+<gallery-thumbs>
+  <button *galleryItemDef="let item" galleryViewTimeline class="thumb">
+    <img [src]="item.thumb" alt="" />
+  </button>
+</gallery-thumbs>
+```
+
+```css
+.thumb {
+  animation: thumb-effect linear both;
+  animation-timeline: var(--g-view-timeline);
+  animation-range: cover;
+}
+```
 
 ### Guidelines
 
@@ -65,28 +94,34 @@ Use `animation-range` (`entry`, `exit`, `contain`, `cover`) to run an animation 
 
 ### Fade
 
-<Canvas of={ScrollAnimationsStories.FadeExample}/>
+<Canvas of={ScrollAnimationsStories.FadeExample} />
 
 ### Scale
 
-<Canvas of={ScrollAnimationsStories.ScaleExample}/>
+<Canvas of={ScrollAnimationsStories.ScaleExample} />
 
 ### Coverflow
 
-<Canvas of={ScrollAnimationsStories.CoverflowExample}/>
+<Canvas of={ScrollAnimationsStories.CoverflowExample} />
 
 ### Parallax
 
 The image is enlarged and slides inside the item, which clips it.
 
-<Canvas of={ScrollAnimationsStories.ParallaxExample}/>
+<Canvas of={ScrollAnimationsStories.ParallaxExample} />
 
 ### Entry Reveal
 
 Two animations on the same timeline, each limited to a range with `animation-range`.
 
-<Canvas of={ScrollAnimationsStories.EntryRevealExample}/>
+<Canvas of={ScrollAnimationsStories.EntryRevealExample} />
 
 ### Vertical
 
-<Canvas of={ScrollAnimationsStories.VerticalExample}/>
+<Canvas of={ScrollAnimationsStories.VerticalExample} />
+
+### Linked Thumbnail
+
+The thumb uses its matching slide's view timeline, while the opacity and scale effect remains regular CSS.
+
+<Canvas of={ScrollAnimationsStories.LinkedThumbnailExample} />

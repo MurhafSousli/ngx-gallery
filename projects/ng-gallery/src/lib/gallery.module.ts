@@ -14,6 +14,7 @@ import { GalleryCounter } from './counter/gallery-counter';
 import { GalleryImage } from './image/gallery-image';
 import { GalleryAutoHeight } from './auto-height/auto-height';
 import { GalleryDebug } from './debug/debug';
+import { GalleryViewTimeline } from './directives/gallery-view-timeline';
 
 const GALLERY = [
   Gallery,
@@ -22,6 +23,7 @@ const GALLERY = [
   GalleryItemDef,
   GalleryItemLoaderDef,
   GalleryItemErrorDef,
+  GalleryViewTimeline,
   GallerySlot,
   GalleryThumbs,
   GalleryNav,

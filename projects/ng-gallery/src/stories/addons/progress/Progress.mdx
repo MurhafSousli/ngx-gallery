@@ -21,8 +21,14 @@ Place the indicator in a gallery slot. Scroll progress is available for finite g
 
 ## Thumbnail Progress
 
-Each thumbnail is an 8px translucent circle with a 16px gap. Its width follows the matching main slide's view timeline: the outgoing pill shrinks while the incoming one expands to 48px. The active pill's white fill follows the autoplay timer. `pause()` freezes the current interval; `play()` resumes it.
+Each thumbnail is an 8px translucent circle with a 16px gap. `galleryViewTimeline` links each thumb to the matching main-slide slot and exposes that timeline as `--g-view-timeline`, so one CSS rule drives every pill's width. In infinite scrolling it follows the nearest repeated slot. The active pill's white fill follows the autoplay timer. `pause()` freezes the current interval; `play()` resumes it.
 
 <Canvas of={ProgressStories.ThumbnailProgress} />
+
+## Infinite Thumbnail Progress
+
+The timeline link follows the nearest repeated slide slot as the gallery wraps, while the thumbnail pill and autoplay fill keep the same CSS styling.
+
+<Canvas of={ProgressStories.InfiniteThumbnailProgress} />
 
 Scroll progress is hidden when scroll-driven animations are unsupported or reduced motion is requested.

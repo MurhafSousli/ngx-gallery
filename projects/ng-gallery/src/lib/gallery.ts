@@ -22,6 +22,7 @@ import { GalleryOptions, GalleryOrientation } from './models/config.model';
 import { GALLERY_OPTIONS } from './models/gallery.token';
 import { BASE_SLIDER_OPTIONS, BaseSliderOptions, GalleryRef } from './gallery-ref';
 import { BezierEasingOptions } from './smooth-scroll/smooth-scroll.model';
+import { GalleryViewTimelineRegistry } from './view-timeline-registry';
 
 function baseSliderOptionsFactory(): BaseSliderOptions {
   const globalConfig: GalleryOptions = inject(GALLERY_OPTIONS);
@@ -45,6 +46,7 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
   exportAs: 'gallery',
   host: {
     '[attr.dir]': 'dir.valueSignal()',
+    '[style.timeline-scope]': 'viewTimelineRegistry.timelineScope()',
     '[attr.scrollDisabled]': 'disableScroll() ? "" : null',
     '[attr.role]': 'a11y?.containerRole ?? null',
     '[attr.aria-label]': 'a11y?.containerLabel ?? null',
@@ -89,6 +91,7 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
   `,
   styleUrls: ['../../variables.scss', 'gallery.scss'],
   providers: [
+    GalleryViewTimelineRegistry,
     { provide: BASE_SLIDER_OPTIONS, useFactory: baseSliderOptionsFactory },
     { provide: GalleryRef, useExisting: Gallery }
   ],
@@ -97,6 +100,9 @@ function baseSliderOptionsFactory(): BaseSliderOptions {
 export class Gallery extends GalleryRef {
   /** Default options */
   private readonly defaultConfig: GalleryOptions = inject(GALLERY_OPTIONS);
+
+  /** @internal */
+  readonly viewTimelineRegistry: GalleryViewTimelineRegistry = inject(GalleryViewTimelineRegistry);
 
   /** @internal */
   readonly dir: Directionality = inject(Directionality);

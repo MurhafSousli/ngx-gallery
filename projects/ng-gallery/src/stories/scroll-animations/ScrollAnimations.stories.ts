@@ -233,3 +233,44 @@ export const VerticalExample = meta.story({
     ]
   })
 });
+
+export const LinkedThumbnailExample = meta.story({
+  name: 'Linked Thumbnail',
+  render: (args, { loaded: { items } }) => ({
+    props: { ...args, items },
+    template: `
+      <gallery class="timeline-example linked-thumbnail-example"
+               [items]="items"
+               gap="16"
+               itemsPerView="1.6"
+               snapAlign="center"
+               forceSnap>
+        <img *galleryItemDef="let item" galleryImage [src]="item.src" [alt]="item.alt"/>
+        <gallery-nav/>
+        <gallery-thumbs itemSize="auto" thickness="64" gap="12">
+          <button *galleryItemDef="let item" galleryThumbClick galleryViewTimeline class="linked-thumbnail">
+            <img [src]="item.thumb" alt="" />
+          </button>
+        </gallery-thumbs>
+      </gallery>
+    `,
+    styles: [
+      baseStyles,
+      '.linked-thumbnail-example { height: 360px; }',
+      '.linked-thumbnail { display: block; box-sizing: border-box; width: 64px; height: 48px; padding: 0; border: 0; border-radius: 4px; overflow: hidden; }',
+      '.linked-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }',
+      withTimeline(`
+        .linked-thumbnail {
+          animation: linked-thumbnail-effect linear both;
+          animation-timeline: var(--g-view-timeline);
+          animation-range: cover;
+        }
+
+        @keyframes linked-thumbnail-effect {
+          0%, 100% { opacity: 0.35; scale: 0.88; }
+          50% { opacity: 1; scale: 1; }
+        }
+      `)
+    ]
+  })
+});
